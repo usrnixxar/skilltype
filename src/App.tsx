@@ -38,6 +38,7 @@ import { WaveTarget } from './components/WaveTarget';
 import { GameStatsBar } from './components/GameStatsBar';
 import { EventsPopup } from './components/EventsPopup';
 import { ShowcaseColumn } from './components/ShowcaseColumn';
+import { eventsSeenThisVisit, markEventsSeen } from './utils/eventsSeen';
 import { PlayerLinks } from './components/PlayerLinks';
 import { PlayerPanel } from './components/PlayerPanel';
 import { MobileInputHelper } from './components/MobileInputHelper';
@@ -199,7 +200,7 @@ export const App: React.FC = () => {
   const [records, setRecords] = useState(loadRecords);
 
   // App Navigation & Modal States
-  const [eventsOpen, setEventsOpen] = useState<'login' | 'card' | null>(null);
+  const [eventsOpen, setEventsOpen] = useState<'login' | 'card' | null>(() => (activePlayer && !eventsSeenThisVisit() ? 'card' : null));
   const [clearedWaves, setClearedWaves] = useState(0);
   const [appState, setAppState] = useState<'menu' | 'gameplay'>('menu');
   const [engineState, setEngineState] = useState<GameEngineState>('idle');
@@ -521,6 +522,7 @@ export const App: React.FC = () => {
   });
 
   const closeEvents = () => {
+    markEventsSeen();
     const startGame = eventsOpen === 'login' && appState === 'menu';
     setEventsOpen(null);
     if (startGame) startArcadeGame();
@@ -822,7 +824,7 @@ export const App: React.FC = () => {
 
           setModalOpen('none');
           setSaveError(null);
-          // Shown once per login, never on a page refresh. The game starts when it closes.
+          // Also shown after a login. The game starts when it closes.
           setEventsOpen('login');
         }}
       />

@@ -3564,6 +3564,14 @@ body:has(.admin-image-modal[open]) { overflow: hidden; }
 /* Dialogs open inside the game box, so they may never be taller than it. */
 .skilltype-center-column .modal-backdrop { padding: 12px; }
 .skilltype-center-column .modal-panel { max-height: 100%; }
+/* Restart and exit questions: 40% wide and 30% high, never too small for their text. */
+.modal-panel.confirm-panel { width: 40%; min-width: min(340px, 100%); max-width: 100%; min-height: 30%; box-sizing: border-box; padding: 16px 20px; justify-content: center; }
+.confirm-panel .confirm-icon-box { flex: none; width: 40px; height: 40px; margin-bottom: 8px; }
+.confirm-panel .confirm-icon-box svg { width: 22px; height: 22px; }
+.confirm-panel .modal-title { font-size: 17px; }
+.confirm-panel .confirm-message { margin: 6px 0 14px; font-size: 13px; }
+.confirm-panel .confirm-actions { justify-content: center; gap: 10px; }
+.confirm-panel .confirm-actions .btn { flex: 0 1 140px; min-height: 40px; padding: 8px 12px; font-size: 13px; white-space: nowrap; }
 
 /* How to Play: compact enough to read without scrolling on a laptop. */
 .how-to-play-panel { max-width: 740px; }
@@ -3624,6 +3632,9 @@ body:has(.admin-image-modal[open]) { overflow: hidden; }
 .events-card svg { flex: none; }
 .events-card:hover, .events-card:focus-visible { border-color: #ffb45e; outline: none; }
 
+/* Desktop: the leaderboard is narrow, so its title stays on one line. */
+@media (min-width: 1181px) { .skilltype-right-column .panel-title { font-size: clamp(11.5px, .88vw, 15px); letter-spacing: .02em; white-space: nowrap; } }
+
 /* Desktop: player links in the header, without backgrounds. */
 .player-links { margin-left: auto; margin-right: 22px; display: flex; align-items: center; gap: 22px; min-width: 0; pointer-events: auto; white-space: nowrap; font-size: 14px; }
 .player-links-name { overflow: hidden; text-overflow: ellipsis; max-width: 170px; color: #fff; font-weight: 600; }
@@ -3639,9 +3650,10 @@ body:has(.admin-image-modal[open]) { overflow: hidden; }
 .is-menu .showcase-column { bottom: 46px; }
 .showcase-column > section { min-width: 0; }
 .showcase-column .gift-showcase { margin: 0; padding: 0; border: 0; background: none; }
-.showcase-column .gift-showcase-heading { justify-content: center; }
-.showcase-column .gift-showcase-heading h3, .showcase-column .top-achievement-kicker { gap: 5px; font-size: 9px; letter-spacing: .05em; white-space: nowrap; }
-.showcase-column .gift-showcase-heading svg { width: 12px; height: 12px; }
+.showcase-column .gift-showcase-heading { display: none; } /* One heading for the whole column. */
+.showcase-heading { margin: 0 0 -4px; display: flex; align-items: center; justify-content: center; gap: 5px; color: #fff; font-size: 10px; font-weight: 800; letter-spacing: .05em; white-space: nowrap; }
+.showcase-heading svg { color: #ffc857; }
+.showcase-column .top-achievement-kicker { gap: 5px; font-size: 9px; letter-spacing: .05em; white-space: nowrap; }
 .showcase-column .gift-image-stage { height: clamp(48px, 9vh, 76px); margin: 5px 0 3px; background: none; }
 .showcase-column .gift-caption { font-size: 11px; font-weight: 500; }
 .showcase-column .gift-empty { min-height: 70px; font-size: 10px; gap: 6px; }
@@ -3649,9 +3661,10 @@ body:has(.admin-image-modal[open]) { overflow: hidden; }
 .showcase-column .top-achievement-wrap { margin: 0; width: 100%; }
 .showcase-column .top-achievement-box { width: 100%; min-height: 0; padding: 0; border: 0; background: none; box-shadow: none; animation: none; flex-direction: column; align-items: center; gap: 3px; }
 .showcase-column .top-achievement-image { width: clamp(44px, 8vh, 66px); height: clamp(44px, 8vh, 66px); }
-.showcase-column .top-achievement-copy { align-items: center; gap: 1px; }
-.showcase-column .top-achievement-title { font-size: 11px; font-weight: 600; }
-.showcase-column .top-achievement-subtitle { font-size: 9px; }
+.showcase-column .top-achievement-copy { display: contents; }
+.showcase-column .top-achievement-media { order: 2; }
+.showcase-column .top-achievement-title { order: 3; font-size: 11px; font-weight: 600; }
+.showcase-column .top-achievement-subtitle { order: 1; color: #fff; font-size: 11px; font-weight: 700; line-height: 1.25; text-wrap: balance; }
 .showcase-admin { margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 0; background: none; border: 0; color: #fff; cursor: pointer; pointer-events: auto; }
 .showcase-admin .admin-profile-avatar { width: 38px; height: 38px; }
 .showcase-admin strong { font-size: 11px; font-weight: 600; }
@@ -3699,7 +3712,7 @@ body:has(.admin-image-modal[open]) { overflow: hidden; }
   .is-gameplay .game-canvas { top: 52px; height: calc(100% - 52px); }
 }
 @media (min-width: 1181px) {
-  .skilltype-layout-container { grid-template-columns: minmax(0, 2.85fr) minmax(300px, 1fr); grid-template-rows: minmax(0, 1fr); }
+  .skilltype-layout-container { grid-template-columns: minmax(0, 3.6fr) minmax(272px, 1fr); grid-template-rows: minmax(0, 1fr); }
 }
 
 /* ==========================================================================
@@ -3798,7 +3811,7 @@ body:has(.admin-image-modal[open]) { overflow: hidden; }
    Wave target: 20 steps, one per cleared wave, with the headphone on top.
    It has its own gutter beside the canvas, so it never covers a word.
    ========================================================================== */
-.skilltype-app { --target-width: 76px; }
+.skilltype-app { --target-width: 60px; }
 .has-wave-target .game-canvas { width: calc(100% - var(--target-width)); }
 .has-wave-target .gameplay-hud { right: var(--target-width); }
 .wave-target {
@@ -3806,12 +3819,12 @@ body:has(.admin-image-modal[open]) { overflow: hidden; }
   box-sizing: border-box; padding: 0 8px; display: flex; flex-direction: column; align-items: center; gap: 8px;
   pointer-events: none;
 }
-.wave-target-prize { flex: none; width: 60px; height: 60px; display: grid; place-items: center; border-radius: 50%; background: radial-gradient(circle, #dbe9ffb0 0%, #6fa8ff50 45%, transparent 70%); }
+.wave-target-prize { flex: none; width: 50px; height: 50px; display: grid; place-items: center; border-radius: 50%; background: radial-gradient(circle, #dbe9ffb0 0%, #6fa8ff50 45%, transparent 70%); }
 .wave-target-prize img { width: 90%; height: 90%; object-fit: contain; animation: wavePrizeFloat 2.6s ease-in-out infinite; }
-.wave-target-bar { position: relative; flex: 1; min-height: 0; width: 28px; }
+.wave-target-bar { position: relative; flex: 1; min-height: 0; width: 17px; }
 .wave-target-tube {
-  position: absolute; inset: 0; box-sizing: border-box; overflow: hidden; border-radius: 9px;
-  border: 3px solid #c9d6ea; background: #1a0d14; box-shadow: 0 0 0 2px #04070f, inset 0 0 8px #000;
+  position: absolute; inset: 0; box-sizing: border-box; overflow: hidden; border-radius: 7px;
+  border: 2px solid #c9d6ea; background: #1a0d14; box-shadow: 0 0 0 2px #04070f, inset 0 0 8px #000;
 }
 /* The colours belong to the whole bar and are revealed from the bottom as it fills. */
 .wave-target-fill {
