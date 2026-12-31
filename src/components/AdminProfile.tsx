@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { X } from 'lucide-react';
 
-/** Admin photo that opens a full preview. "card" sits in the phone leaderboard, "plain" beside the desktop game. */
+/** Admin photo that opens a full preview. "card" sits in the phone drawer, "plain" beside the desktop game. */
 export function AdminProfile({ variant }: { variant: 'card' | 'plain' }) {
   const preview = useRef<HTMLDialogElement>(null);
   const card = variant === 'card';

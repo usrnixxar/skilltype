@@ -1,6 +1,10 @@
-import React from 'react';
-import { CalendarDays, User, UserCheck } from 'lucide-react';
-import { ReferralCard } from './ReferralCard';
+import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { Menu, User, X } from 'lucide-react';
+import { AdminProfile } from './AdminProfile';
+import { GiftSlider } from './GiftSlider';
+import { PlayerLinks } from './PlayerLinks';
+import { TopAchievement } from './TopAchievement';
 import { PlayerProfile } from '../utils/playerProfile';
 
 interface PlayerPanelProps {
@@ -9,36 +13,61 @@ interface PlayerPanelProps {
   onOpenEvents: () => void;
 }
 
-/** Player identity, logout and referral. Live game stats are in GameStatsBar. */
-export const PlayerPanel: React.FC<PlayerPanelProps> = ({ activePlayer, onChangePlayer, onOpenEvents }) => (
-  <div className="player-panel" aria-label="Player">
-    <div className="stats-player-card">
-      <div className="player-avatar-circle">
-        <User size={18} />
-      </div>
-      <div className="player-meta-block">
-        <div className="player-meta-label">{activePlayer?.kind === 'student' ? 'Student' : 'Not a student'}</div>
-        <div className="player-meta-name" title={activePlayer?.name || 'Enter Name'}>
-          {activePlayer?.name || 'Enter Name'}
+/** Phones: player name, and a full-height drawer from the right with prizes, referral, events, logout and the admin profile. */
+export const PlayerPanel: React.FC<PlayerPanelProps> = ({ activePlayer, onChangePlayer, onOpenEvents }) => {
+  const [open, setOpen] = useState(false);
+  const openRef = useRef<HTMLButtonElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const opener = openRef.current;
+    closeRef.current?.focus();
+    const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') setOpen(false); };
+    document.addEventListener('keydown', escape);
+    return () => {
+      document.removeEventListener('keydown', escape);
+      opener?.focus();
+    };
+  }, [open]);
+
+  return (
+    <div className="player-panel" aria-label="Player">
+      <div className="stats-player-card">
+        <div className="player-avatar-circle">
+          <User size={18} />
         </div>
+        <div className="player-meta-block">
+          <div className="player-meta-label">{activePlayer?.kind === 'student' ? 'Student' : 'Not a student'}</div>
+          <div className="player-meta-name" title={activePlayer?.name || 'Enter Name'}>
+            {activePlayer?.name || 'Enter Name'}
+          </div>
+        </div>
+        <button type="button" ref={openRef} className="player-menu-button" onClick={() => setOpen(true)} aria-label="Open menu" aria-haspopup="dialog" aria-expanded={open}>
+          <Menu size={24} aria-hidden="true" />
+        </button>
       </div>
-      <button
-        type="button"
-        className="btn-change-player"
-        onClick={onChangePlayer}
-        title="Log out to change player"
-        aria-label="Logout"
-      >
-        <UserCheck size={13} />
-        <span>Logout</span>
-      </button>
+      {createPortal(
+        <div className={`player-drawer-layer ${open ? 'is-open' : ''}`} onClick={() => setOpen(false)}>
+          <aside className="player-drawer" role="dialog" aria-modal="true" aria-label="Menu" onClick={event => event.stopPropagation()}>
+            <button type="button" ref={closeRef} className="player-menu-button" onClick={() => setOpen(false)} aria-label="Close menu">
+              <X size={24} aria-hidden="true" />
+            </button>
+            <div className="leaderboard-reward-row menu-rewards">
+              <TopAchievement />
+              <GiftSlider />
+            </div>
+            <PlayerLinks
+              player={activePlayer}
+              asMenu
+              onLogout={() => { setOpen(false); onChangePlayer(); }}
+              onOpenEvents={() => { setOpen(false); onOpenEvents(); }}
+            />
+            <AdminProfile variant="card" />
+          </aside>
+        </div>,
+        document.body
+      )}
     </div>
-    <div className="promo-row">
-      <ReferralCard player={activePlayer} />
-      <button type="button" className="events-card" onClick={onOpenEvents} aria-haspopup="dialog">
-        <span><strong>EVENTS</strong><small>News and winners</small></span>
-        <CalendarDays size={21} aria-hidden="true" />
-      </button>
-    </div>
-  </div>
-);
+  );
+};

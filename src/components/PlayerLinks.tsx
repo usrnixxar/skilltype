@@ -6,10 +6,12 @@ interface PlayerLinksProps {
   player: PlayerProfile | null;
   onLogout: () => void;
   onOpenEvents: () => void;
+  /** Phone menu: the name is already in the bar, and Logout goes last. */
+  asMenu?: boolean;
 }
 
-/** Desktop: name, logout, referral and events as plain links in the corner of the game. */
-export function PlayerLinks({ player, onLogout, onOpenEvents }: PlayerLinksProps) {
+/** Name, logout, referral and events as plain links: in the game corner on desktop, in the top bar menu on phones. */
+export function PlayerLinks({ player, onLogout, onOpenEvents, asMenu = false }: PlayerLinksProps) {
   const [copied, setCopied] = useState(false);
   if (!player) return null;
   const refer = async () => {
@@ -20,12 +22,14 @@ export function PlayerLinks({ player, onLogout, onOpenEvents }: PlayerLinksProps
       window.setTimeout(() => setCopied(false), 2500);
     } catch { window.prompt('Copy your invitation link:', url); }
   };
+  const logout = <button type="button" onClick={onLogout}>Logout</button>;
   return (
     <nav className="player-links" aria-label="Player">
-      <span className="player-links-name" title={`${player.name}, ${player.kind === 'student' ? 'Student' : 'Not a student'}`}>{player.name}</span>
-      <button type="button" onClick={onLogout}>Logout</button>
+      {!asMenu && <span className="player-links-name" title={`${player.name}, ${player.kind === 'student' ? 'Student' : 'Not a student'}`}>{player.name}</span>}
+      {!asMenu && logout}
       <button type="button" onClick={() => void refer()} title="Copy invitation link" aria-live="polite">{copied ? 'Link copied!' : 'Refer and win'}</button>
       <button type="button" onClick={onOpenEvents} aria-haspopup="dialog">Events</button>
+      {asMenu && logout}
     </nav>
   );
 }

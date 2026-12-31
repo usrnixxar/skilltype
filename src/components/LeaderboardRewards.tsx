@@ -1,16 +1,9 @@
 import { useCompetition } from '../context/CompetitionContext';
-import { AdminProfile } from './AdminProfile';
-import { GiftSlider } from './GiftSlider';
-import { TopAchievement } from './TopAchievement';
 
-/** Phones: rewards, last week's winner and admin profile above the rankings. */
+/** Phones: last week's winner above the rankings. */
 export function LeaderboardRewards() {
   const { winner, loading, unavailable } = useCompetition();
-  return <>
-    <div className="leaderboard-reward-row">
-      <TopAchievement />
-      <GiftSlider />
-    </div>
+  return (
     <div className="leaderboard-winner-row">
       <section className="leaderboard-winner-card" aria-label="Last week winner">
         <span className="stat-card-label">LAST WEEK WINNER</span>
@@ -22,8 +15,5 @@ export function LeaderboardRewards() {
         <small>Highest points at Saturday close • IST</small>
       </section>
     </div>
-    <div className="admin-profile-strip" aria-label="Admin profile">
-      <AdminProfile variant="card" />
-    </div>
-  </>;
+  );
 }

@@ -131,8 +131,8 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
     <div className="landing-stars" aria-hidden="true" />
     <div className="landing-shell">
       <header className="landing-navbar">
-        <button type="button" className="landing-sound-toggle" onClick={onToggleMute} aria-label={isMuted ? "Unmute sound" : "Mute sound"} aria-pressed={isMuted} title={isMuted ? "Unmute sound" : "Mute sound"}>{isMuted ? <VolumeX size={20}/> : <Volume2 size={20}/>}<span>{isMuted ? "Sound Off" : "Sound On"}</span></button>
         <div className="landing-logo"><img src="/skillence-academy-logo.png" alt="Skillence Academy" className="landing-brand-image"/><h1 id="welcome-title" className="landing-name">SkillType</h1></div>
+        <button type="button" className="landing-sound-toggle" onClick={onToggleMute} aria-label={isMuted ? "Unmute sound" : "Mute sound"} aria-pressed={isMuted} title={isMuted ? "Unmute sound" : "Mute sound"}>{isMuted ? <VolumeX size={20}/> : <Volume2 size={20}/>}</button>
         <span className="landing-navbar-caption">TYPE • PRACTICE • COMPETE • EARN</span>
       </header>
       <main className="landing-main">
