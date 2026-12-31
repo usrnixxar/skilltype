@@ -209,7 +209,9 @@ export async function fetchWeeklyLeaderboard(
         });
 
         return {
-          entries,
+          // Public list is always limited to the global Top 10. The only
+          // additional record returned is the requesting player's own rank.
+          entries: entries.slice(0, 10),
           totalEligible: entries.length,
           serverTime: now,
           weekId: targetWeekId,
@@ -243,21 +245,26 @@ export async function fetchWeeklyLeaderboard(
 
   const responseJson = (await res.json()) as LeaderboardResponse;
   if (responseJson && Array.isArray(responseJson.entries)) {
-    responseJson.entries = responseJson.entries.filter((entry) => (entry.player_id || entry.playerId) !== ADMIN_PLAYER_ID).map((entry: any, index: number) => {
-      const safeName = (entry.player_name || entry.playerName || entry.name || '').trim() || 'Unnamed Player';
-      const pId = entry.player_id || entry.playerId || '';
-      return {
-        ...entry,
-        rank: index + 1,
-        playerId: pId,
-        player_id: pId,
-        playerName: safeName,
-        player_name: safeName,
-        name: safeName,
-      };
-    });
-    responseJson.totalEligible = responseJson.entries.length;
-    responseJson.playerRank = responseJson.entries.find((entry) => entry.playerId === playerId) || null;
+    const rankedEntries = responseJson.entries
+      .filter((entry) => (entry.player_id || entry.playerId) !== ADMIN_PLAYER_ID)
+      .map((entry: any, index: number) => {
+        const safeName = (entry.player_name || entry.playerName || entry.name || '').trim() || 'Unnamed Player';
+        const pId = entry.player_id || entry.playerId || '';
+        return {
+          ...entry,
+          rank: index + 1,
+          playerId: pId,
+          player_id: pId,
+          playerName: safeName,
+          player_name: safeName,
+          name: safeName,
+        };
+      });
+    responseJson.totalEligible = rankedEntries.length;
+    // Keep the public response to Top 10 plus the requesting player's own
+    // row. Never return the full list of lower-ranked players to the browser.
+    responseJson.playerRank = rankedEntries.find((entry) => entry.playerId === playerId) || null;
+    responseJson.entries = rankedEntries.slice(0, 10);
   }
 
   return responseJson;
