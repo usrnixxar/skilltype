@@ -5,7 +5,6 @@
  */
 
 import { getSupabaseClient } from './supabaseClient';
-import { getDayId, getWeekId } from './dateUtils';
 import { sanitizePlayerName } from './playerProfile';
 
 const ADMIN_PLAYER_ID = '5c99b1c8-e130-4c27-a750-88e35362c581';
