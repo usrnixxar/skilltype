@@ -61,7 +61,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
     if (!result.valid) { setError(result.error || 'Enter your name'); return; }
     if ((kind === 'student' || guestMode === 'login') && !/^\d{6}$/.test(pin)) { setError('Enter your 6-digit PIN'); return; }
     if (kind === 'guest' && (guestMode === 'forgot' || (guestMode === 'create' && createStep === 'details')) && !dob) { setError('Enter your date of birth'); return; }
-    if (kind === 'guest' && guestMode !== 'login' && !/^\d{6}$/.test(pin)) { setError('Generate or enter a 6-digit PIN'); return; }
+    if (kind === 'guest' && (guestMode === 'forgot' || (guestMode === 'create' && createStep === 'pin')) && !/^\d{6}$/.test(pin)) { setError('Enter or generate a 6-digit PIN'); return; }
     if (kind === 'guest' && guestMode === 'create' && createStep === 'details') { setPendingGuestName(result.trimmedName); setPendingGuestDob(dob); setCreateStep('pin'); setPin(''); setError('Now create your 6-digit PIN.'); return; }
     setBusy(true); setError('');
     try {
