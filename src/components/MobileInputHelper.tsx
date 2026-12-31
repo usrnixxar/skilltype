@@ -79,7 +79,8 @@ export const MobileInputHelper: React.FC<MobileInputHelperProps> = ({
         onInput={handleInput}
         onFocus={() => setIsKeyboardOpen(true)}
         onBlur={() => setIsKeyboardOpen(false)}
-        aria-label="Type game words"\n        enterKeyHint="done"
+        aria-label="Type game words"
+        enterKeyHint="done"
       />
 
       {/* Floating Prompt Button if keyboard closed during play */}
