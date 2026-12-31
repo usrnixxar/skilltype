@@ -34,8 +34,9 @@ import { RecordsModal } from './components/RecordsModal';
 import { SettingsModal } from './components/SettingsModal';
 import { useKeyboardGate } from './hooks/useKeyboardGate';
 import { useMobileLayout } from './hooks/useMobileLayout';
-import { MobileStatsBar } from './components/MobileStatsBar';
-import { LiveStatsPanel } from './components/LiveStatsPanel';
+import { WaveTarget } from './components/WaveTarget';
+import { GameStatsBar } from './components/GameStatsBar';
+import { PlayerPanel } from './components/PlayerPanel';
 import { MobileInputHelper } from './components/MobileInputHelper';
 import { WeeklyLeaderboard } from './components/WeeklyLeaderboard';
 import { logoutPlayer, validatePlayerSession } from './utils/playerSession';
@@ -196,6 +197,7 @@ export const App: React.FC = () => {
   const [records, setRecords] = useState(loadRecords);
 
   // App Navigation & Modal States
+  const [clearedWaves, setClearedWaves] = useState(0);
   const [appState, setAppState] = useState<'menu' | 'gameplay'>('menu');
   const [engineState, setEngineState] = useState<GameEngineState>('idle');
   const [modalOpen, setModalOpen] = useState<
@@ -283,13 +285,12 @@ export const App: React.FC = () => {
     const engine = new GameEngine(canvasRef.current, gameConfig, {
       onStatsUpdate: (newStats) => {
         setStats({ ...newStats });
+        if (newStats.activePlayTimeMs === 0) setClearedWaves(0); // new run
       },
       onStateChange: (state) => {
         setEngineState(state);
       },
-      onWaveComplete: (_wave, _bonus) => {
-        // Handled in engine overlay
-      },
+      onWaveComplete: (wave) => setClearedWaves(wave),
       onGameOver: async (finalStats) => {
         const activeMinutes = finalStats.activePlayTimeMs / 60000;
         const finalWpm =
@@ -406,12 +407,21 @@ export const App: React.FC = () => {
     };
   }, [activePlayer]);
 
-  // Balance phone fall speeds for the playfield height used before the keyboard
-  // was taken into account, so difficulty and scores stay comparable.
+  // Balance fall speeds for the original playfield height: phones lose space to
+  // the keyboard, desktops to the player strip and stats bar. Reaction time, and
+  // so difficulty and scores, stay comparable.
   useEffect(() => {
     if (!isMobileLayout) {
-      engineRef.current?.setReferenceHeight(null);
-      return;
+      const updateDesktop = () => {
+        const isWide = window.innerWidth > 1180;
+        const padding = 2 * Math.max(8, Math.min(16, window.innerWidth * 0.01));
+        engineRef.current?.setReferenceHeight(
+          isWide ? window.innerHeight - padding : Math.max(500, Math.min(760, window.innerHeight * 0.8))
+        );
+      };
+      updateDesktop();
+      window.addEventListener('resize', updateDesktop);
+      return () => window.removeEventListener('resize', updateDesktop);
     }
     let tallest = 0;
     const update = () => {
@@ -599,26 +609,18 @@ export const App: React.FC = () => {
   const pbKey = `${currentMode}_${settings.difficulty}`;
   const currentBest = records.personalBests[pbKey] || null;
 
+  const showWaveTarget = appState === 'gameplay' && currentMode === 'arcade';
+
   return (
-    <div className={`skilltype-app${!activePlayer ? ' login-required' : ''} is-${appState}`} id="skilltype-root">
-      {/* 3-Column Desktop Layout */}
+    <div className={`skilltype-app${!activePlayer ? ' login-required' : ''} is-${appState}${showWaveTarget ? ' has-wave-target' : ''}`} id="skilltype-root">
+      {/* Desktop: player strip above the game, leaderboard on the right */}
       <div className="skilltype-layout-container" aria-hidden={!activePlayer || undefined}>
-        {/* LEFT COLUMN: Live Player Statistics */}
+        {/* Player strip */}
         <aside className="skilltype-side-column skilltype-left-column">
-          <LiveStatsPanel
-            stats={stats}
-            mode={currentMode}
-            activePlayer={activePlayer}
-            practiceTimedMs={
-              engineRef.current ? engineRef.current.getPracticeTimeRemainingMs() : 0
-            }
-            isRelaxed={settings.practiceRelaxed}
-            onChangePlayer={handleLogout}
-            isPlaying={appState === 'gameplay' && engineState === 'playing'}
-          />
+          <PlayerPanel activePlayer={activePlayer} onChangePlayer={handleLogout} />
         </aside>
 
-        {/* CENTER COLUMN: Existing Typing Game */}
+        {/* Game */}
         <main className="skilltype-center-column">
           <div className="game-viewport-container" ref={containerRef}
             onMouseDown={(e) => {
@@ -656,8 +658,10 @@ export const App: React.FC = () => {
               }}
             />
 
+            {showWaveTarget && <WaveTarget clearedWaves={clearedWaves} />}
+
             {appState === 'gameplay' && (
-              <MobileStatsBar
+              <GameStatsBar
                 stats={stats}
                 mode={currentMode}
                 practiceTimedMs={engineRef.current?.getPracticeTimeRemainingMs() ?? 0}

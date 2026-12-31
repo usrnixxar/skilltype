@@ -54,7 +54,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({
           </div>
         )}
 
-        {practiceOnly && <p className="mobile-only sunday-practice-note">Sunday practice • Points resume Monday 12:00 AM IST</p>}
+        {practiceOnly && <p className="sunday-practice-note">Sunday practice • Points resume Monday 12:00 AM IST</p>}
 
         <div className="menu-start-controls">
         {/* Difficulty Selector */}
