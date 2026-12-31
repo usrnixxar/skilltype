@@ -47,8 +47,9 @@ import { logoutPlayer, validatePlayerSession } from './utils/playerSession';
 import { WelcomeModal } from './components/WelcomeModal';
 import { getSupabaseClient } from './utils/supabaseClient';
 
-/** Desktop: words stay clear of the showcase that floats over the left edge. */
+/** Desktop: words stay clear of the showcase and the wave meter that float over the edges. */
 const SHOWCASE_WIDTH = 124;
+const WAVE_METER_WIDTH = 60;
 
 export const App: React.FC = () => {
   useEffect(() => {
@@ -404,7 +405,7 @@ export const App: React.FC = () => {
   // so difficulty and scores, stay comparable.
   useEffect(() => {
     if (!isMobileLayout) {
-      engineRef.current?.setLeftInset(SHOWCASE_WIDTH);
+      engineRef.current?.setSideInsets(SHOWCASE_WIDTH, WAVE_METER_WIDTH);
       const updateDesktop = () => {
         const isWide = window.innerWidth > 1180;
         const padding = 2 * Math.max(8, Math.min(16, window.innerWidth * 0.01));
@@ -416,7 +417,7 @@ export const App: React.FC = () => {
       window.addEventListener('resize', updateDesktop);
       return () => window.removeEventListener('resize', updateDesktop);
     }
-    engineRef.current?.setLeftInset(0);
+    engineRef.current?.setSideInsets(0, 0);
     let tallest = 0;
     const update = () => {
       tallest = Math.max(tallest, window.innerHeight);

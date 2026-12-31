@@ -27,14 +27,15 @@ describe('Phone playfield', () => {
 });
 
 describe('Desktop showcase', () => {
-  it('keeps every word clear of the left inset', () => {
+  it('keeps every word clear of the side insets', () => {
     const manager = new EnemyManager();
-    manager.setLeftInset(124);
+    manager.setSideInsets(124, 60);
     for (let i = 0; i < 200; i++) {
       const type = (['scout', 'fighter', 'heavy'] as const)[i % 3];
       const enemy = manager.spawnEnemy(type, ALL_CATEGORIES.common, 'normal', 900, 700)!;
       manager.update(0.5, 900, 5000);
       expect(enemy.x - (enemy.word.length * 11 + 24) / 2).toBeGreaterThanOrEqual(124);
+      expect(enemy.x + (enemy.word.length * 11 + 24) / 2).toBeLessThanOrEqual(840);
       manager.clear();
     }
   });

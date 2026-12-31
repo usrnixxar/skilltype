@@ -157,8 +157,8 @@ export class GameEngine {
     this.referenceHeight = height;
   }
 
-  public setLeftInset(width: number): void {
-    this.enemyManager.setLeftInset(width);
+  public setSideInsets(left: number, right: number): void {
+    this.enemyManager.setSideInsets(left, right);
   }
 
   private getFallScale(): number {

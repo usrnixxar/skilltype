@@ -3432,8 +3432,8 @@ body:has(.admin-image-modal[open]) { overflow: hidden; }
 .skilltype-landing .landing-navbar-caption {font-size:12px;color:#b0d6ee;letter-spacing:3px}
 .skilltype-landing .landing-main {display:grid;grid-template-columns:minmax(0,1.25fr) minmax(360px,.82fr);gap:clamp(22px,4vw,80px);align-items:center;flex:1;padding:clamp(24px,4vw,58px) clamp(20px,4vw,64px) 28px}
 .skilltype-landing .landing-hero {position:relative;align-self:stretch;display:flex;flex-direction:column;justify-content:center;min-width:0;padding-bottom:125px}
-.skilltype-landing .landing-heading {display:flex;align-items:center;gap:12px;margin:26px 0 9px;font-size:clamp(58px,6vw,105px);line-height:1.06;letter-spacing:-5px;font-style:italic;font-weight:950;text-shadow:0 0 25px #9be5ff55}
-.skilltype-landing .landing-heading span {color:#15c0ff;text-shadow:0 0 30px #06aaff77}
+
+
 .skilltype-landing .landing-tagline {font-size:clamp(20px,2.5vw,34px);font-weight:850;line-height:1.2;letter-spacing:-.7px}
 .skilltype-landing .landing-tagline em {font-style:normal;color:#ffd166}
 .skilltype-landing .landing-description {max-width:590px;margin:18px 0 23px;font-size:clamp(14px,1.2vw,18px);line-height:1.65;color:#b8cbe4}
@@ -3467,8 +3467,8 @@ body:has(.admin-image-modal[open]) { overflow: hidden; }
 .skilltype-landing .landing-preview-features span {border-radius:6px;background:#0a3c6599;padding:7px 10px;color:#6fd9ff;font-size:10px;font-weight:800;letter-spacing:.5px}
 .skilltype-landing .landing-preview p {color:#abbfd9;font-size:12px}
 .skilltype-landing .landing-footer {display:flex;justify-content:space-between;gap:12px;padding:13px clamp(20px,4vw,64px);border-top:1px solid #1386c438;color:#709bbb;letter-spacing:1.3px;font-size:10px}
-@media(max-width:980px) {.skilltype-landing .landing-navbar-caption{display:none}.skilltype-landing .landing-main{grid-template-columns:1fr;gap:24px;align-items:start}.skilltype-landing .landing-hero{padding-bottom:0}.skilltype-landing .landing-illustration{display:none}.skilltype-landing .landing-heading{margin-top:16px}.skilltype-landing .landing-login-area{max-width:680px;width:100%;margin:0 auto}.skilltype-landing .landing-description{margin:12px 0 20px}}
-@media(max-width:560px) {.skilltype-landing .landing-navbar{padding:14px 16px}.skilltype-landing .landing-main{padding:24px 14px;gap:24px}.skilltype-landing .landing-heading{font-size:clamp(45px,11vw,65px);letter-spacing:-3px}.skilltype-landing .landing-tagline{font-size:20px}.skilltype-landing .landing-benefits{gap:6px}.skilltype-landing .landing-benefit{display:flex;flex-direction:column;align-items:flex-start;padding:10px 7px}.skilltype-landing .landing-benefit svg{width:20px;height:20px}.skilltype-landing .landing-benefit strong{font-size:10px}.skilltype-landing .landing-benefit small{font-size:9px}.skilltype-landing .landing-login-panel{padding:18px 15px}.skilltype-landing .login-choice{gap:6px;min-height:54px}.skilltype-landing .login-choice svg{width:18px}.skilltype-landing .landing-footer{font-size:9px;padding:13px 15px}.skilltype-landing .landing-preview{padding:14px}}
+@media(max-width:980px) {.skilltype-landing .landing-navbar-caption{display:none}.skilltype-landing .landing-main{grid-template-columns:1fr;gap:24px;align-items:start}.skilltype-landing .landing-hero{padding-bottom:0}.skilltype-landing .landing-illustration{display:none}.skilltype-landing .landing-login-area{max-width:680px;width:100%;margin:0 auto}.skilltype-landing .landing-description{margin:12px 0 20px}}
+@media(max-width:560px) {.skilltype-landing .landing-navbar{padding:14px 16px}.skilltype-landing .landing-main{padding:24px 14px;gap:24px}.skilltype-landing .landing-tagline{font-size:20px}.skilltype-landing .landing-benefits{gap:6px}.skilltype-landing .landing-benefit{display:flex;flex-direction:column;align-items:flex-start;padding:10px 7px}.skilltype-landing .landing-benefit svg{width:20px;height:20px}.skilltype-landing .landing-benefit strong{font-size:10px}.skilltype-landing .landing-benefit small{font-size:9px}.skilltype-landing .landing-login-panel{padding:18px 15px}.skilltype-landing .login-choice{gap:6px;min-height:54px}.skilltype-landing .login-choice svg{width:18px}.skilltype-landing .landing-footer{font-size:9px;padding:13px 15px}.skilltype-landing .landing-preview{padding:14px}}
 @media(prefers-reduced-motion:reduce){.skilltype-landing *, .skilltype-landing *::before,.skilltype-landing *::after{animation:none!important;transition:none!important}}
 
 /* Responsive, viewport-contained login homepage: no visible page scrollbars. */
@@ -3487,7 +3487,7 @@ body:has(.admin-image-modal[open]) { overflow: hidden; }
   padding-bottom:clamp(8px,1.5vh,20px);
 }
 .skilltype-landing .landing-hero {min-height:0;padding-bottom:clamp(0px,7vh,65px)}
-.skilltype-landing .landing-heading {font-size:clamp(46px,5.5vw,85px);margin-top:clamp(10px,2vh,22px)}
+
 .skilltype-landing .landing-description {margin:clamp(8px,1.5vh,16px) 0}
 .skilltype-landing .landing-login-area {min-height:0;gap:clamp(7px,1.3vh,14px)}
 .skilltype-landing .landing-login-panel {padding:clamp(14px,2vh,29px)}
@@ -3501,7 +3501,6 @@ body:has(.admin-image-modal[open]) { overflow: hidden; }
 @media(max-height:760px) and (min-width:981px) {
   .skilltype-landing .landing-illustration {display:none}
   .skilltype-landing .landing-hero {padding-bottom:0}
-  .skilltype-landing .landing-heading {font-size:clamp(44px,5vw,70px)}
   .skilltype-landing .landing-preview {display:none}
   .skilltype-landing .landing-benefit {padding:10px 8px}
 }
@@ -3515,7 +3514,6 @@ body:has(.admin-image-modal[open]) { overflow: hidden; }
   .skilltype-landing .landing-main::-webkit-scrollbar {display:none}
   .skilltype-landing .landing-hero {align-self:auto;flex:0 0 auto;padding-bottom:0}
   .skilltype-landing .landing-login-area {flex:0 0 auto}
-  .skilltype-landing .landing-heading {font-size:clamp(39px,7vw,65px);margin:8px 0}
   .skilltype-landing .landing-description {font-size:13px;line-height:1.4;margin:6px 0}
   .skilltype-landing .landing-benefits {display:none}
   .skilltype-landing .landing-preview {display:none}
@@ -3523,7 +3521,6 @@ body:has(.admin-image-modal[open]) { overflow: hidden; }
 }
 @media(max-width:560px) {
   .skilltype-landing .landing-main {padding:clamp(9px,1.5vh,16px) 12px;gap:clamp(8px,1.5vh,14px)}
-  .skilltype-landing .landing-heading {font-size:clamp(36px,10vw,51px);letter-spacing:-2px}
   .skilltype-landing .landing-tagline {font-size:clamp(14px,4vw,19px)}
   .skilltype-landing .landing-description {display:none}
   .skilltype-landing .landing-login-panel {padding:clamp(12px,1.8vh,17px)}
@@ -3633,7 +3630,8 @@ body:has(.admin-image-modal[open]) { overflow: hidden; }
 .events-card:hover, .events-card:focus-visible { border-color: #ffb45e; outline: none; }
 
 /* Desktop: the leaderboard is narrow, so its title stays on one line. */
-@media (min-width: 1181px) { .skilltype-right-column .panel-title { font-size: clamp(11.5px, .88vw, 15px); letter-spacing: .02em; white-space: nowrap; } }
+@media (min-width: 1181px) { .skilltype-right-column .panel-title { font-size: clamp(11.5px, .88vw, 15px); letter-spacing: 0; font-weight: 700; white-space: nowrap; } }
+.leaderboard-trophy-icon { flex: none; }
 
 /* Desktop: player links in the header, without backgrounds. */
 .player-links { margin-left: auto; margin-right: 22px; display: flex; align-items: center; gap: 22px; min-width: 0; pointer-events: auto; white-space: nowrap; font-size: 14px; }
@@ -3663,8 +3661,15 @@ body:has(.admin-image-modal[open]) { overflow: hidden; }
 .showcase-column .top-achievement-image { width: clamp(44px, 8vh, 66px); height: clamp(44px, 8vh, 66px); }
 .showcase-column .top-achievement-copy { display: contents; }
 .showcase-column .top-achievement-media { order: 2; }
-.showcase-column .top-achievement-title { order: 3; font-size: 11px; font-weight: 600; }
-.showcase-column .top-achievement-subtitle { order: 1; color: #fff; font-size: 11px; font-weight: 700; line-height: 1.25; text-wrap: balance; }
+.showcase-column .top-achievement-title { order: 3; font-size: 11px; font-weight: 600; line-height: 1.4; }
+/* "Complete 20 Waves to Win" appears beside the prize on hover. */
+.showcase-column .top-achievement-wrap { position: relative; pointer-events: auto; cursor: help; }
+.showcase-column .top-achievement-subtitle {
+  position: absolute; left: calc(100% + 4px); top: 50%; z-index: 1; margin: 0; padding: 9px 14px; border-radius: 10px;
+  background: #0b1730f2; border: 1px solid #ff6c8266; color: #fff; font-size: 13px; font-weight: 600; line-height: 1.2; white-space: nowrap;
+  opacity: 0; visibility: hidden; transform: translate(-6px, -50%); transition: opacity .18s ease, transform .18s ease, visibility .18s;
+}
+.showcase-column .top-achievement-wrap:hover .top-achievement-subtitle { opacity: 1; visibility: visible; transform: translate(0, -50%); }
 .showcase-admin { margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 0; background: none; border: 0; color: #fff; cursor: pointer; pointer-events: auto; }
 .showcase-admin .admin-profile-avatar { width: 38px; height: 38px; }
 .showcase-admin strong { font-size: 11px; font-weight: 600; }
@@ -3791,11 +3796,10 @@ body:has(.admin-image-modal[open]) { overflow: hidden; }
 }
 
 /* Login hero: graduation cap from the Skillence logo beside a single title. */
-.skilltype-landing .landing-heading b {font-weight:inherit}
-.skilltype-landing .landing-heading-cap {flex-shrink:0;width:1.35em;aspect-ratio:1.4;object-fit:cover}
+.skilltype-landing .landing-navbar {background:none;border-bottom:0}
+.skilltype-landing .landing-name {margin:0;color:#fff;font-size:clamp(20px,1.7vw,28px);font-weight:600;line-height:1.2;letter-spacing:0;text-shadow:none}
 @media(max-width:750px) {
   .skilltype-landing .landing-navbar {padding-left:16px;padding-right:16px;justify-content:center}
-  .skilltype-landing .landing-heading {justify-content:center}
   .skilltype-landing .landing-tagline {text-align:center}
 }
 .skilltype-landing .landing-tagline {font-size:clamp(16px,1.7vw,24px);font-weight:400;letter-spacing:0}
@@ -3804,27 +3808,24 @@ body:has(.admin-image-modal[open]) { overflow: hidden; }
 @media(min-width:981px) {
   .skilltype-landing .landing-main {align-items:start}
   .skilltype-landing .landing-hero {justify-content:flex-start;padding-bottom:0}
-  .skilltype-landing .landing-heading {margin-top:0}
 }
 
 /* ==========================================================================
    Wave target: 20 steps, one per cleared wave, with the headphone on top.
-   It has its own gutter beside the canvas, so it never covers a word.
+   Floats over the full-width battlefield without a background and stands on the
+   danger line (85px above the bottom). Words keep clear of it.
    ========================================================================== */
-.skilltype-app { --target-width: 60px; }
-.has-wave-target .game-canvas { width: calc(100% - var(--target-width)); }
-.has-wave-target .gameplay-hud { right: var(--target-width); }
 .wave-target {
-  position: absolute; top: 60px; right: 0; bottom: 34px; width: var(--target-width); z-index: 6;
+  position: absolute; top: 60px; right: 0; bottom: 87px; width: 60px; z-index: 6;
   box-sizing: border-box; padding: 0 8px; display: flex; flex-direction: column; align-items: center; gap: 8px;
   pointer-events: none;
 }
 .wave-target-prize { flex: none; width: 50px; height: 50px; display: grid; place-items: center; border-radius: 50%; background: radial-gradient(circle, #dbe9ffb0 0%, #6fa8ff50 45%, transparent 70%); }
 .wave-target-prize img { width: 90%; height: 90%; object-fit: contain; animation: wavePrizeFloat 2.6s ease-in-out infinite; }
-.wave-target-bar { position: relative; flex: 1; min-height: 0; width: 17px; }
+.wave-target-bar { order: 2; position: relative; flex: 1; min-height: 0; width: 17px; }
 .wave-target-tube {
   position: absolute; inset: 0; box-sizing: border-box; overflow: hidden; border-radius: 7px;
-  border: 2px solid #c9d6ea; background: #1a0d14; box-shadow: 0 0 0 2px #04070f, inset 0 0 8px #000;
+  border: 2px solid #c9d6eab0; background: #0a10244d;
 }
 /* The colours belong to the whole bar and are revealed from the bottom as it fills. */
 .wave-target-fill {
@@ -3837,7 +3838,7 @@ body:has(.admin-image-modal[open]) { overflow: hidden; }
 .wave-target-tube::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, transparent 0 calc(5% - 2px), #04070fcc calc(5% - 2px) 5%); }
 .wave-target-flash { position: absolute; left: 0; right: 0; bottom: 0; height: var(--level); background: #fff; opacity: 0; animation: waveLevelUp .7s ease-out; }
 .wave-target-bar small { position: absolute; left: calc(100% + 5px); transform: translateY(50%); font: 400 11px/1 system-ui, sans-serif; color: #9fb0c8; }
-.wave-target-count { flex: none; font: 400 13px/1 system-ui, sans-serif; font-variant-numeric: tabular-nums; color: #9fb0c8; }
+.wave-target-count { order: 1; flex: none; font: 400 13px/1 system-ui, sans-serif; font-variant-numeric: tabular-nums; color: #9fb0c8; }
 .wave-target-count b { font-weight: 600; color: #fff; }
 .wave-target.is-complete .wave-target-prize { background: radial-gradient(circle, #ffe9b0 0%, #ffb347a0 45%, transparent 72%); }
 .wave-target.is-complete .wave-target-prize img { animation-duration: 1.2s; }
@@ -3848,10 +3849,9 @@ body:has(.admin-image-modal[open]) { overflow: hidden; }
 @media (max-width: 900px), (pointer: coarse) and (max-width: 1180px) {
   /* Floats over the full-width battlefield, from the stats bar down to the danger
      line (85px above the bottom). It stays inside the 20px margin words keep. */
-  .skilltype-app { --target-width: 0px; }
   .wave-target { top: 48px; right: 3px; bottom: 91px; width: 34px; padding: 0; gap: 4px; align-items: flex-end; background: none; z-index: 9; }
   .wave-target-prize { width: 34px; height: 34px; opacity: .9; }
-  .wave-target-bar { width: 13px; }
+  .wave-target-bar { order: 0; width: 13px; }
   .wave-target-tube { border-width: 1.5px; border-color: #c9d6eaa6; border-radius: 6px; background: #0a10246b; box-shadow: none; }
   .wave-target-fill { opacity: .85; }
   .wave-target-tube::after { background: repeating-linear-gradient(0deg, transparent 0 calc(5% - 1px), #04070fcc calc(5% - 1px) 5%); }

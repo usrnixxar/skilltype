@@ -132,12 +132,11 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
     <div className="landing-shell">
       <header className="landing-navbar">
         <button type="button" className="landing-sound-toggle" onClick={onToggleMute} aria-label={isMuted ? "Unmute sound" : "Mute sound"} aria-pressed={isMuted} title={isMuted ? "Unmute sound" : "Mute sound"}>{isMuted ? <VolumeX size={20}/> : <Volume2 size={20}/>}<span>{isMuted ? "Sound Off" : "Sound On"}</span></button>
-        <div className="landing-logo"><img src="/skillence-academy-logo.png" alt="Skillence Academy" className="landing-brand-image"/></div>
+        <div className="landing-logo"><img src="/skillence-academy-logo.png" alt="Skillence Academy" className="landing-brand-image"/><h1 id="welcome-title" className="landing-name">SkillType</h1></div>
         <span className="landing-navbar-caption">TYPE • PRACTICE • COMPETE • EARN</span>
       </header>
       <main className="landing-main">
         <section className="landing-hero">
-          <h1 id="welcome-title" className="landing-heading"><img src="/favicon.png" alt="" className="landing-heading-cap"/><b>Skill<span>Type</span></b></h1>
           <h2 className="landing-tagline">Type Fast. Play Smart. <em>Win Rewards.</em></h2>
           <p className="landing-description">Improve your typing speed, challenge your friends, climb the leaderboard, and unlock your potential — all while having fun!</p>
           <div className="landing-benefits">
