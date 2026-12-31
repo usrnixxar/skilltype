@@ -115,14 +115,12 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
     <div className="landing-shell">
       <header className="landing-navbar">
         <button type="button" className="landing-sound-toggle" onClick={onToggleMute} aria-label={isMuted ? "Unmute sound" : "Mute sound"} aria-pressed={isMuted} title={isMuted ? "Unmute sound" : "Mute sound"}>{isMuted ? <VolumeX size={20}/> : <Volume2 size={20}/>}<span>{isMuted ? "Sound Off" : "Sound On"}</span></button>
-        <div className="landing-logo"><img src="/skillence-academy-logo.png" alt="Skillence Academy" className="landing-brand-image"/><span className="landing-powered-name">SkillType</span></div>
+        <div className="landing-logo"><img src="/skillence-academy-logo.png" alt="Skillence Academy" className="landing-brand-image"/></div>
         <span className="landing-navbar-caption">TYPE • PRACTICE • COMPETE • EARN</span>
-        <span className="landing-nav-pill"><Keyboard size={18}/> PLAY <span>•</span> PRACTICE <span>•</span> EARN</span>
       </header>
       <main className="landing-main">
         <section className="landing-hero">
-          <span className="landing-eyebrow">A TYPING GAME FOR A BRIGHTER TOMORROW</span>
-          <h1 id="welcome-title" className="landing-heading"><Crown aria-hidden="true" className="landing-heading-crown"/>Skill<span>Type</span></h1>
+          <h1 id="welcome-title" className="landing-heading"><img src="/favicon.png" alt="" className="landing-heading-cap"/><b>Skill<span>Type</span></b></h1>
           <h2 className="landing-tagline">Type Fast. Play Smart. <em>Win Rewards.</em></h2>
           <p className="landing-description">Improve your typing speed, challenge your friends, climb the leaderboard, and unlock your potential — all while having fun!</p>
           <div className="landing-benefits">
@@ -138,7 +136,6 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
         </section>
         <aside className="landing-login-area">
           <div className="modal-content welcome-modal-content landing-login-panel">
-            <div className="landing-panel-head"><span className="landing-panel-icon"><Crown size={18}/></span><div><strong>WELCOME TO SKILLTYPE</strong><small>Choose how you want to play</small></div></div>
             <div className="login-choices" aria-label="Login type">
               <button type="button" aria-pressed={kind === 'student'} className={`login-choice ${kind === 'student' ? 'selected' : ''}`} disabled={busy} onClick={() => { setKind('student'); setError(''); }}><GraduationCap size={21}/><strong>Student Login</strong></button>
               <button type="button" aria-pressed={kind === 'guest'} className={`login-choice ${kind === 'guest' ? 'selected' : ''}`} disabled={busy} onClick={() => { setKind('guest'); setPin(''); setError(''); }}><User size={21}/><strong>Guest Login</strong></button>
@@ -154,7 +151,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
                 {kind === 'guest' && guestMode === 'create' && <button type="button" className="landing-switch" onClick={() => { const value=String(Math.floor(100000+Math.random()*900000)); setPin(value); setShowPin(true); }}>Generate PIN</button>}
               </div>}
               {kind === 'guest' && (guestMode === 'create' || guestMode === 'forgot') && <div className="form-group"><label htmlFor="guest-dob" className="form-label">Date of Birth</label><input id="guest-dob" className="text-input player-name-input" type="date" value={dob} onChange={e=>setDob(e.target.value)} required disabled={busy} autoComplete="bday" /></div>}
-              <p className="landing-form-note">{kind === 'guest' ? 'Use your name and 6-digit PIN to access the same account anytime. Keep your PIN private.' : 'Use your registered name and PIN. Never share your PIN with anyone.'}</p>
+              <p className="landing-form-note">{kind === 'guest' ? 'Use your name and 6-digit PIN to access the same account anytime. Keep your PIN private.' : 'Never share your PIN with anyone.'}</p>
               {error && <div className="form-error-msg" role="alert">{error}</div>}
               <button type="submit" className="btn btn-primary btn-welcome-start" disabled={busy}><Crown size={20}/><span>{busy ? 'Please wait…' : kind === 'guest' && guestMode === 'create' ? 'Create Account' : kind === 'guest' && guestMode === 'forgot' ? 'Change PIN' : 'Login & Play'}</span><ArrowRight size={20}/></button>
             </form>
@@ -170,7 +167,6 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
                 <span> · </span><button type="button" disabled={busy} onClick={()=>{setGuestMode('forgot');setPin('');setDob('');setError('');}}>Forgot PIN?</button>
               </> : <><span>Already have an account? </span><button type="button" disabled={busy} onClick={()=>{setGuestMode('login');setPin('');setDob('');setError('');}}>Login</button></>}
             </div> : <div className="landing-switch">New here? <button type="button" disabled={busy} onClick={() => {setKind('guest');setGuestMode('login');setPin('');setError('');}}>Continue as Guest <ArrowRight size={14}/></button></div>}
-            <div className="landing-secure"><ShieldCheck size={15}/> Fast login • Secure access • Start playing instantly</div>
           </div>
           <div className="landing-preview">
             <div className="landing-preview-head"><Trophy size={19}/><strong>THE TYPING ARENA</strong></div>
