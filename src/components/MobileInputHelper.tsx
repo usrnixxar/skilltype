@@ -20,6 +20,12 @@ export const MobileInputHelper: React.FC<MobileInputHelperProps> = ({
     setIsTouchDevice(touch);
   }, []);
 
+  useEffect(() => {
+    if (isTouchDevice && isPlaying) {
+      inputRef.current?.focus();
+    }
+  }, [isTouchDevice, isPlaying]);
+
   const handleTapToType = () => {
     if (inputRef.current) {
       inputRef.current.focus();
@@ -50,7 +56,7 @@ export const MobileInputHelper: React.FC<MobileInputHelperProps> = ({
         autoComplete="off"
         autoCorrect="off"
         autoCapitalize="none"
-        spellCheck="false"
+        spellCheck={false}
         aria-hidden="true"
         tabIndex={-1}
         onInput={handleInput}
@@ -69,11 +75,11 @@ export const MobileInputHelper: React.FC<MobileInputHelperProps> = ({
         autoComplete="off"
         autoCorrect="off"
         autoCapitalize="none"
-        spellCheck="false"
+        spellCheck={false}
         onInput={handleInput}
         onFocus={() => setIsKeyboardOpen(true)}
         onBlur={() => setIsKeyboardOpen(false)}
-        aria-label="Mobile typing input field"
+        aria-label="Type game words"\n        enterKeyHint="done"
       />
 
       {/* Floating Prompt Button if keyboard closed during play */}
