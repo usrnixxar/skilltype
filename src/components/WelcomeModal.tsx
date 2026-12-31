@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { PlayerProfile, validatePlayerName } from '../utils/playerProfile';
-import { loginPlayer, registerGuest, resetGuestPin, SessionConflictError, signInWithGoogle, completeGoogleLogin } from '../utils/playerSession';
+import { loginPlayer, registerGuest, resetGuestPin, SessionConflictError, signInWithGoogle, completeGoogleLogin, setGooglePlayerName } from '../utils/playerSession';
 import { GraduationCap, User, Eye, EyeOff, Crown, Zap, Trophy, Gift, Keyboard, ShieldCheck, ArrowRight, Volume2, VolumeX } from 'lucide-react';
 interface WelcomeModalProps {
   isOpen: boolean;
@@ -30,6 +30,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [googleBusy, setGoogleBusy] = useState(false);
+  const [googleProfile, setGoogleProfile] = useState<PlayerProfile | null>(null);
   const [guestMode, setGuestMode] = useState<'login'|'create'|'forgot'>('login');
   const [dob, setDob] = useState('');
   const [pendingGuestName, setPendingGuestName] = useState('');
@@ -40,8 +41,10 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
     let cancelled = false;
     const finishGoogle = async () => {
       try {
-        const profile = await completeGoogleLogin();
-        if (profile && !cancelled) onSavePlayerAndStart(profile);
+        const result = await completeGoogleLogin();
+        if (!result || cancelled) return;
+        if (result.needsName) { setName(result.profile.name); setGoogleProfile(result.profile); }
+        else onSavePlayerAndStart(result.profile);
       } catch (err) {
         if (cancelled) return;
         if (err instanceof SessionConflictError) {
@@ -53,6 +56,20 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
     return () => { cancelled = true; };
   }, [visible]);
   if (!isOpen || activePlayer) return null;
+  const submitGoogleName = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (busy || !googleProfile) return;
+    const result = validatePlayerName(name);
+    if (!result.valid) { setError(result.error || 'Enter your name'); return; }
+    setBusy(true); setError('');
+    try {
+      const profile = await setGooglePlayerName(googleProfile, result.trimmedName);
+      setGoogleProfile(null); setName('');
+      onSavePlayerAndStart(profile);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Name could not be saved. Please retry.');
+    } finally { setBusy(false); }
+  };
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     if (busy || !kind) return;
@@ -136,6 +153,15 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
         </section>
         <aside className="landing-login-area">
           <div className="modal-content welcome-modal-content landing-login-panel">
+            {googleProfile ? <form autoComplete="off" onSubmit={submitGoogleName} className="welcome-form">
+              <div className="form-group"><label htmlFor="google-player-name" className="form-label"><User size={16}/> Choose your player name</label>
+                <input id="google-player-name" className="text-input player-name-input" value={name} onChange={e => setName(e.target.value)} minLength={2} maxLength={25} required autoFocus disabled={busy} autoComplete="off" placeholder="Enter your name" />
+              </div>
+              <p className="landing-form-note">This name appears on the leaderboard. You can set it only once.</p>
+              {error && <div className="form-error-msg" role="alert">{error}</div>}
+              <button type="submit" className="btn btn-primary btn-welcome-start" disabled={busy}><span>{busy ? 'Please wait…' : 'Save & Play'}</span><ArrowRight size={20}/></button>
+              <div className="landing-switch"><button type="button" disabled={busy} onClick={() => { setGoogleProfile(null); setName(''); setError(''); }}>Use another login</button></div>
+            </form> : <>
             <div className="login-choices" aria-label="Login type">
               <button type="button" aria-pressed={kind === 'student'} className={`login-choice ${kind === 'student' ? 'selected' : ''}`} disabled={busy} onClick={() => { setKind('student'); setError(''); }}><GraduationCap size={21}/><strong>Student Login</strong></button>
               <button type="button" aria-pressed={kind === 'guest'} className={`login-choice ${kind === 'guest' ? 'selected' : ''}`} disabled={busy} onClick={() => { setKind('guest'); setPin(''); setError(''); }}><User size={21}/><strong>Guest Login</strong></button>
@@ -167,6 +193,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
                 <span> · </span><button type="button" disabled={busy} onClick={()=>{setGuestMode('forgot');setPin('');setDob('');setError('');}}>Forgot PIN?</button>
               </> : <><span>Already have an account? </span><button type="button" disabled={busy} onClick={()=>{setGuestMode('login');setPin('');setDob('');setError('');}}>Login</button></>}
             </div> : <div className="landing-switch">New here? <button type="button" disabled={busy} onClick={() => {setKind('guest');setGuestMode('login');setPin('');setError('');}}>Continue as Guest <ArrowRight size={14}/></button></div>}
+            </>}
           </div>
           <div className="landing-preview">
             <div className="landing-preview-head"><Trophy size={19}/><strong>THE TYPING ARENA</strong></div>

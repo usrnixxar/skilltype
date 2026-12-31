@@ -3826,13 +3826,24 @@ body:has(.admin-image-modal[open]) { overflow: hidden; }
   .pause-panel .pause-subtitle { font-size: .8rem; }
 
   /* --- Gameplay --- */
-  .is-gameplay .stats-player-card, .is-gameplay .referral-strip, .is-gameplay .skilltype-right-column,
+  .is-gameplay .stats-player-card, .is-gameplay .referral-strip,
   .is-gameplay .skilltype-header, .is-gameplay .skilltype-footer { display: none; }
-  .is-gameplay .game-viewport-container {
+  /* The visible area above the keyboard scrolls: game first, leaderboard below. */
+  .skilltype-app.is-gameplay {
     position: fixed; left: 0; right: 0; top: var(--visible-top, 0px);
-    height: var(--visible-height, 100dvh); max-width: none; max-height: none;
-    border: 0; border-radius: 0; z-index: 20;
+    height: var(--visible-height, 100dvh); overflow-y: auto; overscroll-behavior: none;
   }
+  .is-gameplay .skilltype-layout-container { padding: 0; gap: 0; }
+  .is-gameplay .skilltype-center-column { max-width: none; height: calc(var(--visible-height, 100dvh) - 26px); }
+  .is-gameplay .game-viewport-container { height: 100%; max-width: none; max-height: none; border: 0; border-radius: 0; }
+  .leaderboard-peek {
+    order: 3; flex: none; width: 100%; height: 26px; padding: 0; border: 0; border-top: 1px solid #1b2a47;
+    background: #060b1a; color: #9fb0c8; font: 400 12px/1 system-ui, sans-serif; cursor: pointer;
+  }
+  .is-gameplay .skilltype-right-column { padding: 8px 10px 20px; box-sizing: border-box; }
+  .is-gameplay :is(.leaderboard-reward-row, .leaderboard-winner-row, .admin-profile-strip) { display: none; }
+  /* Scrolls away with the game, so the leaderboard stays readable while paused. */
+  .is-gameplay .skilltype-center-column .pause-backdrop { position: absolute; }
   .is-gameplay .game-canvas { top: 44px; height: calc(100% - 44px); }
   .mobile-stats-bar {
     position: absolute; inset: 0 0 auto; height: 44px; z-index: 10; box-sizing: border-box;

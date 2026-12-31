@@ -428,6 +428,32 @@ export const App: React.FC = () => {
     };
   }, [isMobileLayout, activePlayer]);
 
+  // Phones: the leaderboard sits below the game. Pause when the player scrolls
+  // to it, so shields are not lost while the battlefield is off screen.
+  const [isGameInView, setIsGameInView] = useState(true);
+  const leaderboardRef = useRef<HTMLElement>(null);
+  const isMobileGameplay = isMobileLayout && appState === 'gameplay';
+  useEffect(() => {
+    if (!isMobileGameplay || !containerRef.current) { setIsGameInView(true); return; }
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsGameInView(entry.intersectionRatio >= 0.6),
+      { threshold: 0.6 }
+    );
+    observer.observe(containerRef.current);
+    return () => observer.disconnect();
+  }, [isMobileGameplay]);
+
+  useEffect(() => {
+    if (isGameInView || (engineState !== 'playing' && engineState !== 'wave_transition')) return;
+    engineRef.current?.pause();
+    // Pausing closes the keyboard and makes the game taller; stay on the list.
+    window.setTimeout(() => leaderboardRef.current?.scrollIntoView({ behavior: 'smooth' }), 400);
+  }, [isGameInView, engineState]);
+
+  useEffect(() => {
+    if (isMobileGameplay && engineState === 'countdown') document.getElementById('skilltype-root')?.scrollTo({ top: 0 });
+  }, [isMobileGameplay, engineState]);
+
   // Keyboard listener for gameplay
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -743,7 +769,12 @@ export const App: React.FC = () => {
         </main>
 
         {/* RIGHT COLUMN: Weekly Player Leaderboard */}
-        <aside className="skilltype-side-column skilltype-right-column">
+        {isMobileGameplay && (
+          <button type="button" className="leaderboard-peek" onClick={() => leaderboardRef.current?.scrollIntoView({ behavior: 'smooth' })}>
+            Leaderboard ↓
+          </button>
+        )}
+        <aside className="skilltype-side-column skilltype-right-column" ref={leaderboardRef}>
           <WeeklyLeaderboard
             activePlayer={activePlayer}
             lastSavedRunId={lastSavedRunId}

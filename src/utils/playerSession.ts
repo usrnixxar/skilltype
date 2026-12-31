@@ -56,7 +56,13 @@ export async function signInWithGoogle(): Promise<void> {
   if (error) throw error;
 }
 
-export async function completeGoogleLogin(forceLogoutOther = false): Promise<PlayerProfile | null> {
+export interface GoogleLoginResult {
+  profile: PlayerProfile;
+  /** First Google login: the player must choose a name before playing. */
+  needsName: boolean;
+}
+
+export async function completeGoogleLogin(forceLogoutOther = false): Promise<GoogleLoginResult | null> {
   const client = getSupabaseClient();
   if (!client) return null;
   const { data: { session }, error } = await client.auth.getSession();
@@ -64,12 +70,20 @@ export async function completeGoogleLogin(forceLogoutOther = false): Promise<Pla
   if (!session) return null;
   try {
     const data = await sessionRequest({action:'google-login', accessToken:session.access_token, deviceId:getOrCreateDeviceId(),forceLogoutOther});
+    // Not saved until the name is chosen, so a page reload cannot skip that step.
+    if (data.needsName === true) return { profile: data.profile, needsName: true };
     saveActivePlayer(data.profile);
-    return loadActivePlayer()!;
+    return { profile: loadActivePlayer()!, needsName: false };
   } finally {
     // Game uses its own short-lived page-local profile; clear OAuth credentials.
     await client.auth.signOut({ scope: 'local' }).catch(() => {});
   }
+}
+
+export async function setGooglePlayerName(profile: PlayerProfile, name: string): Promise<PlayerProfile> {
+  const data = await sessionRequest({ action: 'set-google-name', sessionToken: profile.sessionToken, name });
+  saveActivePlayer({ ...profile, name: data.name });
+  return loadActivePlayer()!;
 }
 
 export interface CheaterEntry {

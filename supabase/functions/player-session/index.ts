@@ -70,7 +70,7 @@ Deno.serve(async (req: Request) => {
       }
       const rawName = String(googleUser.user_metadata?.full_name || googleUser.user_metadata?.name || 'Google Player');
       const cleanName = rawName.replace(/<[^>]*>?/g, '').replace(/[\x00-\x1f\x7f]/g, '').trim().replace(/\s+/g, ' ').slice(0, 25) || 'Google Player';
-      const { data: account, error: accountError } = await admin.from('google_player_accounts').select('player_id').eq('google_user_id', googleUser.id).maybeSingle();
+      const { data: account, error: accountError } = await admin.from('google_player_accounts').select('player_id,name_confirmed').eq('google_user_id', googleUser.id).maybeSingle();
       if (accountError) return reply({ error: 'Google player lookup unavailable' }, 503);
       let playerId = account?.player_id as string | undefined;
       if (!playerId) {
@@ -97,7 +97,35 @@ Deno.serve(async (req: Request) => {
       await admin.from('player_profiles').update({last_active_at:new Date().toISOString()}).eq('id',playerId);
       await admin.from('player_login_events').insert({player_id:playerId});
       const {data:profile}=await admin.from('player_profiles').select('id,name,created_at').eq('id',playerId).single();
-      return reply({success:true,profile:{id:playerId,name:maskGuestName(profile?.name||cleanName),kind:'guest',createdAt:Date.parse(profile?.created_at||new Date().toISOString()),sessionToken:token}});
+      // The chosen player name is public, so it is returned unmasked.
+      return reply({success:true,needsName:account?.name_confirmed!==true,profile:{id:playerId,name:profile?.name||cleanName,kind:'guest',createdAt:Date.parse(profile?.created_at||new Date().toISOString()),sessionToken:token}});
+    }
+
+    // A Google player picks the public name once; it cannot be changed afterwards.
+    if (body.action === 'set-google-name') {
+      if (typeof body.sessionToken !== 'string' || !/^[a-f0-9]{64}$/.test(body.sessionToken)) {
+        return reply({ error: 'Please log in again' }, 401);
+      }
+      const name = typeof body.name === 'string'
+        ? body.name.replace(/<[^>]*>?/g, '').replace(/[\x00-\x1f\x7f]/g, '').trim().replace(/\s+/g, ' ')
+        : '';
+      if (name.length < 2 || name.length > 25) return reply({ error: 'Enter a name of 2–25 characters' }, 400);
+      const { data: session, error: sessionError } = await admin.from('player_sessions').select('player_id')
+        .eq('token_hash', await hash(body.sessionToken)).gt('expires_at', new Date().toISOString()).maybeSingle();
+      if (sessionError) return reply({ error: 'Session check unavailable' }, 503);
+      if (!session) return reply({ error: 'Please log in again' }, 401);
+      const { data: claimed, error: claimError } = await admin.from('google_player_accounts')
+        .update({ name_confirmed: true }).eq('player_id', session.player_id).eq('name_confirmed', false)
+        .select('player_id').maybeSingle();
+      if (claimError) return reply({ error: 'Name could not be saved. Please retry.' }, 503);
+      if (!claimed) return reply({ error: 'Your player name is already set. Please log in again.' }, 409);
+      const { error: nameError } = await admin.from('player_profiles').update({ name }).eq('id', session.player_id);
+      if (nameError) {
+        await admin.from('google_player_accounts').update({ name_confirmed: false }).eq('player_id', session.player_id);
+        return reply({ error: 'Name could not be saved. Please retry.' }, 503);
+      }
+      await admin.from('leaderboard').update({ player_name: name }).eq('player_id', session.player_id);
+      return reply({ success: true, name });
     }
 
     if(body.action==='register-guest'||body.action==='reset-guest-pin'||body.action==='set-guest-dob'||((body.action==='login'||body.action==='guest-name-login')&&body.kind==='guest')){
