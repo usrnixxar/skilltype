@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { PlayerProfile, validatePlayerName } from '../utils/playerProfile';
 import { loginPlayer, registerGuest, resetGuestPin, SessionConflictError, signInWithGoogle, completeGoogleLogin, setGooglePlayerName } from '../utils/playerSession';
 import { GraduationCap, User, Eye, EyeOff, ShieldCheck, ArrowRight, Volume2, VolumeX, X } from 'lucide-react';
+import { FIGHTER_PATH, setNextGame } from '../utils/nextGame';
 import '../landing.css';
 
 type LoginKind = 'student' | 'guest';
@@ -10,7 +11,7 @@ interface LoginPopup { title?: string }
 
 const GAMES = [
   { name: 'Cosmic Keys', note: 'Type the words, destroy the ships.', image: '/game-cosmic-keys.svg', ready: true },
-  { name: 'Coming soon', note: 'A new game is on the way.', image: '/game-coming-soon.svg', ready: false },
+  { name: 'Typing Fighter', note: 'Shoot ghosts. Fight bots and friends.', image: '/game-typing-fighter.webp', ready: true, path: FIGHTER_PATH },
   { name: 'Coming soon', note: 'A new game is on the way.', image: '/game-coming-soon.svg', ready: false },
 ];
 interface WelcomeModalProps {
@@ -70,6 +71,12 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
     void finishGoogle();
     return () => { cancelled = true; };
   }, [visible]);
+  // Typing Fighter sends players here when they are not logged in; it has already saved where to return.
+  useEffect(() => {
+    if (!visible || new URLSearchParams(window.location.search).get('login') !== 'fighter') return;
+    window.history.replaceState(null, '', window.location.pathname);
+    setPopup({ title: 'Log in to play Typing Fighter' });
+  }, [visible]);
   const popupOpen = popup !== null;
   useEffect(() => {
     if (!visible || !popupOpen) return;
@@ -79,7 +86,8 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
     return () => openerRef.current?.focus();
   }, [visible, popupOpen]);
   if (!isOpen || activePlayer) return null;
-  const openLogin = (loginKind: LoginKind, title?: string) => {
+  const openLogin = (loginKind: LoginKind, title?: string, nextGame: string | null = null) => {
+    setNextGame(nextGame);
     openerRef.current = document.activeElement as HTMLElement | null;
     setKind(loginKind); setGuestMode('login'); setName(''); setPin(''); setShowPin(false); setDob(''); setError('');
     setPopup({ title });
@@ -179,7 +187,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
         <div className="landing-game-grid">
           {GAMES.map((game, index) => (
             <button key={index} type="button" className="landing-game" disabled={!game.ready} aria-haspopup="dialog"
-              onClick={() => openLogin('student', `Log in to play ${game.name}`)}>
+              onClick={() => openLogin('student', `Log in to play ${game.name}`, game.path)}>
               <img src={game.image} alt="" draggable={false} />
               <span className="landing-game-text"><strong>{game.name}</strong><small>{game.note}</small></span>
               {game.ready && <span className="landing-game-play">Play<ArrowRight size={17} aria-hidden="true"/></span>}

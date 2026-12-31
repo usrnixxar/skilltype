@@ -7,6 +7,14 @@
       "destination": "/api/$1"
     },
     {
+      "source": "/fighter",
+      "destination": "/fighter/index.html"
+    },
+    {
+      "source": "/fighter/(.*)",
+      "destination": "/fighter/index.html"
+    },
+    {
       "source": "/((?!api/).*)",
       "destination": "/index.html"
     }

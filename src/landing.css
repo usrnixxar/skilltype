@@ -61,6 +61,10 @@
   .skilltype-landing .landing-game-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .skilltype-landing .landing-game:first-child { grid-column: 1 / -1; }
   .skilltype-landing .landing-game:first-child img { aspect-ratio: 16 / 9; }
+  /* The second game is half as wide: Play goes under its text. */
+  .skilltype-landing .landing-game:not(:first-child):not(:disabled) .landing-game-text { flex: 1; padding: 9px 10px 8px; }
+  .skilltype-landing .landing-game:not(:first-child) .landing-game-play { position: static; justify-content: center; margin: 0 10px 11px; }
+  .skilltype-landing .landing-game:not(:first-child):not(:disabled) strong { font-size: 15px; }
   .skilltype-landing .landing-game:disabled strong { font-size: 15px; }
   .skilltype-landing .landing-game:disabled small { font-size: 12px; }
   .skilltype-landing .landing-game:disabled .landing-game-text { padding: 9px 10px 11px; }

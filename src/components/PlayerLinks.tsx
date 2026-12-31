@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { PlayerProfile } from '../utils/playerProfile';
+import { FIGHTER_PATH } from '../utils/nextGame';
 import { referralUrl } from '../utils/referral';
 
 interface PlayerLinksProps {
@@ -27,6 +28,7 @@ export function PlayerLinks({ player, onLogout, onOpenEvents, asMenu = false }: 
     <nav className="player-links" aria-label="Player">
       {!asMenu && <span className="player-links-name" title={player.name}>{player.name}</span>}
       {!asMenu && logout}
+      <button type="button" onClick={() => window.location.assign(FIGHTER_PATH)}>Typing Fighter</button>
       <button type="button" onClick={() => void refer()} title="Copy invitation link" aria-live="polite">{copied ? 'Link copied!' : 'Refer and win'}</button>
       <button type="button" onClick={onOpenEvents} aria-haspopup="dialog">Events</button>
       {asMenu && logout}

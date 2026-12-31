@@ -39,6 +39,7 @@ import { GameStatsBar } from './components/GameStatsBar';
 import { EventsPopup } from './components/EventsPopup';
 import { ShowcaseColumn } from './components/ShowcaseColumn';
 import { eventsSeenThisVisit, markEventsSeen } from './utils/eventsSeen';
+import { takeNextGame } from './utils/nextGame';
 import { PlayerLinks } from './components/PlayerLinks';
 import { PlayerPanel } from './components/PlayerPanel';
 import { MobileInputHelper } from './components/MobileInputHelper';
@@ -145,8 +146,11 @@ export const App: React.FC = () => {
       setActivePlayer(loadActivePlayer()); setAppState('menu'); setModalOpen('none');
       setSaveError(null); setIsSavingRun(false); setWelcomeModalOpen(false);
     };
+    // The browser's Back button can bring this page back as it was before login or logout.
+    const refresh = (event: PageTransitionEvent) => { if (event.persisted) window.location.reload(); };
     window.addEventListener('storage', syncProfile);
-    return () => window.removeEventListener('storage', syncProfile);
+    window.addEventListener('pageshow', refresh);
+    return () => { window.removeEventListener('storage', syncProfile); window.removeEventListener('pageshow', refresh); };
   }, []);
 
   // Leaderboard sync states
@@ -819,6 +823,8 @@ export const App: React.FC = () => {
         canClose={activePlayer !== null}
         onClose={() => setWelcomeModalOpen(false)}
         onSavePlayerAndStart={(profile) => {
+          const nextGame = takeNextGame();
+          if (nextGame) { saveActivePlayer(profile); window.location.assign(nextGame); return; }
           setActivePlayer(profile);
           saveActivePlayer(profile);
           setWelcomeModalOpen(false);
