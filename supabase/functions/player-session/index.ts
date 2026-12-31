@@ -101,13 +101,13 @@ Deno.serve(async (req: Request) => {
     }
 
     if(body.action==='register-guest'||body.action==='reset-guest-pin'||body.action==='set-guest-dob'||((body.action==='login'||body.action==='guest-name-login')&&body.kind==='guest')){
-      const name=typeof body.name==='string'?body.name.trim().replace(/\\s+/g,' '):'';
+      const name=typeof body.name==='string'?body.name.trim().replace(/\s+/g,' '):'';
       const pin=body.pin;
       const dob=typeof body.dob==='string'?body.dob:'';
       if(name.length<2||name.length>25||typeof pin!=='string'||!/^[0-9]{6}$/.test(pin))return reply({error:'Enter your name and a 6-digit PIN'},400);
       const normalizedName=name.toLowerCase();
       if(body.action==='register-guest'){
-        if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(dob)||dob>new Date().toISOString().slice(0,10))return reply({error:'Enter a valid date of birth'},400);
+        if(!/^\d{4}-\d{2}-\d{2}$/.test(dob)||dob>new Date().toISOString().slice(0,10))return reply({error:'Enter a valid date of birth'},400);
         const {data:exists,error:existsError}=await admin.from('guest_credentials').select('player_id').eq('login_name',normalizedName).maybeSingle();
         if(existsError)return reply({error:'Registration unavailable'},503);
         if(exists)return reply({error:'This name is already registered. Please log in.'},409);
@@ -119,7 +119,7 @@ Deno.serve(async (req: Request) => {
         return reply({success:true,registered:true,message:'Account created. Log in with your name and PIN.'});
       }
       if(body.action==='set-guest-dob'){
-        if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(dob)||dob>new Date().toISOString().slice(0,10))return reply({error:'Enter a valid date of birth'},400);
+        if(!/^\d{4}-\d{2}-\d{2}$/.test(dob)||dob>new Date().toISOString().slice(0,10))return reply({error:'Enter a valid date of birth'},400);
         const {data:credential,error:credError}=await admin.from('guest_credentials').select('player_id,pin_hash,pin_salt').eq('login_name',normalizedName).maybeSingle();
         if(credError)return reply({error:'Recovery setup unavailable'},503);
         if(!credential||await derivePin(pin,credential.pin_salt)!==credential.pin_hash)return reply({error:'Current name or PIN is incorrect'},401);
@@ -128,7 +128,7 @@ Deno.serve(async (req: Request) => {
         return reply({success:true,message:'Recovery date saved.'});
       }
       if(body.action==='reset-guest-pin'){
-        if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(dob)||dob>new Date().toISOString().slice(0,10))return reply({error:'Enter a valid date of birth'},400);
+        if(!/^\d{4}-\d{2}-\d{2}$/.test(dob)||dob>new Date().toISOString().slice(0,10))return reply({error:'Enter a valid date of birth'},400);
         const {data:credential,error:credError}=await admin.from('guest_credentials').select('player_id,dob').eq('login_name',normalizedName).maybeSingle();
         if(credError)return reply({error:'PIN reset unavailable'},503);
         if(!credential||!credential.dob||credential.dob!==dob)return reply({error:'Name or date of birth does not match'},401);
