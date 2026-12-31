@@ -63,7 +63,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
     try {
       if (kind === 'guest' && guestMode === 'create') {
         await registerGuest(result.trimmedName, dob, pin);
-        setGuestMode('login'); setError('Account created. Login with your name and new PIN.'); setPin(''); setGeneratedPin('');
+        setGuestMode('login'); setError('Account created. Login with your name and new PIN.'); setPin('');
         return;
       }
       if (kind === 'guest' && guestMode === 'secure') {
@@ -73,7 +73,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
       }
       if (kind === 'guest' && guestMode === 'forgot') {
         await resetGuestPin(result.trimmedName, dob, pin);
-        setGuestMode('login'); setError('PIN updated successfully. Login with your new PIN.'); setPin(''); setGeneratedPin('');
+        setGuestMode('login'); setError('PIN updated successfully. Login with your new PIN.'); setPin('');
         return;
       }
       onSavePlayerAndStart(await loginPlayer(kind, result.trimmedName, pin));
@@ -150,7 +150,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
               <div className="form-group"><label htmlFor="player-name-input" className="form-label"><User size={16}/> {kind === 'student' ? 'Registered student name' : 'Your name'}</label>
                 <input id="player-name-input" className="text-input player-name-input" value={name} onChange={e => setName(e.target.value)} minLength={2} maxLength={25} required disabled={busy} autoComplete="off" placeholder={kind === 'student' ? 'Enter your registered name' : 'Enter your name'} />
               </div>
-              {(kind === 'student' || guestMode === 'login' || guestMode !== 'login') && <div className="form-group"><label htmlFor="student-pin" className="form-label"><ShieldCheck size={16}/> {kind === 'student' ? 'Student PIN' : guestMode === 'login' ? 'Guest PIN' : guestMode === 'create' ? 'Create your 6-digit PIN' : guestMode === 'secure' ? 'Current PIN' : 'New 6-digit PIN'}</label>
+              {<div className="form-group"><label htmlFor="student-pin" className="form-label"><ShieldCheck size={16}/> {kind === 'student' ? 'Student PIN' : guestMode === 'login' ? 'Guest PIN' : guestMode === 'create' ? 'Create your 6-digit PIN' : guestMode === 'secure' ? 'Current PIN' : 'New 6-digit PIN'}</label>
                 <div className="welcome-pin-field"><input id="student-pin" className="text-input player-name-input" type={showPin ? "text" : "password"} inputMode="numeric" pattern="[0-9]{6}" maxLength={6} value={pin} onChange={e => setPin(e.target.value.replace(/\D/g, ''))} required disabled={busy} placeholder="Enter your 6-digit PIN" autoComplete="off" data-lpignore="true" data-1p-ignore="true" />
                   <button type="button" className="welcome-pin-toggle" onClick={() => setShowPin(v => !v)} aria-label={showPin ? 'Hide PIN' : 'Show PIN'} aria-pressed={showPin}>{showPin ? <EyeOff size={20}/> : <Eye size={20}/>}</button>
                 </div>
