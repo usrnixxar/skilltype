@@ -3498,7 +3498,6 @@ body:has(.admin-image-modal[open]) { overflow: hidden; }
   .skilltype-landing .btn-welcome-start {font-size:16px;min-height:47px}
 }
 @media(max-height:600px) and (min-width:981px) {
-  .skilltype-landing .landing-benefits,.skilltype-landing .landing-description {display:none}
   .skilltype-landing .landing-login-area {max-height:100%;overflow-y:auto;scrollbar-width:none}
   .skilltype-landing .landing-login-area::-webkit-scrollbar {display:none}
 }
@@ -3893,3 +3892,11 @@ body:has(.admin-image-modal[open]) { overflow: hidden; }
 .player-drawer .admin-name { font-size: 14px; }
 .player-drawer .admin-profile-subline { font-size: 10px; }
 @media (prefers-reduced-motion: reduce) { .player-drawer-layer, .player-drawer { transition: none; } }
+
+/* The intro text and its three boxes stay visible on computers at every height and zoom level. */
+@media (max-height: 600px) and (min-width: 981px) {
+  .skilltype-landing .landing-description { margin: 6px 0 10px; font-size: 14px; line-height: 1.45; }
+}
+@media (min-width: 561px) and (max-width: 980px) and (pointer: fine) {
+  .skilltype-landing .landing-benefits { display: grid; }
+}
