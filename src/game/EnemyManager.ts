@@ -7,6 +7,12 @@ import { Difficulty } from '../utils/storage';
 export class EnemyManager {
   private enemies: Enemy[] = [];
   private nextId = 1;
+  private leftInset = 0;
+
+  /** Space on the left that words must not enter. */
+  public setLeftInset(width: number): void {
+    this.leftInset = width;
+  }
 
   public getEnemies(): Enemy[] {
     return this.enemies;
@@ -92,7 +98,7 @@ export class EnemyManager {
     const halfWidth = estimatedLabelWidth / 2;
     const margin = 20;
 
-    const minX = margin + halfWidth;
+    const minX = this.leftInset + margin + halfWidth;
     const maxX = playfieldWidth - margin - halfWidth;
     let spawnX = minX + Math.random() * Math.max(10, maxX - minX);
 
@@ -167,7 +173,7 @@ export class EnemyManager {
         // Keep label inside playfield
         const estimatedLabelWidth = enemy.word.length * 11 + 24;
         const halfWidth = estimatedLabelWidth / 2;
-        enemy.x = Math.max(halfWidth + 10, Math.min(playfieldWidth - halfWidth - 10, newX));
+        enemy.x = Math.max(this.leftInset + halfWidth + 10, Math.min(playfieldWidth - halfWidth - 10, newX));
       }
 
       // Check breach of danger line

@@ -38,12 +38,16 @@ import { WaveTarget } from './components/WaveTarget';
 import { GameStatsBar } from './components/GameStatsBar';
 import { EventsPopup } from './components/EventsPopup';
 import { ShowcaseColumn } from './components/ShowcaseColumn';
+import { PlayerLinks } from './components/PlayerLinks';
 import { PlayerPanel } from './components/PlayerPanel';
 import { MobileInputHelper } from './components/MobileInputHelper';
 import { WeeklyLeaderboard } from './components/WeeklyLeaderboard';
 import { logoutPlayer, validatePlayerSession } from './utils/playerSession';
 import { WelcomeModal } from './components/WelcomeModal';
 import { getSupabaseClient } from './utils/supabaseClient';
+
+/** Desktop: words stay clear of the showcase that floats over the left edge. */
+const SHOWCASE_WIDTH = 124;
 
 export const App: React.FC = () => {
   useEffect(() => {
@@ -399,6 +403,7 @@ export const App: React.FC = () => {
   // so difficulty and scores, stay comparable.
   useEffect(() => {
     if (!isMobileLayout) {
+      engineRef.current?.setLeftInset(SHOWCASE_WIDTH);
       const updateDesktop = () => {
         const isWide = window.innerWidth > 1180;
         const padding = 2 * Math.max(8, Math.min(16, window.innerWidth * 0.01));
@@ -410,6 +415,7 @@ export const App: React.FC = () => {
       window.addEventListener('resize', updateDesktop);
       return () => window.removeEventListener('resize', updateDesktop);
     }
+    engineRef.current?.setLeftInset(0);
     let tallest = 0;
     const update = () => {
       tallest = Math.max(tallest, window.innerHeight);
@@ -611,14 +617,14 @@ export const App: React.FC = () => {
 
   return (
     <div className={`skilltype-app${!activePlayer ? ' login-required' : ''} is-${appState}${showWaveTarget ? ' has-wave-target' : ''}`} id="skilltype-root">
-      {/* Desktop: player strip above the game, leaderboard on the right */}
+      {/* Desktop: game on the left, leaderboard on the right */}
       <div className="skilltype-layout-container" aria-hidden={!activePlayer || undefined}>
-        {/* Player strip */}
-        <aside className="skilltype-side-column skilltype-left-column">
-          <PlayerPanel activePlayer={activePlayer} onChangePlayer={handleLogout} onOpenEvents={() => setEventsOpen('card')} />
-        </aside>
-
-        {!isMobileLayout && <ShowcaseColumn />}
+        {/* Phones: player strip above the game. Desktop shows it inside the game header. */}
+        {isMobileLayout && (
+          <aside className="skilltype-side-column skilltype-left-column">
+            <PlayerPanel activePlayer={activePlayer} onChangePlayer={handleLogout} onOpenEvents={() => setEventsOpen('card')} />
+          </aside>
+        )}
 
         {/* Game */}
         <main className="skilltype-center-column">
@@ -656,7 +662,10 @@ export const App: React.FC = () => {
                 const next = !settings.isMuted;
                 handleUpdateSettings({ isMuted: next });
               }}
-            />
+            >
+              {!isMobileLayout && <PlayerLinks player={activePlayer} onLogout={handleLogout} onOpenEvents={() => setEventsOpen('card')} />}
+            </Header>
+            {!isMobileLayout && <ShowcaseColumn />}
 
             {showWaveTarget && <WaveTarget clearedWaves={clearedWaves} />}
 

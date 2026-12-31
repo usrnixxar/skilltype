@@ -9,6 +9,7 @@ interface HeaderProps {
   onOpenSettings: () => void;
   isMuted: boolean;
   onToggleMute: () => void;
+  children?: React.ReactNode;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -18,6 +19,7 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenSettings,
   isMuted,
   onToggleMute,
+  children,
 }) => {
   return (
     <header className="skilltype-header" role="banner">
@@ -34,6 +36,8 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
         <span className="brand-tagline">Type Fast. Aim Higher.</span>
       </div>
+
+      {children}
 
       <div className="header-right">
         {isPlaying && (

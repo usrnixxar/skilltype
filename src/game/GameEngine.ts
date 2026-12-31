@@ -157,6 +157,10 @@ export class GameEngine {
     this.referenceHeight = height;
   }
 
+  public setLeftInset(width: number): void {
+    this.enemyManager.setLeftInset(width);
+  }
+
   private getFallScale(): number {
     if (!this.referenceHeight) return 1;
     // Enemies travel from y = -40 to the danger line, 85px above the bottom.

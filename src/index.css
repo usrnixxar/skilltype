@@ -3561,7 +3561,45 @@ body:has(.admin-image-modal[open]) { overflow: hidden; }
 .skilltype-landing .landing-google-button:disabled {opacity:.65;cursor:wait}
 .skilltype-landing .landing-google-g {font-size:21px;line-height:1;font-weight:850;color:#4285f4;font-family:Arial,sans-serif}
 
+/* Dialogs open inside the game box, so they may never be taller than it. */
+.skilltype-center-column .modal-backdrop { padding: 12px; }
+.skilltype-center-column .modal-panel { max-height: 100%; }
+
+/* How to Play: compact enough to read without scrolling on a laptop. */
+.how-to-play-panel { max-width: 740px; }
+.how-to-play-panel .modal-header { padding: 10px 16px; }
+.how-to-play-panel .modal-title { font-size: 16px; font-weight: 600; }
+.how-to-play-panel .modal-body { padding: 14px 16px; gap: 12px; }
+.how-to-play-panel .modal-footer { padding: 10px 16px; }
+.how-to-play-panel .modal-footer .btn { min-height: 38px; padding: 7px 16px; font-size: 14px; font-weight: 600; }
+.how-to-play-panel .guide-cards-grid { gap: 10px; }
+.how-to-play-panel .guide-card { padding: 10px 12px; border-radius: 10px; }
+.how-to-play-panel .guide-visual-box { height: 48px; margin-bottom: 5px; }
+.how-to-play-panel .demo-danger-line { width: 55%; margin-inline: auto; }
+.how-to-play-panel .guide-step-badge { top: 8px; right: 8px; padding: 2px 7px; font-size: 10px; font-weight: 600; }
+.how-to-play-panel .guide-step-title { margin: 0 0 2px; font-size: 14px; font-weight: 600; }
+.how-to-play-panel .guide-step-desc { font-size: 12.5px; line-height: 1.45; }
+.how-to-play-panel .guide-step-desc strong { font-weight: 600; }
+.how-to-play-panel .demo-pulse-ring { width: 44px; height: 44px; }
+.how-to-play-panel .demo-pulse-key { font-size: 10px; }
+.how-to-play-panel .guide-intel-section { padding: 10px 12px; border-radius: 10px; }
+.how-to-play-panel .intel-title { margin: 0 0 6px; font-size: 12px; font-weight: 600; }
+.how-to-play-panel .intel-fleet-row { gap: 6px; }
+.how-to-play-panel .intel-ship-icon { font-size: 15px; }
+.how-to-play-panel .intel-name { font-size: 13px; font-weight: 600; }
+@media (min-width: 901px) { .how-to-play-panel .intel-ship-info { flex-direction: row; align-items: baseline; gap: 10px; } .how-to-play-panel .intel-name { min-width: 132px; } }
+.how-to-play-panel .intel-desc { font-size: 12px; }
+.how-to-play-panel .guide-keys-strip { padding: 8px 12px; font-size: 12px; }
+
 /* Main menu: plain text actions that glow on hover, focus and press. */
+/* One blurred panel behind all the menu text. Drawn outside the layout, so no text moves. */
+.main-menu-overlay .menu-container { position: relative; isolation: isolate; width: fit-content; max-width: 100%; }
+.main-menu-overlay .menu-container::before {
+  content: ''; position: absolute; inset: -30px -44px; z-index: -1; border-radius: 28px; pointer-events: none;
+  background: rgba(120, 170, 255, .07); border: 1px solid rgba(160, 200, 255, .13);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+}
+@media (max-width: 900px), (pointer: coarse) and (max-width: 1180px) { .main-menu-overlay .menu-container::before { inset: -18px -14px; border-radius: 22px; } }
 .menu-text-row { display: flex; justify-content: center; gap: clamp(18px, 4vw, 44px); }
 .menu-text-btn {
   min-height: 44px; padding: 6px 4px; background: none; border: 0; cursor: pointer;
@@ -3574,7 +3612,7 @@ body:has(.admin-image-modal[open]) { overflow: hidden; }
 .menu-text-btn:hover, .menu-text-btn:active, .menu-text-btn:focus-visible { color: #6ff6ff; text-shadow: 0 0 10px #00f0ff, 0 0 26px #00f0ffb0; outline: none; }
 
 /* Refer and Events sit side by side. */
-.player-panel > .promo-row { flex: 1.4; display: flex; gap: 10px; }
+.promo-row { display: flex; gap: 10px; }
 .promo-row > * { flex: 1; min-width: 0; margin: 0; box-sizing: border-box; }
 .events-card {
   display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 46px; padding: 7px 14px 7px 12px;
@@ -3586,28 +3624,40 @@ body:has(.admin-image-modal[open]) { overflow: hidden; }
 .events-card svg { flex: none; }
 .events-card:hover, .events-card:focus-visible { border-color: #ffb45e; outline: none; }
 
-/* Showcase beside the game: no cards, no backgrounds. */
-.showcase-column { width: 100%; max-width: 820px; display: flex; justify-content: center; gap: 22px; text-align: center; }
-.showcase-column > section { flex: 1; min-width: 0; }
+/* Desktop: player links in the header, without backgrounds. */
+.player-links { margin-left: auto; margin-right: 22px; display: flex; align-items: center; gap: 22px; min-width: 0; pointer-events: auto; white-space: nowrap; font-size: 14px; }
+.player-links-name { overflow: hidden; text-overflow: ellipsis; max-width: 170px; color: #fff; font-weight: 600; }
+.player-links button { min-height: 40px; padding: 0; border: 0; background: none; color: #a9bbd6; font: inherit; cursor: pointer; transition: color .18s ease, text-shadow .18s ease; }
+.player-links button:hover, .player-links button:active, .player-links button:focus-visible { color: #6ff6ff; text-shadow: 0 0 10px #00f0ff; text-decoration: underline; text-underline-offset: 5px; outline: none; }
+@media (max-width: 1500px) { .skilltype-header:has(.player-links) .brand-tagline { display: none; } }
+
+/* Desktop showcase: small, floating over the left edge of the game. Words keep clear of it. */
+.showcase-column {
+  position: absolute; left: 0; top: 72px; bottom: 100px; z-index: 9; width: 124px; box-sizing: border-box; padding: 0 8px;
+  display: flex; flex-direction: column; gap: clamp(12px, 3.2vh, 30px); text-align: center; pointer-events: none;
+}
+.is-menu .showcase-column { bottom: 46px; }
+.showcase-column > section { min-width: 0; }
 .showcase-column .gift-showcase { margin: 0; padding: 0; border: 0; background: none; }
 .showcase-column .gift-showcase-heading { justify-content: center; }
-.showcase-column .gift-showcase-heading h3, .showcase-column .top-achievement-kicker { font-size: 11px; letter-spacing: .06em; }
-.showcase-column .gift-image-stage { height: 110px; margin: 8px 0; background: none; }
-.showcase-column .gift-caption { font-size: 12px; }
-.showcase-column .gift-empty { min-height: 110px; font-size: 12px; gap: 10px; }
+.showcase-column .gift-showcase-heading h3, .showcase-column .top-achievement-kicker { gap: 5px; font-size: 9px; letter-spacing: .05em; white-space: nowrap; }
+.showcase-column .gift-showcase-heading svg { width: 12px; height: 12px; }
+.showcase-column .gift-image-stage { height: clamp(48px, 9vh, 76px); margin: 5px 0 3px; background: none; }
+.showcase-column .gift-caption { font-size: 11px; font-weight: 500; }
+.showcase-column .gift-empty { min-height: 70px; font-size: 10px; gap: 6px; }
+.showcase-column .gift-empty svg { width: 24px; height: 24px; }
 .showcase-column .top-achievement-wrap { margin: 0; width: 100%; }
-.showcase-column .top-achievement-box { width: 100%; min-height: 0; padding: 0; border: 0; background: none; box-shadow: none; animation: none; flex-direction: column; align-items: center; gap: 6px; }
-.showcase-column .top-achievement-image { width: 84px; height: 84px; }
-.showcase-column .top-achievement-copy { align-items: center; }
-.showcase-admin { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0; background: none; border: 0; color: #fff; cursor: pointer; }
-.showcase-admin strong { font-size: 13px; }
-.showcase-admin-meta { display: flex; flex-direction: column; gap: 3px; }
-.showcase-admin .admin-profile-subline { font-size: 10px; color: #9fb0c8; }
-@media (min-width: 1181px) {
-  .showcase-column { flex-direction: column; justify-content: safe center; gap: clamp(18px, 4vh, 40px); }
-  .showcase-column > section, .showcase-admin { flex: none; }
-  .showcase-column .gift-image-stage { height: clamp(90px, 17vh, 160px); }
-}
+.showcase-column .top-achievement-box { width: 100%; min-height: 0; padding: 0; border: 0; background: none; box-shadow: none; animation: none; flex-direction: column; align-items: center; gap: 3px; }
+.showcase-column .top-achievement-image { width: clamp(44px, 8vh, 66px); height: clamp(44px, 8vh, 66px); }
+.showcase-column .top-achievement-copy { align-items: center; gap: 1px; }
+.showcase-column .top-achievement-title { font-size: 11px; font-weight: 600; }
+.showcase-column .top-achievement-subtitle { font-size: 9px; }
+.showcase-admin { margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 0; background: none; border: 0; color: #fff; cursor: pointer; pointer-events: auto; }
+.showcase-admin .admin-profile-avatar { width: 38px; height: 38px; }
+.showcase-admin strong { font-size: 11px; font-weight: 600; }
+.showcase-admin-meta { display: flex; flex-direction: column; gap: 1px; }
+.showcase-admin .admin-profile-subline { font-size: 9px; color: #9fb0c8; }
+.showcase-column .admin-image-modal { pointer-events: auto; }
 
 /* Events: a pile of squares, each about 30% of the screen. */
 .events-backdrop { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: #02040dc7; }
@@ -3640,25 +3690,16 @@ body:has(.admin-image-modal[open]) { overflow: hidden; }
 }
 .game-stats-bar b { font-weight: 600; color: #fff; }
 .game-stats-bar > button { width: 40px; height: 40px; flex: none; display: grid; place-items: center; padding: 0; background: none; border: 0; color: #fff; cursor: pointer; }
-.player-panel { display: flex; gap: 10px; width: 100%; }
-.player-panel > * { flex: 1; min-width: 0; margin: 0; box-sizing: border-box; }
 
 @media (min-width: 901px) {
   /* The stats line replaces the brand while playing; pause, sound and settings stay on the right. */
   .is-gameplay .skilltype-header { left: auto; background: none; z-index: 11; }
-  .is-gameplay .header-left, .is-gameplay .header-btn .btn-label { display: none; }
+  .is-gameplay .header-left, .is-gameplay .player-links, .is-gameplay .header-btn .btn-label { display: none; }
   .game-stats-bar > button { display: none; }
   .is-gameplay .game-canvas { top: 52px; height: calc(100% - 52px); }
-  .skilltype-left-column { height: auto; }
-  .showcase-column { order: 3; }
-  .skilltype-right-column { order: 4; }
 }
 @media (min-width: 1181px) {
-  .skilltype-layout-container { grid-template-columns: minmax(150px, .45fr) minmax(0, 2.4fr) minmax(300px, 1fr); grid-template-rows: auto minmax(0, 1fr); row-gap: 10px; }
-  .skilltype-left-column { grid-area: 1 / 1 / 2 / 3; }
-  .showcase-column { grid-area: 2 / 1; overflow-y: auto; scrollbar-width: none; }
-  .skilltype-center-column { grid-area: 2 / 2; }
-  .skilltype-right-column { grid-area: 1 / 3 / 3 / 4; }
+  .skilltype-layout-container { grid-template-columns: minmax(0, 2.85fr) minmax(300px, 1fr); grid-template-rows: minmax(0, 1fr); }
 }
 
 /* ==========================================================================
@@ -3792,12 +3833,15 @@ body:has(.admin-image-modal[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .wave-target-prize img, .wave-target-flash { animation: none; } }
 
 @media (max-width: 900px), (pointer: coarse) and (max-width: 1180px) {
-  .skilltype-app { --target-width: 42px; }
-  .wave-target { top: 44px; bottom: 0; padding: 4px 3px 8px; gap: 5px; border-left: 1px solid #1b2a47; background: #060b1a; }
-  .wave-target-prize { width: 38px; height: 38px; }
-  .wave-target-bar { width: 20px; }
-  .wave-target-tube { border-width: 2px; border-radius: 7px; }
+  /* Floats over the full-width battlefield, from the stats bar down to the danger
+     line (85px above the bottom). It stays inside the 20px margin words keep. */
+  .skilltype-app { --target-width: 0px; }
+  .wave-target { top: 48px; right: 3px; bottom: 91px; width: 34px; padding: 0; gap: 4px; align-items: flex-end; background: none; z-index: 9; }
+  .wave-target-prize { width: 34px; height: 34px; opacity: .9; }
+  .wave-target-bar { width: 13px; }
+  .wave-target-tube { border-width: 1.5px; border-color: #c9d6eaa6; border-radius: 6px; background: #0a10246b; box-shadow: none; }
+  .wave-target-fill { opacity: .85; }
   .wave-target-tube::after { background: repeating-linear-gradient(0deg, transparent 0 calc(5% - 1px), #04070fcc calc(5% - 1px) 5%); }
   .wave-target-bar small { display: none; }
-  .wave-target-count { font-size: 11px; }
+  .wave-target-count { font-size: 10px; text-shadow: 0 0 4px #000; }
 }
