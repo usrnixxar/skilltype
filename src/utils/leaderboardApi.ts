@@ -175,7 +175,7 @@ export async function fetchWeeklyLeaderboard(
     responseJson.totalEligible = rankedEntries.length;
     // Keep the public response to Top 10 plus the requesting player's own
     // row. Never return the full list of lower-ranked players to the browser.
-    responseJson.playerRank = rankedEntries.find((entry) => entry.playerId === playerId) || null;
+    responseJson.playerRank = responseJson.playerRank || rankedEntries.find((entry) => entry.playerId === playerId) || null;
     responseJson.entries = rankedEntries.slice(0, 10);
   }
 
