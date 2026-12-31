@@ -316,7 +316,7 @@ export const WeeklyLeaderboard: React.FC<WeeklyLeaderboardProps> = ({
                       <span className="player-name-text" style={isAdmin ? { display: 'inline-flex', alignItems: 'center', gap: 6 } : undefined}>
                         {isAdmin && (
                           <img
-                            src="/skillence-logo.jpg"
+                            src="/skillence-academy-logo.png"
                             alt="Admin"
                             style={{ width: 18, height: 18, borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }}
                             draggable={false}

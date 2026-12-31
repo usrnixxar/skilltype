@@ -7,7 +7,7 @@ export const Footer: React.FC = () => {
         <span className="footer-credit">
           A typing experience by{' '}
           <span className="footer-logo-circle">
-            <img src="/skillence-logo.jpg" alt="" className="footer-logo-img" />
+            <img src="/skillence-academy-logo.png" alt="" className="footer-logo-img" />
           </span>{' '}
           <strong className="credit-name">Skillence Academy</strong>
         </span>

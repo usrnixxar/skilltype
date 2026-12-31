@@ -32,7 +32,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({
             <div className="hero-logo-orbit" />
             <div className="hero-logo-circle">
               <img
-                src="/skillence-logo.jpg"
+                src="/skillence-academy-logo.png"
                 alt="Skillence Academy"
                 className="hero-logo-img"
               />

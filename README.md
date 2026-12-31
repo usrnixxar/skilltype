@@ -11,7 +11,7 @@
 
 - **Tagline**: *Type Fast. Aim Higher.*
 - **Credit**: *A typing experience by Skillence Academy*
-- **Favicon**: Original high-contrast vector starfighter SVG.
+- **Favicon**: Orange graduation cap taken from the Skillence Academy logo.
 - **100% Self-Contained**: Zero external API dependencies, tracking scripts, or remotely hosted assets.
 
 ---

@@ -25,7 +25,7 @@ export const Header: React.FC<HeaderProps> = ({
         <div className="brand-logo" aria-label="SkillType Logo">
           <div className="header-logo-circle">
             <img
-              src="/skillence-logo.jpg"
+              src="/skillence-academy-logo.png"
               alt="Skillence Academy"
               className="header-logo-img"
             />
