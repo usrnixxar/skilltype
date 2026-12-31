@@ -54,6 +54,7 @@ export const GameplayHUD: React.FC<GameplayHUDProps> = ({
           <div className="hud-pulse-container">
             <button
               className={`hud-pulse-btn ${stats.pulsesRemaining > 0 ? 'pulse-ready' : 'pulse-empty'}`}
+              onMouseDown={(e) => e.preventDefault()}
               onClick={onTriggerPulse}
               disabled={stats.pulsesRemaining <= 0}
               aria-label={`Trigger Emergency Pulse. ${stats.pulsesRemaining} remaining.`}

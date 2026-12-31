@@ -3791,3 +3791,82 @@ body:has(.admin-image-modal[open]) { overflow: hidden; }
 .skilltype-landing .landing-google-button:hover:not(:disabled) {background:#eef6ff;border-color:#6caafb}
 .skilltype-landing .landing-google-button:disabled {opacity:.65;cursor:wait}
 .skilltype-landing .landing-google-g {font-size:21px;line-height:1;font-weight:850;color:#4285f4;font-family:Arial,sans-serif}
+
+/* ==========================================================================
+   Mobile game layout. Keep the query in sync with hooks/useMobileLayout.ts.
+   Menu: profile bar, game menu, referral, leaderboard. Gameplay: full screen
+   above the keyboard with a one-line stats bar.
+   ========================================================================== */
+.mobile-only, .mobile-stats-bar { display: none; }
+
+@media (max-width: 900px), (pointer: coarse) and (max-width: 1180px) {
+  .mobile-only { display: inline; }
+  .desktop-only { display: none; }
+
+  /* --- Menu --- */
+  .skilltype-layout-container { padding: 8px 10px 20px; gap: 10px; justify-content: flex-start; }
+  .skilltype-left-column, .skilltype-left-column .live-stats-panel { display: contents; }
+  .live-stats-panel > .panel-header, .live-stats-panel > .stats-metrics-list { display: none; }
+  .live-stats-panel > .stats-player-card { order: 1; }
+  .live-stats-panel > .referral-strip { order: 3; }
+  .live-stats-panel > .stats-player-card, .live-stats-panel > .referral-strip { width: 100%; max-width: 820px; margin: 0; box-sizing: border-box; }
+  .skilltype-right-column { order: 4; }
+  .live-stats-panel .btn-change-player { min-height: 40px; }
+
+  .skilltype-center-column { height: auto; min-height: 0; }
+  .is-menu .game-viewport-container { height: auto; max-height: none; }
+  .is-menu .game-canvas { visibility: hidden; }
+  .is-menu .skilltype-header { height: 56px; padding: 0 10px; background: none; justify-content: flex-end; }
+  .is-menu .header-left, .is-menu .header-btn[aria-label="Game Settings"] { display: none; }
+  .header-btn { min-width: 40px; height: 40px; justify-content: center; }
+  .is-menu .main-menu-overlay { position: relative; inset: auto; padding: 24px 16px 12px; overflow: visible; }
+  .is-menu .menu-container { gap: 16px; }
+  .hero-logo-badge, .menu-btn .btn-sub-title, .difficulty-title { display: none; }
+  .hero-logo-wrapper { margin-bottom: 18px; }
+  .menu-best-banner { flex-wrap: nowrap; white-space: nowrap; max-width: 100%; box-sizing: border-box; }
+  .menu-start-controls { width: 100%; max-width: 420px; }
+  .menu-start-controls .difficulty-pill { min-height: 40px; font-size: 12px; }
+  .menu-start-controls .menu-btn { min-height: 54px; padding: 10px 18px; justify-content: center; }
+  .menu-start-controls .btn-main-title { font-size: 16px; }
+  .menu-start-controls .menu-btn-compact { min-height: 56px; font-size: 12px; }
+  .is-menu .skilltype-footer { position: relative; height: auto; padding: 4px 16px 12px; background: none; pointer-events: auto; }
+  .footer-content { width: 100%; justify-content: space-between; flex-wrap: wrap; }
+  .footer-sep, .footer-controls-hint { display: none; }
+
+  /* Dialogs cover the visible screen, not the (now shorter) menu card. */
+  .skilltype-center-column .modal-backdrop { position: fixed; inset: 0; z-index: 50; padding: 12px; }
+  .pause-backdrop .pause-panel { width: 100%; max-width: 320px; padding: 18px; }
+  .pause-panel .btn { min-height: 46px; font-size: .9rem; }
+  .pause-panel .pause-title { font-size: 1.15rem; }
+  .pause-panel .pause-subtitle { font-size: .8rem; }
+
+  /* --- Gameplay --- */
+  .is-gameplay .stats-player-card, .is-gameplay .referral-strip, .is-gameplay .skilltype-right-column,
+  .is-gameplay .skilltype-header, .is-gameplay .skilltype-footer { display: none; }
+  .is-gameplay .game-viewport-container {
+    position: fixed; left: 0; right: 0; top: var(--visible-top, 0px);
+    height: var(--visible-height, 100dvh); max-width: none; max-height: none;
+    border: 0; border-radius: 0; z-index: 20;
+  }
+  .is-gameplay .game-canvas { top: 44px; height: calc(100% - 44px); }
+  .mobile-stats-bar {
+    position: absolute; inset: 0 0 auto; height: 44px; z-index: 10; box-sizing: border-box;
+    display: flex; align-items: center; justify-content: space-between; gap: 5px; padding: 0 0 0 10px;
+    background: #060b1a; border-bottom: 1px solid #1b2a47;
+    font: 400 clamp(10px, 3.2vw, 15px)/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-variant-numeric: tabular-nums; color: #9fb0c8; white-space: nowrap;
+  }
+  .mobile-stats-bar b { font-weight: 600; color: #fff; }
+  .mobile-stats-bar button { width: 44px; height: 44px; flex: none; display: grid; place-items: center; padding: 0; background: none; border: 0; color: #fff; cursor: pointer; }
+  .is-gameplay .gameplay-hud { bottom: 0; padding: 0 10px; }
+  .is-gameplay .hud-bottom-bar { align-items: center; margin-bottom: 8px; pointer-events: none; }
+  .is-gameplay .hud-bottom-bar button { pointer-events: auto; min-height: 40px; }
+  .hud-sublabel, .pulse-key-badge { display: none; }
+  .life-icon { width: 24px; height: 24px; }
+  .hud-pulse-container { gap: 3px; }
+
+  /* The input sits near the top so browsers do not scroll the game to reveal it. */
+  .mobile-typing-wrapper { inset: 0; transform: none; pointer-events: none; }
+  .mobile-virtual-input { top: 60px; left: 50%; font-size: 16px; }
+  .btn-tap-to-type { position: absolute; bottom: 100px; left: 50%; transform: translateX(-50%); white-space: nowrap; min-height: 44px; pointer-events: auto; }
+}

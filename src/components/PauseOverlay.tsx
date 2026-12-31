@@ -27,13 +27,13 @@ export const PauseOverlay: React.FC<PauseOverlayProps> = ({
         <div className="modal-panel pause-panel">
           <div className="pause-header">
             <h2 className="pause-title">GAME PAUSED</h2>
-            <p className="pause-subtitle">Systems on standby. Press ESC or Resume to re-engage.</p>
+            <p className="pause-subtitle">Systems on standby. Press <span className="desktop-only">ESC or </span>Resume to re-engage.</p>
           </div>
 
           <div className="pause-buttons-list">
             <button className="btn btn-primary btn-lg" onClick={onResume}>
               <Play size={20} />
-              <span>Resume Battle (ESC)</span>
+              <span>Resume Battle<span className="desktop-only"> (ESC)</span></span>
             </button>
 
             <button

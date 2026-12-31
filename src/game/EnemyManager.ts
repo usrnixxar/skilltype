@@ -130,11 +130,20 @@ export class EnemyManager {
     return enemy;
   }
 
+  /** Keep every enemy at the same relative position when the playfield resizes. */
+  public rescale(scaleX: number, scaleY: number): void {
+    for (const enemy of this.enemies) {
+      enemy.x *= scaleX;
+      enemy.baseX *= scaleX;
+      if (enemy.y > 0) enemy.y *= scaleY;
+    }
+  }
+
   /**
    * Updates enemy positions based on delta time (seconds).
    * Returns enemies that crossed the bottom danger line.
    */
-  public update(dt: number, playfieldWidth: number, dangerLineY: number): Enemy[] {
+  public update(dt: number, playfieldWidth: number, dangerLineY: number, fallScale = 1): Enemy[] {
     const breaches: Enemy[] = [];
 
     for (let i = this.enemies.length - 1; i >= 0; i--) {
@@ -148,7 +157,7 @@ export class EnemyManager {
       enemy.hitPauseRemaining = Math.max(0, (enemy.hitPauseRemaining || 0) - dt);
       const movementDt = dt - paused;
       // Only this enemy pauses. Consume leftover frame time for smooth resumption.
-      enemy.y += enemy.vy * movementDt;
+      enemy.y += enemy.vy * fallScale * movementDt;
 
       // Lateral sway for fighters
       if (enemy.swayAmplitude > 0) {

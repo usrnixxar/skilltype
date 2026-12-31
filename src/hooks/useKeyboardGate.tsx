@@ -10,6 +10,10 @@ export function isMobileKeyboardDevice(): boolean {
 export function useKeyboardGate() {
   const [isMobile] = useState(isMobileKeyboardDevice);
   const withKeyboard = useCallback((action: () => void) => {
+    // Phones only open the keyboard when focus happens inside the tap itself.
+    if (isMobileKeyboardDevice()) {
+      document.querySelector<HTMLInputElement>('.mobile-virtual-input')?.focus({ preventScroll: true });
+    }
     action();
   }, []);
   const cancel = useCallback(() => {}, []);

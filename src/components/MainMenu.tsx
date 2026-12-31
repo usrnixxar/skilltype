@@ -1,6 +1,7 @@
 import React from 'react';
 import { Play, BookOpen, Trophy, Sliders, HelpCircle } from 'lucide-react';
 import { Difficulty, PersonalBest } from '../utils/storage';
+import { useCompetition } from '../context/CompetitionContext';
 
 interface MainMenuProps {
   onStartArcade: () => void;
@@ -23,6 +24,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({
   onChangeDifficulty,
   currentBest,
 }) => {
+  const { practiceOnly } = useCompetition();
   return (
     <div className="main-menu-overlay" role="region" aria-label="Main Menu">
       <div className="menu-container">
@@ -46,11 +48,13 @@ export const MainMenu: React.FC<MainMenuProps> = ({
         {/* Personal Best Snapshot */}
         {currentBest && (
           <div className="menu-best-banner">
-            <span className="best-label">ARCADE RECORD ({difficulty.toUpperCase()}):</span>
+            <span className="best-label"><span className="desktop-only">ARCADE RECORD ({difficulty.toUpperCase()}):</span><span className="mobile-only">BEST</span></span>
             <span className="best-score">{currentBest.score.toLocaleString()} pts</span>
             <span className="best-meta">• {currentBest.wpm} WPM • Wave {currentBest.wave}</span>
           </div>
         )}
+
+        {practiceOnly && <p className="mobile-only sunday-practice-note">Sunday practice • Points resume Monday 12:00 AM IST</p>}
 
         <div className="menu-start-controls">
         {/* Difficulty Selector */}

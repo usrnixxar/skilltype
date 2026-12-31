@@ -3,11 +3,14 @@ import { Keyboard } from 'lucide-react';
 
 interface MobileInputHelperProps {
   isPlaying: boolean;
+  /** Keep the keyboard open through countdowns and wave breaks. */
+  keepKeyboardOpen: boolean;
   onCharacterTyped: (char: string) => void;
 }
 
 export const MobileInputHelper: React.FC<MobileInputHelperProps> = ({
   isPlaying,
+  keepKeyboardOpen,
   onCharacterTyped,
 }) => {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -21,10 +24,10 @@ export const MobileInputHelper: React.FC<MobileInputHelperProps> = ({
   }, []);
 
   useEffect(() => {
-    if (isTouchDevice && isPlaying) {
-      inputRef.current?.focus();
-    }
-  }, [isTouchDevice, isPlaying]);
+    if (!isTouchDevice) return;
+    if (keepKeyboardOpen) inputRef.current?.focus({ preventScroll: true });
+    else inputRef.current?.blur();
+  }, [isTouchDevice, keepKeyboardOpen]);
 
   const handleTapToType = () => {
     if (inputRef.current) {

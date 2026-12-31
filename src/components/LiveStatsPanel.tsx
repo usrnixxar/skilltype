@@ -4,6 +4,7 @@ import { useCompetition } from '../context/CompetitionContext';
 import { GameStats } from '../game/types';
 import { getTargetWPM } from '../game/WaveManager';
 import { GameMode } from '../utils/storage';
+import { formatAccuracy, formatTimer, formatWpm } from '../utils/statsFormat';
 import { PlayerProfile } from '../utils/playerProfile';
 import { User, Flame, Clock, UserCheck } from 'lucide-react';
 
@@ -27,29 +28,9 @@ export const LiveStatsPanel: React.FC<LiveStatsPanelProps> = ({
   isPlaying,
 }) => {
   const { practiceOnly } = useCompetition();
-  // Format Accuracy
-  const totalKeystrokes = stats.correctKeystrokes + stats.incorrectKeystrokes;
-  const accuracyStr =
-    totalKeystrokes > 0
-      ? `${Math.round((stats.correctKeystrokes / totalKeystrokes) * 100)}%`
-      : '—';
-
-  // Format WPM: (correctKeys / 5) / (activePlayTimeMinutes)
-  const activeMinutes = stats.activePlayTimeMs / 60000;
-  const wpmStr =
-    activeMinutes > 0.05 && stats.correctKeystrokes > 0
-      ? `${Math.round((stats.correctKeystrokes / 5) / activeMinutes)}`
-      : '—';
-
+  const accuracyStr = formatAccuracy(stats);
+  const wpmStr = formatWpm(stats);
   const targetWpm = stats.targetWpm ?? getTargetWPM(stats.wave);
-
-  // Practice timer formatting
-  const formatTimer = (ms: number) => {
-    const totalSec = Math.max(0, Math.ceil(ms / 1000));
-    const mins = Math.floor(totalSec / 60);
-    const secs = totalSec % 60;
-    return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
-  };
 
   // Combo progress toward next multiplier
   // x1 (0-4), x2 (5-9), x3 (10-19), x4 (20+)

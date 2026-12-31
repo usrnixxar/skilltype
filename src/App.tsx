@@ -33,6 +33,8 @@ import { PracticeSetupModal } from './components/PracticeSetupModal';
 import { RecordsModal } from './components/RecordsModal';
 import { SettingsModal } from './components/SettingsModal';
 import { useKeyboardGate } from './hooks/useKeyboardGate';
+import { useMobileLayout } from './hooks/useMobileLayout';
+import { MobileStatsBar } from './components/MobileStatsBar';
 import { LiveStatsPanel } from './components/LiveStatsPanel';
 import { MobileInputHelper } from './components/MobileInputHelper';
 import { WeeklyLeaderboard } from './components/WeeklyLeaderboard';
@@ -51,6 +53,7 @@ export const App: React.FC = () => {
     }catch{/* analytics must never interrupt the game */}
   }, []);
   const { isMobile, isKeyboardCheckOpen, withKeyboard, cancelKeyboardCheck, keyboardGate } = useKeyboardGate();
+  const isMobileLayout = useMobileLayout();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const engineRef = useRef<GameEngine | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -369,6 +372,7 @@ export const App: React.FC = () => {
     if (containerRef.current) {
       resizeObserver.observe(containerRef.current);
     }
+    resizeObserver.observe(canvasRef.current);
 
     // Auto-pause when losing window focus or tab visibility
     const handleBlur = () => {
@@ -401,6 +405,28 @@ export const App: React.FC = () => {
       engineRef.current = null;
     };
   }, [activePlayer]);
+
+  // Balance phone fall speeds for the playfield height used before the keyboard
+  // was taken into account, so difficulty and scores stay comparable.
+  useEffect(() => {
+    if (!isMobileLayout) {
+      engineRef.current?.setReferenceHeight(null);
+      return;
+    }
+    let tallest = 0;
+    const update = () => {
+      tallest = Math.max(tallest, window.innerHeight);
+      engineRef.current?.setReferenceHeight(Math.max(500, Math.min(760, tallest * 0.8)));
+    };
+    const reset = () => { tallest = 0; update(); };
+    update();
+    window.addEventListener('resize', update);
+    screen.orientation?.addEventListener?.('change', reset);
+    return () => {
+      window.removeEventListener('resize', update);
+      screen.orientation?.removeEventListener?.('change', reset);
+    };
+  }, [isMobileLayout, activePlayer]);
 
   // Keyboard listener for gameplay
   useEffect(() => {
@@ -548,7 +574,7 @@ export const App: React.FC = () => {
   const currentBest = records.personalBests[pbKey] || null;
 
   return (
-    <div className={`skilltype-app${!activePlayer ? ' login-required' : ''}`} id="skilltype-root">
+    <div className={`skilltype-app${!activePlayer ? ' login-required' : ''} is-${appState}`} id="skilltype-root">
       {/* 3-Column Desktop Layout */}
       <div className="skilltype-layout-container" aria-hidden={!activePlayer || undefined}>
         {/* LEFT COLUMN: Live Player Statistics */}
@@ -568,7 +594,12 @@ export const App: React.FC = () => {
 
         {/* CENTER COLUMN: Existing Typing Game */}
         <main className="skilltype-center-column">
-          <div className="game-viewport-container" ref={containerRef}>
+          <div className="game-viewport-container" ref={containerRef}
+            onMouseDown={(e) => {
+              // Tapping the battlefield must not steal focus and close the phone keyboard.
+              if (isMobile && appState === 'gameplay' && e.target === canvasRef.current) e.preventDefault();
+            }}
+          >
             <canvas
               ref={canvasRef}
               className="game-canvas"
@@ -579,6 +610,10 @@ export const App: React.FC = () => {
 
             <MobileInputHelper
               isPlaying={appState === 'gameplay' && engineState === 'playing'}
+              keepKeyboardOpen={
+                appState === 'gameplay' && modalOpen === 'none' &&
+                (engineState === 'countdown' || engineState === 'playing' || engineState === 'wave_transition')
+              }
               onCharacterTyped={(char) => engineRef.current?.processTypingCharacter(char)}
             />
 
@@ -594,6 +629,16 @@ export const App: React.FC = () => {
                 handleUpdateSettings({ isMuted: next });
               }}
             />
+
+            {appState === 'gameplay' && (
+              <MobileStatsBar
+                stats={stats}
+                mode={currentMode}
+                practiceTimedMs={engineRef.current?.getPracticeTimeRemainingMs() ?? 0}
+                isRelaxed={settings.practiceRelaxed}
+                onPause={handlePauseToggle}
+              />
+            )}
 
             {/* Bottom In-Game HUD Controls (Shields, Pulses, End Practice) */}
             {appState === 'gameplay' && (

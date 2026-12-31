@@ -70,6 +70,7 @@ export class GameEngine {
   private width = 600;
   private height = 800;
   private dangerLineY = 700;
+  private referenceHeight: number | null = null;
 
   constructor(
     canvas: HTMLCanvasElement,
@@ -147,13 +148,31 @@ export class GameEngine {
     }
   }
 
+  /**
+   * Playfield height the fall speeds are balanced for. On phones the keyboard
+   * shrinks the playfield, so enemies slow down in proportion and the player
+   * keeps the same reaction time. Null keeps the unscaled speeds.
+   */
+  public setReferenceHeight(height: number | null): void {
+    this.referenceHeight = height;
+  }
+
+  private getFallScale(): number {
+    if (!this.referenceHeight) return 1;
+    // Enemies travel from y = -40 to the danger line, 85px above the bottom.
+    return (this.dangerLineY + 40) / (this.referenceHeight - 85 + 40);
+  }
+
   public resize(): void {
     const rect = this.canvas.getBoundingClientRect();
     const dpr = window.devicePixelRatio || 1;
 
-    this.width = Math.max(320, rect.width);
-    this.height = Math.max(480, rect.height);
+    const previousWidth = this.width;
+    const previousDangerLineY = this.dangerLineY;
+    this.width = Math.max(280, rect.width);
+    this.height = Math.max(200, rect.height);
     this.dangerLineY = this.height - 85;
+    this.enemyManager.rescale(this.width / previousWidth, this.dangerLineY / previousDangerLineY);
 
     this.canvas.width = Math.floor(this.width * dpr);
     this.canvas.height = Math.floor(this.height * dpr);
@@ -591,7 +610,7 @@ export class GameEngine {
     }
 
     // 11. Update Enemies & Handle Breaches
-    const breaches = this.enemyManager.update(dt, this.width, this.dangerLineY);
+    const breaches = this.enemyManager.update(dt, this.width, this.dangerLineY, this.getFallScale());
     if (breaches.length > 0) {
       for (const breachedEnemy of breaches) {
         // Impact explosion at danger line
