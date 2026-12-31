@@ -115,8 +115,12 @@ export async function loginPlayer(
   return loadActivePlayer()!;
 }
 
-export async function registerGuest(name:string,email:string,pin:string):Promise<void>{
-  await sessionRequest({action:'register-guest',name,email,pin});
+export async function registerGuest(name:string,dob:string,pin:string):Promise<void>{
+  await sessionRequest({action:'register-guest',name,dob,pin});
+}
+
+export async function resetGuestPin(name:string,dob:string,pin:string):Promise<void>{
+  await sessionRequest({action:'reset-guest-pin',name,dob,pin});
 }
 
 export async function validatePlayerSession(profile: PlayerProfile): Promise<boolean> {
