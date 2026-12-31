@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { PlayerProfile, validatePlayerName } from '../utils/playerProfile';
-import { loginPlayer, registerGuest, resetGuestPin, setGuestRecoveryDob, SessionConflictError, signInWithGoogle, completeGoogleLogin } from '../utils/playerSession';
+import { loginPlayer, registerGuest, resetGuestPin, SessionConflictError, signInWithGoogle, completeGoogleLogin } from '../utils/playerSession';
 import { GraduationCap, User, Eye, EyeOff, Crown, Zap, Trophy, Gift, Keyboard, ShieldCheck, ArrowRight, Volume2, VolumeX } from 'lucide-react';
 interface WelcomeModalProps {
   isOpen: boolean;
@@ -30,9 +30,12 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [googleBusy, setGoogleBusy] = useState(false);
-  const [guestMode, setGuestMode] = useState<'login'|'create'|'forgot'|'secure'>('login');
+  const [guestMode, setGuestMode] = useState<'login'|'create'|'forgot'>('login');
   const [dob, setDob] = useState('');
-  useEffect(() => { if (isOpen) { setKind('student'); setName(''); setPin('');setShowPin(false); setError(''); setGuestMode('login'); setDob('');; } }, [isOpen]);
+  const [createStep, setCreateStep] = useState<'details'|'pin'>('details');
+  const [pendingGuestName, setPendingGuestName] = useState('');
+  const [pendingGuestDob, setPendingGuestDob] = useState('');
+  useEffect(() => { if (isOpen) { setKind('student'); setName(''); setPin('');setShowPin(false); setError(''); setGuestMode('login'); setDob(''); setCreateStep('details'); setPendingGuestName(''); setPendingGuestDob('');; } }, [isOpen]);
   useEffect(() => {
     if (!visible) return;
     let cancelled = false;
@@ -57,18 +60,13 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
     const result = validatePlayerName(name);
     if (!result.valid) { setError(result.error || 'Enter your name'); return; }
     if ((kind === 'student' || guestMode === 'login') && !/^\d{6}$/.test(pin)) { setError('Enter your 6-digit PIN'); return; }
-    if (kind === 'guest' && guestMode !== 'login' && !dob) { setError('Enter your date of birth'); return; }
+    if (kind === 'guest' && (guestMode === 'forgot' || (guestMode === 'create' && createStep === 'details')) && !dob) { setError('Enter your date of birth'); return; }
     if (kind === 'guest' && guestMode !== 'login' && !/^\d{6}$/.test(pin)) { setError('Generate or enter a 6-digit PIN'); return; }
     setBusy(true); setError('');
     try {
       if (kind === 'guest' && guestMode === 'create') {
-        await registerGuest(result.trimmedName, dob, pin);
-        setGuestMode('login'); setError('Account created. Login with your name and new PIN.'); setPin('');
-        return;
-      }
-      if (kind === 'guest' && guestMode === 'secure') {
-        await setGuestRecoveryDob(result.trimmedName, dob, pin);
-        setGuestMode('login'); setError('Recovery date saved. You can now reset your PIN if needed.'); setPin('');
+        await registerGuest(pendingGuestName || result.trimmedName, pendingGuestDob || dob, pin);
+        setGuestMode('login'); setCreateStep('details'); setName(pendingGuestName || result.trimmedName); setDob(''); setPendingGuestName(''); setPendingGuestDob(''); setError('Account created. Login with your name and new PIN.'); setPin('');
         return;
       }
       if (kind === 'guest' && guestMode === 'forgot') {
@@ -150,24 +148,29 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
               <div className="form-group"><label htmlFor="player-name-input" className="form-label"><User size={16}/> {kind === 'student' ? 'Registered student name' : 'Your name'}</label>
                 <input id="player-name-input" className="text-input player-name-input" value={name} onChange={e => setName(e.target.value)} minLength={2} maxLength={25} required disabled={busy} autoComplete="off" placeholder={kind === 'student' ? 'Enter your registered name' : 'Enter your name'} />
               </div>
-              {<div className="form-group"><label htmlFor="student-pin" className="form-label"><ShieldCheck size={16}/> {kind === 'student' ? 'Student PIN' : guestMode === 'login' ? 'Guest PIN' : guestMode === 'create' ? 'Create your 6-digit PIN' : guestMode === 'secure' ? 'Current PIN' : 'New 6-digit PIN'}</label>
+              {<div className="form-group"><label htmlFor="student-pin" className="form-label"><ShieldCheck size={16}/> {kind === 'student' ? 'Student PIN' : guestMode === 'login' ? 'Guest PIN' : guestMode === 'create' ? 'Create your 6-digit PIN' : 'New 6-digit PIN'}</label>
                 <div className="welcome-pin-field"><input id="student-pin" className="text-input player-name-input" type={showPin ? "text" : "password"} inputMode="numeric" pattern="[0-9]{6}" maxLength={6} value={pin} onChange={e => setPin(e.target.value.replace(/\D/g, ''))} required disabled={busy} placeholder="Enter your 6-digit PIN" autoComplete="off" data-lpignore="true" data-1p-ignore="true" />
                   <button type="button" className="welcome-pin-toggle" onClick={() => setShowPin(v => !v)} aria-label={showPin ? 'Hide PIN' : 'Show PIN'} aria-pressed={showPin}>{showPin ? <EyeOff size={20}/> : <Eye size={20}/>}</button>
                 </div>
-                {kind === 'guest' && guestMode !== 'login' && <button type="button" className="landing-switch" onClick={() => { const value=String(Math.floor(100000+Math.random()*900000)); setPin(value); setShowPin(true); }}>Generate PIN</button>}
+                {kind === 'guest' && guestMode === 'create' && createStep === 'pin' && <button type="button" className="landing-switch" onClick={() => { const value=String(Math.floor(100000+Math.random()*900000)); setPin(value); setShowPin(true); }}>Generate PIN</button>}
               </div>}
-              {kind === 'guest' && guestMode !== 'login' && <div className="form-group"><label htmlFor="guest-dob" className="form-label">Date of Birth</label><input id="guest-dob" className="text-input player-name-input" type="date" value={dob} onChange={e=>setDob(e.target.value)} required disabled={busy} autoComplete="bday" /></div>}
+              {kind === 'guest' && ((guestMode === 'create' && createStep === 'details') || guestMode === 'forgot') && <div className="form-group"><label htmlFor="guest-dob" className="form-label">Date of Birth</label><input id="guest-dob" className="text-input player-name-input" type="date" value={dob} onChange={e=>setDob(e.target.value)} required disabled={busy} autoComplete="bday" /></div>}
               <p className="landing-form-note">{kind === 'guest' ? 'Use your name and 6-digit PIN to access the same account anytime. Keep your PIN private.' : 'Use your registered name and PIN. Never share your PIN with anyone.'}</p>
               {error && <div className="form-error-msg" role="alert">{error}</div>}
               <button type="submit" className="btn btn-primary btn-welcome-start" disabled={busy}><Crown size={20}/><span>{busy ? 'Please wait…' : kind === 'guest' && guestMode === 'create' ? 'Create Account' : kind === 'guest' && guestMode === 'forgot' ? 'Update PIN' : guestMode === 'secure' ? 'Save Recovery DOB' : 'Login & Play'}</span><ArrowRight size={20}/></button>
             </form>
-            <div className="landing-google-separator"><span>OR</span></div>
-            <button type="button" className="landing-google-button" disabled={busy || googleBusy} onClick={async () => {
+            {kind === 'student' && <div className="landing-google-separator"><span>OR</span></div>}
+            {kind === 'student' && <button type="button" className="landing-google-button" disabled={busy || googleBusy} onClick={async () => {
               setGoogleBusy(true); setError('');
               try { await signInWithGoogle(); }
               catch (err) { setError(err instanceof Error ? err.message : 'Google login unavailable'); setGoogleBusy(false); }
-            }}><span className="landing-google-g" aria-hidden="true">G</span>{googleBusy ? 'Opening Google…' : 'Continue with Google'}</button>
-            {kind === 'guest' ? <div className="landing-switch"><button type="button" disabled={busy} onClick={()=>{setGuestMode(guestMode==='create'?'login':'create');setPin('');setDob('');setError('');}}> {guestMode==='create'?'Back to Login':'Create Account'} </button><span> · </span><button type="button" disabled={busy} onClick={()=>{setGuestMode(guestMode==='forgot'?'login':'forgot');setPin('');setDob('');setError('');}}>{guestMode==='forgot'?'Back to Login':'Forgot PIN?'}</button><span> · </span><button type="button" disabled={busy} onClick={()=>{setGuestMode(guestMode==='secure'?'login':'secure');setPin('');setDob('');setError('');}}>{guestMode==='secure'?'Back to Login':'Set recovery DOB'}</button></div> : <div className="landing-switch">New here? <button type="button" disabled={busy} onClick={() => {setKind('guest');setGuestMode('login');setPin('');setError('');}}>Continue as Guest <ArrowRight size={14}/></button></div>}
+            }}><span className="landing-google-g" aria-hidden="true">G</span>{googleBusy ? 'Opening Google…' : 'Continue with Google'}</button>}
+            {kind === 'guest' ? <div className="landing-switch">
+              {guestMode === 'login' ? <>
+                <span>New to SkillType? </span><button type="button" disabled={busy} onClick={()=>{setGuestMode('create');setCreateStep('details');setPin('');setDob('');setError('');}}>Create Account</button>
+                <span> · </span><button type="button" disabled={busy} onClick={()=>{setGuestMode('forgot');setPin('');setDob('');setError('');}}>Forgot PIN?</button>
+              </> : <><span>Already have an account? </span><button type="button" disabled={busy} onClick={()=>{setGuestMode('login');setCreateStep('details');setPin('');setDob('');setError('');}}>Login</button></>}
+            </div> : <div className="landing-switch">New here? <button type="button" disabled={busy} onClick={() => {setKind('guest');setGuestMode('login');setPin('');setError('');}}>Continue as Guest <ArrowRight size={14}/></button></div>}
             <div className="landing-secure"><ShieldCheck size={15}/> Fast login • Secure access • Start playing instantly</div>
           </div>
           <div className="landing-preview">
