@@ -32,8 +32,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
   const [googleBusy, setGoogleBusy] = useState(false);
   const [guestMode, setGuestMode] = useState<'login'|'create'|'forgot'>('login');
   const [dob, setDob] = useState('');
-  const [generatedPin, setGeneratedPin] = useState('');
-  useEffect(() => { if (isOpen) { setKind('student'); setName(''); setPin('');setShowPin(false); setError(''); setGuestMode('login'); setDob(''); setGeneratedPin(''); } }, [isOpen]);
+  useEffect(() => { if (isOpen) { setKind('student'); setName(''); setPin('');setShowPin(false); setError(''); setGuestMode('login'); setDob('');; } }, [isOpen]);
   useEffect(() => {
     if (!visible) return;
     let cancelled = false;
@@ -150,7 +149,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
                 <div className="welcome-pin-field"><input id="student-pin" className="text-input player-name-input" type={showPin ? "text" : "password"} inputMode="numeric" pattern="[0-9]{6}" maxLength={6} value={pin} onChange={e => setPin(e.target.value.replace(/\\D/g, ''))} required disabled={busy} placeholder="Enter your 6-digit PIN" autoComplete="off" data-lpignore="true" data-1p-ignore="true" />
                   <button type="button" className="welcome-pin-toggle" onClick={() => setShowPin(v => !v)} aria-label={showPin ? 'Hide PIN' : 'Show PIN'} aria-pressed={showPin}>{showPin ? <EyeOff size={20}/> : <Eye size={20}/>}</button>
                 </div>
-                {kind === 'guest' && guestMode !== 'login' && <button type="button" className="landing-switch" onClick={() => { const value=String(Math.floor(100000+Math.random()*900000)); setPin(value); setGeneratedPin(value); }}>Generate PIN</button>}
+                {kind === 'guest' && guestMode !== 'login' && <button type="button" className="landing-switch" onClick={() => { const value=String(Math.floor(100000+Math.random()*900000)); setPin(value);; }}>Generate PIN</button>}
               </div>}
               {kind === 'guest' && guestMode !== 'login' && <div className="form-group"><label htmlFor="guest-dob" className="form-label">Date of Birth</label><input id="guest-dob" className="text-input player-name-input" type="date" value={dob} onChange={e=>setDob(e.target.value)} required disabled={busy} autoComplete="bday" /></div>}
               <p className="landing-form-note">{kind === 'guest' ? 'Use your name and 6-digit PIN to access the same account anytime. Keep your PIN private.' : 'Use your registered name and PIN. Never share your PIN with anyone.'}</p>
