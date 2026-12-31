@@ -3664,12 +3664,16 @@ body:has(.admin-image-modal[open]) { overflow: hidden; }
 
 /* Events: a pile of squares, each about 30% of the screen. */
 .events-backdrop { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: #02040dc7; }
-.events-pile { position: relative; width: min(max(30vw, 340px), 78vh); aspect-ratio: 1; margin-bottom: 32px; animation: eventsIn .28s ease-out; }
+.events-pile { display: grid; place-items: center; margin-bottom: 32px; animation: eventsIn .28s ease-out; }
+/* --w is the width the shape would like; --h keeps image and caption inside the screen. */
 .events-popup {
-  position: absolute; inset: 0; box-sizing: border-box; display: flex; transform-origin: bottom; transition: transform .25s ease; flex-direction: column;
+  --ratio: 1; --w: max(30vw, 340px); --h: calc(100dvh - 130px);
+  grid-area: 1 / 1; position: relative; width: min(var(--w), calc(100vw - 32px), var(--h) * var(--ratio)); box-sizing: border-box; display: flex; transform-origin: bottom; transition: transform .25s ease; flex-direction: column;
   overflow: hidden; border: 1px solid #b0702c; border-radius: 16px; background: #0b1430; box-shadow: 0 12px 34px #000a;
 }
-.events-stage { flex: 1; min-height: 0; display: grid; place-items: center; }
+.events-popup.is-portrait { --ratio: .75; --w: max(27vw, 330px); }
+.events-popup.is-landscape { --ratio: 1.7778; --w: max(46vw, 520px); }
+.events-stage { aspect-ratio: var(--ratio); min-height: 0; display: grid; place-items: center; overflow: hidden; }
 .events-stage img { width: 100%; height: 100%; object-fit: contain; display: block; min-height: 0; }
 .events-stage img.is-cover { object-fit: cover; }
 .events-winner { display: grid; justify-items: center; gap: 12px; padding: 20px; color: #ffd166; text-align: center; }
@@ -3681,7 +3685,11 @@ body:has(.admin-image-modal[open]) { overflow: hidden; }
 .events-caption span { flex: none; padding-right: 8px; font-size: 12px; color: #9fb0c8; font-variant-numeric: tabular-nums; }
 .events-close:hover, .events-close:focus-visible { outline: 2px solid #ffb45e; outline-offset: -2px; }
 @keyframes eventsIn { from { opacity: 0; transform: scale(.94); } }
-@media (max-width: 900px) { .events-pile { width: min(78vw, 74vh, 420px); } }
+@media (max-width: 900px) {
+  .events-popup { --w: min(78vw, 420px); }
+  .events-popup.is-portrait { --w: min(80vw, 420px); }
+  .events-popup.is-landscape { --w: min(100vw, 620px); }
+}
 @media (prefers-reduced-motion: reduce) { .events-pile { animation: none; } .events-popup { transition: none; } }
 
 /* One-line game stats, shared by desktop and phones. */

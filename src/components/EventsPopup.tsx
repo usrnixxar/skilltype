@@ -1,19 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { useCompetition } from '../context/CompetitionContext';
-import { fetchGiftSlides, giftImageUrl } from '../utils/adminApi';
+import { EventShape, fetchGiftSlides, giftImageUrl } from '../utils/adminApi';
 
 interface EventCard {
   id: string;
   title: string;
   image?: string;
   winner?: string;
+  shape?: EventShape;
 }
 
 const COMING_SOON: EventCard = { id: 'coming-soon', title: 'New events', image: '/events-coming-soon.png' };
 const LOAD_TIMEOUT_MS = 4000;
 
-/** Event images as a pile of square cards, newest on top. Closing one reveals the next. */
+/** Event images as a pile of cards in the shape chosen by the admin, newest on top. Closing one reveals the next. */
 export function EventsPopup({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { winner } = useCompetition();
   const [events, setEvents] = useState<EventCard[] | null>(null);
@@ -27,7 +28,7 @@ export function EventsPopup({ open, onClose }: { open: boolean; onClose: () => v
     setEvents(null);
     const timeout = new Promise<never>((_, reject) => { window.setTimeout(() => reject(new Error('Timed out')), LOAD_TIMEOUT_MS); });
     Promise.race([fetchGiftSlides('event'), timeout])
-      .then(rows => rows.map(row => ({ id: row.id, title: row.title, image: giftImageUrl(row.image_path) })).reverse())
+      .then(rows => rows.map(row => ({ id: row.id, title: row.title, image: giftImageUrl(row.image_path), shape: row.shape })).reverse())
       .catch(() => [] as EventCard[])
       .then(cards => { if (!stopped) setEvents(cards.length ? cards : [COMING_SOON]); });
     return () => { stopped = true; };
@@ -51,7 +52,7 @@ export function EventsPopup({ open, onClose }: { open: boolean; onClose: () => v
         }}
       >
         {remaining.slice(0, 3).map((card, depth) => (
-          <article key={card.id} className="events-popup" aria-hidden={depth > 0 || undefined}
+          <article key={card.id} className={`events-popup is-${card.shape ?? 'square'}`} aria-hidden={depth > 0 || undefined}
             style={{ zIndex: 3 - depth, transform: `translateY(${depth * 13}px) scale(${1 - depth * 0.05})` }}>
             <div className="events-stage">
               {card.image

@@ -9,6 +9,7 @@ const headers = {
 const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers });
 const MAX_BODY = 2900000;
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
+const SHAPES = ['square','portrait','landscape'];
 const hash = async (value: string) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))), b=>b.toString(16).padStart(2,'0')).join('');
 
 Deno.serve(async (req: Request) => {
@@ -109,6 +110,13 @@ Deno.serve(async (req: Request) => {
       return reply({success:true});
     }
 
+    // Shape of an event image in the website popup. Admin pages without this option send none.
+    if(body.shape!==undefined&&!SHAPES.includes(body.shape))return reply({error:'Choose square, portrait or landscape'},400);
+    const saveShape=async(id:string)=>{
+      if(body.shape===undefined)return;
+      const {error}=await client.from('gift_slides').update({shape:body.shape}).eq('id',id);
+      if(error)throw error;
+    };
     if(body.action==='upload-gift'){
       const section=body.section ?? 'showcase';
       if(!['showcase','achievement','event'].includes(section))return reply({error:'Invalid product section'},400);
@@ -129,6 +137,7 @@ Deno.serve(async (req: Request) => {
       if(uploadError)return reply({error:'Image upload failed. Please retry with the file again.'},503);
       try {
         const result=await rpc('save-gift',{id:body.id,title:body.title.trim(),imagePath:path,enabled:section!=='achievement',sortOrder:0,section});
+        await saveShape(body.id);
         return reply({success:true,...result});
       }catch(error){await client.storage.from('gift-images').remove([path]);throw error;}
     }
@@ -138,7 +147,9 @@ Deno.serve(async (req: Request) => {
       if(!gift)return body.action==='delete-gift'?reply({success:true,deleted:true}):reply({error:'Gift not found'},404);
       if(body.action==='update-gift'){
         if(typeof body.title!=='string'||!body.title.trim()||body.title.trim().length>80||typeof body.enabled!=='boolean'||!Number.isInteger(body.sortOrder)||Math.abs(body.sortOrder)>10000)return reply({error:'Check title and display order (−10000 to 10000)'},400);
-        return reply({success:true,...await rpc('save-gift',{id:gift.id,title:body.title.trim(),imagePath:gift.image_path,enabled:body.enabled,sortOrder:body.sortOrder})});
+        const result=await rpc('save-gift',{id:gift.id,title:body.title.trim(),imagePath:gift.image_path,enabled:body.enabled,sortOrder:body.sortOrder});
+        await saveShape(gift.id);
+        return reply({success:true,...result});
       }
       // Hide before removing the asset; a failed storage removal stays retryable in Admin.
       if(gift.enabled) await rpc('save-gift',{id:gift.id,title:gift.title,imagePath:gift.image_path,enabled:false,sortOrder:gift.sort_order});
