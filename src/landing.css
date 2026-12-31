@@ -1,0 +1,79 @@
+/* Home page before login: header, three games, footer links and the login popup. */
+.skilltype-landing .landing-shell { position: relative; isolation: isolate; min-height: 100%; box-sizing: border-box; display: flex; flex-direction: column; }
+
+/* Header */
+.skilltype-landing .landing-navbar { flex: none; display: flex; align-items: center; gap: 14px; padding: 10px clamp(14px, 2.4vw, 36px); }
+.skilltype-landing .landing-brand-image { width: 46px; height: 46px; flex: none; object-fit: contain; }
+.skilltype-landing .landing-name { margin: 0; color: #fff; font-size: clamp(20px, 1.7vw, 26px); font-weight: 600; line-height: 1.2; }
+.skilltype-landing .landing-sound-toggle { flex: none; width: 46px; height: 46px; display: grid; place-items: center; padding: 0; border: 1px solid #168bc3; border-radius: 10px; background: #081d35d9; color: #b6e7ff; cursor: pointer; }
+.skilltype-landing .landing-sound-toggle:hover { border-color: #36d9ff; color: #fff; }
+.skilltype-landing .landing-login-buttons { margin-left: auto; display: flex; gap: 10px; }
+.skilltype-landing .landing-login-buttons button { min-height: 46px; padding: 0 20px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid #2f7fb5; border-radius: 10px; background: #081d35d9; color: #dff1ff; font: inherit; font-size: 15px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: background-color .18s ease, border-color .18s ease; }
+.skilltype-landing .landing-login-buttons button:hover { border-color: #36d9ff; background: #0d3357; }
+.skilltype-landing .landing-login-buttons .is-primary { border-color: #22b8ff; background: #0569d6; color: #fff; }
+.skilltype-landing .landing-login-buttons .is-primary:hover { background: #0b7cf2; }
+
+/* Games: cards share the free height, and their width follows it. */
+.skilltype-landing .landing-games { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center; gap: clamp(14px, 2.6vh, 26px); padding: clamp(10px, 2vh, 28px) clamp(14px, 2.4vw, 36px); }
+.skilltype-landing .landing-games h2 { margin: 0; color: #fff; font-size: clamp(22px, 2.3vw, 34px); font-weight: 600; line-height: 1.2; text-align: center; }
+.skilltype-landing .landing-game-grid { --card: clamp(190px, (100dvh - 300px) * 1.42, min(400px, 29vw)); display: grid; grid-template-columns: repeat(3, var(--card)); justify-content: center; gap: clamp(14px, 1.8vw, 26px); }
+.skilltype-landing .landing-game { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 0; overflow: hidden; border: 1px solid #2a5f94; border-radius: 16px; background: #081730f2; color: #fff; font: inherit; text-align: left; cursor: pointer; transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease; }
+.skilltype-landing .landing-game:not(:disabled):hover { transform: translateY(-4px); border-color: #36d9ff; box-shadow: 0 14px 34px #0009, 0 0 24px #00b7ff40; }
+.skilltype-landing .landing-game:disabled { border-color: #263d63; cursor: default; }
+.skilltype-landing .landing-game img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+.skilltype-landing .landing-game:disabled img { opacity: .72; }
+.skilltype-landing .landing-game-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 12px 14px 14px; }
+.skilltype-landing .landing-game strong { font-size: 18px; font-weight: 600; line-height: 1.25; }
+.skilltype-landing .landing-game small { color: #b3c6df; font-size: 13px; line-height: 1.35; }
+.skilltype-landing .landing-game:not(:disabled) .landing-game-text { padding-right: 104px; }
+.skilltype-landing .landing-game-play { position: absolute; right: 14px; bottom: 15px; display: inline-flex; align-items: center; gap: 5px; padding: 8px 14px; border-radius: 9px; background: #00c8ff; color: #03182b; font-size: 14px; font-weight: 700; }
+
+/* Footer: plain text links */
+.skilltype-landing .landing-footer { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 32px; padding: 12px clamp(14px, 2.4vw, 36px) 14px; border-top: 1px solid #1386c44d; background: #030b1c99; }
+.skilltype-landing .landing-footer p { margin: 0; }
+.skilltype-landing .landing-tagline { color: #fff; font-size: 17px; white-space: nowrap; }
+.skilltype-landing .landing-tagline em { font-style: normal; color: #ffd166; }
+.skilltype-landing .landing-footer nav { justify-self: end; display: flex; flex-wrap: wrap; gap: 0 26px; }
+.skilltype-landing .landing-footer nav button { min-height: 36px; padding: 0; border: 0; background: none; color: #cfe3f7; font: inherit; font-size: 15px; cursor: pointer; }
+.skilltype-landing .landing-footer nav button:hover { color: #6ff6ff; text-decoration: underline; text-underline-offset: 5px; }
+.skilltype-landing .landing-description { color: #a9bdd8; font-size: 13px; line-height: 1.45; }
+.skilltype-landing .landing-powered { justify-self: end; color: #8fb0cd; font-size: 11px; letter-spacing: 1px; white-space: nowrap; }
+
+/* Login popup. On phones the layer is only as tall as the space above the keyboard. */
+.skilltype-landing .landing-popup-layer { position: fixed; top: 0; left: 0; right: 0; height: var(--visible-height, 100dvh); z-index: 5; box-sizing: border-box; padding: 12px; display: flex; overflow-y: auto; overscroll-behavior: contain; background: #020817c7; animation: landingFade .18s ease-out; }
+.skilltype-landing .landing-popup-layer .landing-login-panel { width: 100%; max-width: 430px; margin: auto; flex: none; box-sizing: border-box; padding: 16px 22px 20px; outline: none; animation: landingPop .22s ease-out; }
+.skilltype-landing .landing-popup-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.skilltype-landing .landing-popup-head h2 { margin: 0; color: #fff; font-size: 20px; font-weight: 600; line-height: 1.25; }
+.skilltype-landing .landing-popup-head button { flex: none; width: 44px; height: 44px; margin-right: -10px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 10px; background: none; color: #b9d3ec; cursor: pointer; }
+.skilltype-landing .landing-popup-head button:hover { background: #12315a; color: #fff; }
+.skilltype-landing button:focus-visible { outline: 2px solid #6ff6ff; outline-offset: 2px; }
+@keyframes landingFade { from { opacity: 0; } }
+@keyframes landingPop { from { opacity: 0; transform: translateY(14px) scale(.98); } }
+
+/* Phones: login buttons under the logo, the ready game first and full width, the next two side by side. */
+@media (max-width: 760px) {
+  .skilltype-landing .landing-navbar { flex-wrap: wrap; gap: 10px 12px; padding: 10px 14px; }
+  .skilltype-landing .landing-brand-image, .skilltype-landing .landing-sound-toggle { width: 44px; height: 44px; }
+  .skilltype-landing .landing-login-buttons { flex: 1 0 100%; }
+  .skilltype-landing .landing-login-buttons button { flex: 1; min-width: 0; padding: 0 8px; }
+  .skilltype-landing .landing-games { justify-content: flex-start; gap: 12px; padding: 8px 14px 16px; }
+  .skilltype-landing .landing-games h2 { font-size: 20px; text-align: left; }
+  .skilltype-landing .landing-game-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .skilltype-landing .landing-game:first-child { grid-column: 1 / -1; }
+  .skilltype-landing .landing-game:first-child img { aspect-ratio: 16 / 9; }
+  .skilltype-landing .landing-game:disabled strong { font-size: 15px; }
+  .skilltype-landing .landing-game:disabled small { font-size: 12px; }
+  .skilltype-landing .landing-game:disabled .landing-game-text { padding: 9px 10px 11px; }
+  .skilltype-landing .landing-footer { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 4px; padding: 14px 14px calc(16px + env(safe-area-inset-bottom)); text-align: center; }
+  .skilltype-landing .landing-footer nav { justify-self: center; justify-content: center; gap: 0 clamp(12px, 4.4vw, 20px); }
+  .skilltype-landing .landing-footer nav button { min-height: 44px; font-size: clamp(13px, 3.9vw, 15px); }
+  .skilltype-landing .landing-description { display: none; }
+  .skilltype-landing .landing-powered { justify-self: center; }
+  .skilltype-landing .landing-popup-layer .landing-login-panel { padding: 10px 16px 16px; }
+}
+/* Very low windows: the cards are narrow, so Play goes under the text. */
+@media (max-height: 500px) and (min-width: 761px) {
+  .skilltype-landing .landing-game:not(:disabled) .landing-game-text { padding-right: 14px; padding-bottom: 8px; }
+  .skilltype-landing .landing-game-play { position: static; align-self: flex-start; margin: 0 14px 12px; }
+}
+@media (hover: none) { .skilltype-landing .landing-game:not(:disabled):hover { transform: none; } }

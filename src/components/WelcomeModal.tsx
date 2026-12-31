@@ -1,7 +1,18 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { PlayerProfile, validatePlayerName } from '../utils/playerProfile';
 import { loginPlayer, registerGuest, resetGuestPin, SessionConflictError, signInWithGoogle, completeGoogleLogin, setGooglePlayerName } from '../utils/playerSession';
-import { GraduationCap, User, Eye, EyeOff, Zap, Trophy, Gift, Keyboard, ShieldCheck, ArrowRight, Volume2, VolumeX } from 'lucide-react';
+import { GraduationCap, User, Eye, EyeOff, ShieldCheck, ArrowRight, Volume2, VolumeX, X } from 'lucide-react';
+import '../landing.css';
+
+type LoginKind = 'student' | 'guest';
+/** `title` is set when a game or footer link opened the popup: the player then picks the login type inside it. */
+interface LoginPopup { title?: string }
+
+const GAMES = [
+  { name: 'Cosmic Keys', note: 'Type the words, destroy the ships.', image: '/game-cosmic-keys.svg', ready: true },
+  { name: 'Coming soon', note: 'A new game is on the way.', image: '/game-coming-soon.svg', ready: false },
+  { name: 'Coming soon', note: 'A new game is on the way.', image: '/game-coming-soon.svg', ready: false },
+];
 interface WelcomeModalProps {
   isOpen: boolean;
   activePlayer: PlayerProfile | null;
@@ -23,7 +34,10 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
     dialogRef.current?.querySelector<HTMLButtonElement>('button')?.focus();
     return () => { document.body.style.overflow = bodyOverflow; document.documentElement.style.overflow = htmlOverflow; };
   }, [visible]);
-  const [kind, setKind] = useState<'student' | 'guest' | null>('student');
+  const [kind, setKind] = useState<LoginKind>('student');
+  const [popup, setPopup] = useState<LoginPopup | null>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const [name, setName] = useState('');
   const [pin, setPin] = useState('');
   const [showPin,setShowPin]=useState(false);
@@ -35,27 +49,45 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
   const [dob, setDob] = useState('');
   const [pendingGuestName, setPendingGuestName] = useState('');
   const [pendingGuestDob, setPendingGuestDob] = useState('');
-  useEffect(() => { if (isOpen) { setKind('student'); setName(''); setPin('');setShowPin(false); setError(''); setGuestMode('login'); setDob(''); setPendingGuestName(''); setPendingGuestDob('');; } }, [isOpen]);
+  useEffect(() => { if (isOpen) { setPopup(null); setKind('student'); setName(''); setPin('');setShowPin(false); setError(''); setGuestMode('login'); setDob(''); setPendingGuestName(''); setPendingGuestDob('');; } }, [isOpen]);
   useEffect(() => {
     if (!visible) return;
     let cancelled = false;
+    const showProblem = (message: string) => { setKind('student'); setPopup({}); setError(message); };
     const finishGoogle = async () => {
       try {
         const result = await completeGoogleLogin();
         if (!result || cancelled) return;
-        if (result.needsName) { setName(result.profile.name); setGoogleProfile(result.profile); }
+        if (result.needsName) { setName(result.profile.name); setGoogleProfile(result.profile); setPopup({}); }
         else onSavePlayerAndStart(result.profile);
       } catch (err) {
         if (cancelled) return;
         if (err instanceof SessionConflictError) {
-          setError('Google account active on another device. Sign out there before trying again.');
-        } else setError(err instanceof Error ? err.message : 'Google login failed');
+          showProblem('Google account active on another device. Sign out there before trying again.');
+        } else showProblem(err instanceof Error ? err.message : 'Google login failed');
       }
     };
     void finishGoogle();
     return () => { cancelled = true; };
   }, [visible]);
+  const popupOpen = popup !== null;
+  useEffect(() => {
+    if (!visible || !popupOpen) return;
+    // Phones: focusing the field would open the keyboard before the player has seen the popup.
+    const field = window.matchMedia('(pointer: fine)').matches ? panelRef.current?.querySelector<HTMLElement>('input') : null;
+    (field ?? panelRef.current)?.focus();
+    return () => openerRef.current?.focus();
+  }, [visible, popupOpen]);
   if (!isOpen || activePlayer) return null;
+  const openLogin = (loginKind: LoginKind, title?: string) => {
+    openerRef.current = document.activeElement as HTMLElement | null;
+    setKind(loginKind); setGuestMode('login'); setName(''); setPin(''); setShowPin(false); setDob(''); setError('');
+    setPopup({ title });
+  };
+  const closeLogin = () => {
+    if (busy) return;
+    setPopup(null); setGoogleProfile(null); setPin(''); setError('');
+  };
   const submitGoogleName = async (event: React.FormEvent) => {
     event.preventDefault();
     if (busy || !googleProfile) return;
@@ -72,7 +104,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
   };
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (busy || !kind) return;
+    if (busy) return;
     const result = validatePlayerName(name);
     if (!result.valid) { setError(result.error || 'Enter your name'); return; }
     if ((kind === 'student' || guestMode === 'login') && !/^\d{6}$/.test(pin)) { setError('Enter your 6-digit PIN'); return; }
@@ -121,40 +153,58 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
       setBusy(false);
     }
   };
+  const popupTitle = googleProfile ? 'Welcome to SkillType' : popup?.title && guestMode === 'login' ? popup.title
+    : kind === 'student' ? 'Student Login' : guestMode === 'create' ? 'Create Guest Account' : guestMode === 'forgot' ? 'Change Guest PIN' : 'Guest Login';
   return <div ref={dialogRef} className="modal-backdrop welcome-screen skilltype-landing" onKeyDown={event => {
+    if (event.key === 'Escape' && popup) { event.stopPropagation(); closeLogin(); return; }
     if (event.key !== 'Tab') return;
-    const controls = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled), a[href]'));
+    const controls = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled), a[href]')).filter(control => !popup || panelRef.current?.contains(control));
     const first = controls[0], last = controls[controls.length - 1];
     if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
     else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
-  }} role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+  }}>
     <div className="landing-stars" aria-hidden="true" />
-    <div className="landing-shell">
+    <div className="landing-shell" aria-hidden={popup ? true : undefined}>
       <header className="landing-navbar">
-        <div className="landing-logo"><img src="/skillence-academy-logo.png" alt="Skillence Academy" className="landing-brand-image"/><h1 id="welcome-title" className="landing-name">SkillType</h1></div>
+        <img src="/skillence-academy-logo.png" alt="Skillence Academy" className="landing-brand-image"/>
+        <h1 className="landing-name">SkillType</h1>
         <button type="button" className="landing-sound-toggle" onClick={onToggleMute} aria-label={isMuted ? "Unmute sound" : "Mute sound"} aria-pressed={isMuted} title={isMuted ? "Unmute sound" : "Mute sound"}>{isMuted ? <VolumeX size={20}/> : <Volume2 size={20}/>}</button>
-        <span className="landing-navbar-caption">TYPE • PRACTICE • COMPETE • EARN</span>
+        <div className="landing-login-buttons">
+          <button type="button" className="is-primary" onClick={() => openLogin('student')} aria-haspopup="dialog"><GraduationCap size={19} aria-hidden="true"/>Student Login</button>
+          <button type="button" onClick={() => openLogin('guest')} aria-haspopup="dialog"><User size={19} aria-hidden="true"/>Guest Login</button>
+        </div>
       </header>
-      <main className="landing-main">
-        <section className="landing-hero">
-          <h2 className="landing-tagline">Type Fast. Play Smart. <em>Win Rewards.</em></h2>
-          <p className="landing-description">Improve your typing speed, challenge your friends, climb the leaderboard, and unlock your potential — all while having fun!</p>
-          <div className="landing-benefits">
-            <div className="landing-benefit"><Zap size={26}/><div><strong>Improve WPM</strong><small>Type faster. Get better.</small></div></div>
-            <div className="landing-benefit"><Trophy size={26}/><div><strong>Leaderboard</strong><small>Compete. Climb higher.</small></div></div>
-            <div className="landing-benefit landing-benefit-gold"><Gift size={26}/><div><strong>Weekly Rewards</strong><small>Play more. Earn more.</small></div></div>
-          </div>
-          <div className="landing-illustration" aria-hidden="true">
-            <div className="landing-orbit landing-orbit-one"/><div className="landing-orbit landing-orbit-two"/>
-            <div className="landing-key key-one">A</div><div className="landing-key key-two">S</div><div className="landing-key key-three">D</div><div className="landing-key key-four">F</div>
-            <div className="landing-keyboard-glow"><Keyboard size={138} strokeWidth={1.1}/></div>
-          </div>
-        </section>
-        <aside className="landing-login-area">
-          <div className="modal-content welcome-modal-content landing-login-panel">
+      <main className="landing-games">
+        <h2>Choose your game</h2>
+        <div className="landing-game-grid">
+          {GAMES.map((game, index) => (
+            <button key={index} type="button" className="landing-game" disabled={!game.ready} aria-haspopup="dialog"
+              onClick={() => openLogin('student', `Log in to play ${game.name}`)}>
+              <img src={game.image} alt="" draggable={false} />
+              <span className="landing-game-text"><strong>{game.name}</strong><small>{game.note}</small></span>
+              {game.ready && <span className="landing-game-play">Play<ArrowRight size={17} aria-hidden="true"/></span>}
+            </button>
+          ))}
+        </div>
+      </main>
+      <footer className="landing-footer">
+        <p className="landing-tagline">Type Fast. Play Smart. <em>Win Rewards.</em></p>
+        <nav aria-label="SkillType">
+          {['Improve WPM', 'Leaderboard', 'Weekly Rewards'].map(link => (
+            <button key={link} type="button" onClick={() => openLogin('student', `Log in to see ${link === 'Improve WPM' ? 'your WPM' : link}`)} aria-haspopup="dialog">{link}</button>
+          ))}
+        </nav>
+        <p className="landing-description">Improve your typing speed, challenge your friends, climb the leaderboard, and unlock your potential — all while having fun!</p>
+        <p className="landing-powered">POWERED BY SKILLENCE ACADEMY</p>
+      </footer>
+    </div>
+    {popup && <div className="landing-popup-layer" onMouseDown={event => { if (event.target === event.currentTarget) closeLogin(); }}>
+          <div ref={panelRef} className="welcome-modal-content landing-login-panel" role="dialog" aria-modal="true" aria-labelledby="login-popup-title" tabIndex={-1}>
+            <div className="landing-popup-head"><h2 id="login-popup-title">{popupTitle}</h2>
+              <button type="button" onClick={closeLogin} disabled={busy} aria-label="Close"><X size={22} aria-hidden="true"/></button></div>
             {googleProfile ? <form autoComplete="off" onSubmit={submitGoogleName} className="welcome-form">
               <div className="form-group"><label htmlFor="google-player-name" className="form-label"><User size={16}/> Choose your player name</label>
-                <input id="google-player-name" className="text-input player-name-input" value={name} onChange={e => setName(e.target.value)} minLength={2} maxLength={25} required autoFocus disabled={busy} autoComplete="off" placeholder="Enter your name" aria-describedby="name-rule" />
+                <input id="google-player-name" className="text-input player-name-input" value={name} onChange={e => setName(e.target.value)} minLength={2} maxLength={25} required disabled={busy} autoComplete="off" placeholder="Enter your name" aria-describedby="name-rule" />
                 <p className="name-rule" id="name-rule">Use your real name. Fake accounts will be removed.</p>
               </div>
               <p className="landing-form-note">This name appears on the leaderboard. You can set it only once.</p>
@@ -162,10 +212,10 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
               <button type="submit" className="btn btn-primary btn-welcome-start" disabled={busy}><span>{busy ? 'Please wait…' : 'Save & Play'}</span><ArrowRight size={20}/></button>
               <div className="landing-switch"><button type="button" disabled={busy} onClick={() => { setGoogleProfile(null); setName(''); setError(''); }}>Use another login</button></div>
             </form> : <>
-            <div className="login-choices" aria-label="Login type">
+            {popup.title && <div className="login-choices" aria-label="Login type">
               <button type="button" aria-pressed={kind === 'student'} className={`login-choice ${kind === 'student' ? 'selected' : ''}`} disabled={busy} onClick={() => { setKind('student'); setError(''); }}><GraduationCap size={21}/><strong>Student Login</strong></button>
-              <button type="button" aria-pressed={kind === 'guest'} className={`login-choice ${kind === 'guest' ? 'selected' : ''}`} disabled={busy} onClick={() => { setKind('guest'); setPin(''); setError(''); }}><User size={21}/><strong>Guest Login</strong></button>
-            </div>
+              <button type="button" aria-pressed={kind === 'guest'} className={`login-choice ${kind === 'guest' ? 'selected' : ''}`} disabled={busy} onClick={() => { setKind('guest'); setGuestMode('login'); setPin(''); setError(''); }}><User size={21}/><strong>Guest Login</strong></button>
+            </div>}
             <form autoComplete="off" onSubmit={submit} className="welcome-form">
               <div className="form-group"><label htmlFor="player-name-input" className="form-label"><User size={16}/> {kind === 'student' ? 'Registered student name' : 'Your name'}</label>
                 <input id="player-name-input" className="text-input player-name-input" value={name} onChange={e => setName(e.target.value)} minLength={2} maxLength={25} required disabled={busy} autoComplete="off" placeholder={kind === 'student' ? 'Enter your registered name' : 'Enter your name'} aria-describedby="name-rule" />
@@ -196,15 +246,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
             </div> : <div className="landing-switch">New here? <button type="button" disabled={busy} onClick={() => {setKind('guest');setGuestMode('login');setPin('');setError('');}}>Continue as Guest <ArrowRight size={14}/></button></div>}
             </>}
           </div>
-          <div className="landing-preview">
-            <div className="landing-preview-head"><Trophy size={19}/><strong>THE TYPING ARENA</strong></div>
-            <div className="landing-preview-features"><span>20 WAVES</span><span>LIVE LEADERBOARD</span><span>WEEKLY WINNERS</span></div>
-            <p>Master your keyboard. Rise through the ranks.</p>
-          </div>
-        </aside>
-      </main>
-      <footer className="landing-footer"><span>POWERED BY SKILLENCE ACADEMY</span><span>LEARN • PLAY • IMPROVE</span></footer>
-    </div>
+    </div>}
   </div>;
 };
 export default WelcomeModal;
