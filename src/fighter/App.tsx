@@ -7,15 +7,15 @@ import { loadSave, publicName, storeSave, type Profile, type Save } from './prof
 import { logoutPlayer } from '../utils/playerSession';
 import type { PlayerProfile } from '../utils/playerProfile';
 import { Intro } from './screens/Intro';
-import { ChooseFighter, Help, Home, LevelPicker, Modal, Modes, Online, RoomDoor, Settings, Top } from './screens/Menus';
+import { Board, ChooseFighter, Help, Home, LevelPicker, Modal, Modes, Online, RoomDoor, Settings, Top } from './screens/Menus';
 import { Duel, Solo, type Wire } from './screens/Fights';
 import { Btn, Icon, Portrait } from './ui';
 
 type Screen = 'intro' | 'player' | 'home' | 'modes' | 'solo-levels' | 'bot-levels' | 'solo' | 'bot' | 'online' | 'door' | 'room' | 'duel';
-const invited = (new URLSearchParams(location.search).get('room') ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5);
+const invited = (new URLSearchParams(location.search).get('room') ?? '').replace(/\D/g, '').slice(0, 5);
 
 export default function App({ account }: { account: PlayerProfile }) {
-  const [save, setSave] = useState<Save>(() => loadSave(account.id)), [screen, setScreen] = useState<Screen>('intro'), [modal, setModal] = useState<'settings' | 'help' | null>(null);
+  const [save, setSave] = useState<Save>(() => loadSave(account.id)), [screen, setScreen] = useState<Screen>('intro'), [modal, setModal] = useState<'settings' | 'help' | 'board' | null>(null);
   const [level, setLevel] = useState(1), [run, setRun] = useState(0), [, draw] = useState(0), [note, setNote] = useState('');
   const [ask, setAsk] = useState<{ from: Player; room: string } | null>(null), [asking, setAsking] = useState('');
   const [start, setStart] = useState<StartInfo | null>(null), [again, setAgain] = useState({ me: false, foe: false }), [quick, setQuick] = useState(false);
@@ -81,6 +81,7 @@ export default function App({ account }: { account: PlayerProfile }) {
   return <div className="app">{view}
     {modal === 'settings' && <Settings save={save} set={update} onClose={() => setModal(null)} onLogout={async () => { await logoutPlayer(account); window.location.assign('/'); }} />}
     {modal === 'help' && <Help onClose={() => setModal(null)} />}
+    {modal === 'board' && <Board playerId={account.id} onClose={() => setModal(null)} />}
     {ask && p && screen !== 'intro' && <Modal close="Not now" title={`${ask.from.name} challenges you`} onClose={() => { lobby.current?.answer(ask.from.id, ask.room, false); setAsk(null); }}><div className="versus"><Portrait look={p.look} /><b>VS</b><Portrait look={ask.from.look} /></div><Btn kind="main" onClick={() => lobby.current?.answer(ask.from.id, ask.room, true)}>Accept fight</Btn></Modal>}
     {note && <div className="toast" role="status">{note}</div>}
   </div>;

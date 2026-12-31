@@ -10,6 +10,6 @@ export function takeNextGame(): string | null {
   try {
     const path = sessionStorage.getItem(KEY);
     sessionStorage.removeItem(KEY);
-    return path && /^\/fighter\/(\?room=[A-Z0-9]{5})?$/.test(path) ? path : null;
+    return path && /^\/fighter\/(\?room=\d{5})?$/.test(path) ? path : null;
   } catch { return null; }
 }

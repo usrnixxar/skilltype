@@ -3,19 +3,20 @@ import type { Look } from '../art/fighter';
 import type { Actor, GhostView, Stage } from '../art/stage';
 import { play } from '../audio';
 import { BOT_LEVELS, BotPlayer, DUEL_HP, DuelGame, botName, botWpm, type Side, type Winner } from '../game/duel';
-import { LEVELS, SoloGame, levelWpm } from '../game/solo';
+import { LEVELS, SOLO_CLEARS, SOLO_HITS, SoloGame, levelWpm } from '../game/solo';
 import type { Player, Room } from '../net/online';
 import type { Profile, Save } from '../profile';
-import { Btn, Icon, Portrait, useStage, useTyping } from '../ui';
+import { Btn, Fighter, Icon, Portrait, useStage, useTyping } from '../ui';
 
 const RED = '#ff5a4d', YELLOW = '#ffd45e';
-function useCount(key: unknown) {
+function useCount(key: unknown, on = true) {
   const [n, setN] = useState(3);
   useEffect(() => {
+    if (!on) return;
     setN(3); play.count(); let v = 3;
     const t = window.setInterval(() => { v--; setN(v); if (v > 0) play.count(); else { play.go(); window.clearInterval(t); } }, 800);
     return () => window.clearInterval(t);
-  }, [key]);
+  }, [key, on]);
   return n;
 }
 const Count = ({ n }: { n: number }) => <div className="count" key={n} aria-live="assertive">{n > 0 ? n : 'Fight!'}</div>;
@@ -26,13 +27,24 @@ function Bar({ name, sub, look, hp, max, side, robot }: { name: string; sub?: st
   return <div className={`bar ${side}`}><Portrait look={look} robot={robot} /><div className="barbody"><div className="barname"><strong>{name}</strong>{sub && <small>{sub}</small>}</div>
     <div className="hp" role="meter" aria-label={`${name} health`} aria-valuemin={0} aria-valuemax={max} aria-valuenow={hp}><i className="late" style={{ transform: `scaleX(${u})` }} /><i className={u > 0.5 ? 'good' : u > 0.25 ? 'mid' : 'low'} style={{ transform: `scaleX(${u})` }} /><span>{hp}</span></div></div></div>;
 }
+/** Before every 1v1: both fighters slam in from the sides, then the picture splits open. */
+function Versus({ left, right }: { left: { look: Look; name: string }; right: { look: Look; name: string; robot?: boolean } }) {
+  useEffect(() => { const t = window.setTimeout(play.vs, 420); return () => window.clearTimeout(t); }, []);
+  return <div className="vs" role="img" aria-label={`${left.name} versus ${right.name}`}>
+    <div className="half l"><span className="lines" /><Fighter look={left.look} /><strong>{left.name}</strong></div>
+    <div className="half r"><span className="lines" /><Fighter look={right.look} className={right.robot ? 'robot' : ''} /><strong>{right.name}</strong></div>
+    <svg className="bolt" viewBox="0 0 100 600" preserveAspectRatio="none"><path d="M70 0L38 190 62 200 26 400 54 408 30 600" /></svg>
+    <b>VS</b>
+  </div>;
+}
+const Heart = ({ on }: { on: boolean }) => <svg className={on ? 'heart' : 'heart off'} viewBox="0 0 32 30" aria-hidden="true"><path d="M16 27C6 20 3 15 3 10a6.500 6.500 0 0 1 13-2 6.500 6.500 0 0 1 13 2c0 5-3 10-13 17z" /></svg>;
 function Result({ title, tone, stats, children }: { title: string; tone: 'win' | 'lose' | 'draw'; stats: [string, ReactNode][]; children: ReactNode }) {
   return <div className="veil result"><div className={`card modal ${tone}`} role="dialog" aria-modal="true" aria-label={title}><h2>{title}</h2><dl className="stats">{stats.map(([a, b]) => <div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}</dl>{children}</div></div>;
 }
 
 export function Solo({ profile, save, level, onEnd, onExit }: { profile: Profile; save: Save; level: number; onEnd(level: number, score: number): void; onExit(): void }) {
   const canvas = useRef<HTMLCanvasElement>(null), [run, setRun] = useState(0), n = useCount(run), [, draw] = useState(0), [pause, setPause] = useState(false);
-  const [banner, setBanner] = useState(0), game = useRef<SoloGame>(null!), stageRef = useRef<Stage | null>(null), me = useRef<Actor>(null!), views = useRef(new Map<number, GhostView>()), hud = useRef(0), best = useRef(save.soloBest);
+  const [banner, setBanner] = useState(0), [wave, setWave] = useState(0), game = useRef<SoloGame>(null!), stageRef = useRef<Stage | null>(null), me = useRef<Actor>(null!), views = useRef(new Map<number, GhostView>()), hud = useRef(0), best = useRef(save.soloBest);
   const make = () => {
     views.current.clear();
     return new SoloGame(level, Date.now() % 1e9, e => {
@@ -40,7 +52,8 @@ export function Solo({ profile, save, level, onEnd, onExit }: { profile: Profile
       if (e.type === 'shot') { const v = views.current.get(e.ghost.id); play.shot(); if (v) s.fire(me.current, () => v, () => { v.hurt = 1; }, e.last); }
       if (e.type === 'miss') play.miss();
       if (e.type === 'pop') { const v = views.current.get(e.ghost.id); if (v) { s.pop(v.x, v.y, v.kind); if (game.current.combo >= 20) s.text(v.x, v.y - 60, `${game.current.combo} combo`, YELLOW, 26); } views.current.delete(e.ghost.id); play.pop(); }
-      if (e.type === 'bite') { const v = views.current.get(e.ghost.id), c = s.chest(me.current); views.current.delete(e.ghost.id); me.current.hurt = 1; s.hurtScreen(); s.burst(c.x, c.y, RED, 14, 1.3); s.text(c.x, c.y - 130, '-20', RED); if (v) s.ring(v.x, v.y, RED, 80); play.hurt(); }
+      if (e.type === 'bite') { const v = views.current.get(e.ghost.id), c = s.chest(me.current); views.current.delete(e.ghost.id); me.current.hurt = 1; s.hurtScreen(); s.burst(c.x, c.y, RED, 14, 1.3); s.text(c.x, c.y - 130, game.current.hits > 0 ? 'Hit!' : 'Out!', RED); if (v) s.ring(v.x, v.y, RED, 80); play.hurt(); }
+      if (e.type === 'clear') { const c = s.chest(me.current); for (let i = 0; i < 4; i++) window.setTimeout(() => s.ring(c.x, c.y, i % 2 ? '#fff' : YELLOW, 260 + i * 260), i * 70); s.burst(c.x, c.y, YELLOW, 40, 2.4); s.jolt(1); setWave(x => x + 1); play.clear(); }
       if (e.type === 'level') { play.level(); setBanner(e.level); }
       if (e.type === 'over') { if (e.won) play.win(); else { me.current.down = 0.01; play.lose(); } onEnd(e.won ? LEVELS : game.current.level, game.current.score); }
       draw(x => x + 1);
@@ -61,15 +74,17 @@ export function Solo({ profile, save, level, onEnd, onExit }: { profile: Profile
   });
   useEffect(() => { if (!banner) return; const t = window.setTimeout(() => setBanner(0), 1500); return () => window.clearTimeout(t); }, [banner]);
   useEffect(() => { const h = () => { if (document.hidden && !game.current.over) setPause(true); }; document.addEventListener('visibilitychange', h); return () => document.removeEventListener('visibilitychange', h); }, []);
-  const typing = useTyping(c => game.current.key(c), live, () => { if (!game.current.over) setPause(p => !p); });
+  const typing = useTyping(c => game.current.key(c), live, () => { if (!game.current.over) setPause(p => !p); }, () => game.current.clear());
   const g = game.current;
   const again = () => { me.current.down = 0; me.current.hurt = 0; best.current = Math.max(best.current, g.score); game.current = make(); setBanner(0); setPause(false); setRun(r => r + 1); };
   return <div className="fight" onPointerUp={typing.focus}><canvas ref={canvas} className="stage" />{typing.input}
-    <div className="hud solo"><Bar name={profile.name} look={profile.look} hp={g.hp} max={100} side="left" />
+    <div className="hud solo"><div className="bar left"><Portrait look={profile.look} /><div className="barbody"><div className="barname"><strong>{profile.name}</strong></div><div className="hearts" role="img" aria-label={`${Math.max(0, g.hits)} of ${SOLO_HITS} hits left`}>{Array.from({ length: SOLO_HITS }, (_, i) => <Heart key={i} on={i < g.hits} />)}</div></div></div>
       <div className="lvl"><strong>Level {g.level}</strong><small>{levelWpm(g.level)} WPM · {g.remaining} left</small></div>
       <div className="score"><strong>{g.score.toLocaleString('en-IN')}</strong><small>{g.wpm} WPM · {g.accuracy}%</small></div>
       <Btn kind="round" label="Pause" onClick={() => setPause(true)}><Icon name="pause" /></Btn></div>
     {n > 0 && <Count n={n} />}
+    {wave > 0 && <div className="wave" key={`w${wave}`} />}
+    {n <= 0 && !g.over && <button type="button" className="clear" disabled={!g.clears} onPointerDown={e => e.preventDefault()} onClick={() => { if (live) g.clear(); }} aria-label={`Clear all ghosts, ${g.clears} left`}><kbd>Space</kbd>Clear ghosts<span aria-hidden="true">{Array.from({ length: SOLO_CLEARS }, (_, i) => <i key={i} className={i < g.clears ? 'on' : ''} />)}</span></button>}
     {banner > 0 && !g.over && <div className="banner"><strong>Level {banner}</strong><span>{levelWpm(banner)} WPM</span></div>}
     {pause && !g.over && <div className="veil"><div className="card modal" role="dialog" aria-modal="true" aria-label="Paused"><h2>Paused</h2><Btn kind="main" autoFocus onClick={() => { setPause(false); typing.focus(); }}>Resume</Btn><Btn onClick={again}>Start again</Btn><Btn onClick={onExit}>Leave game</Btn></div></div>}
     {g.over && <Result title={g.over === 'won' ? 'All 20 levels cleared!' : 'The ghosts got you'} tone={g.over === 'won' ? 'win' : 'lose'} stats={[['Score', g.score.toLocaleString('en-IN')], ['Level', g.level], ['Ghosts', g.kills], ['Speed', `${g.wpm} WPM`], ['Accuracy', `${g.accuracy}%`], ['Best combo', g.bestCombo]]}>
@@ -81,7 +96,7 @@ export interface Wire { foe(round: number, s: Side): void; end(round: number, w:
 export type Rival = { kind: 'bot'; level: number } | { kind: 'room'; room: Room; foe: Player; seed: number; round: number; wire: MutableRefObject<Wire | null>; foeAgain: boolean; foeLeft: boolean };
 /** 1v1 against a bot or a person. The same screen and rules for both. */
 export function Duel({ profile, save, rival, onEnd, onNext, onAgain, onExit }: { profile: Profile; save: Save; rival: Rival; onEnd(w: Winner): void; onNext?(): void; onAgain(): void; onExit(): void }) {
-  const canvas = useRef<HTMLCanvasElement>(null), bot = rival.kind === 'bot', n = useCount(0), [, draw] = useState(0), [leave, setLeave] = useState(false), [asked, setAsked] = useState(false), [shakeWord, setShakeWord] = useState(0);
+  const canvas = useRef<HTMLCanvasElement>(null), bot = rival.kind === 'bot', ready = useLater(true, 2100), n = useCount(0, ready), [, draw] = useState(0), [leave, setLeave] = useState(false), [asked, setAsked] = useState(false), [shakeWord, setShakeWord] = useState(0);
   const foeLook: Look = rival.kind === 'bot' ? (profile.look === 'male' ? 'female' : 'male') : rival.foe.look, foeName = rival.kind === 'bot' ? botName(rival.level) : rival.foe.name;
   const stageRef = useRef<Stage | null>(null), me = useRef<Actor>(null!), foe = useRef<Actor>(null!), streak = useRef({ me: 0, foe: 0, foeBad: 0 }), sent = useRef(0), dirty = useRef(false), hud = useRef(0);
   const game = useRef<DuelGame>(null!), ai = useRef<BotPlayer | null>(null);
@@ -144,7 +159,8 @@ export function Duel({ profile, save, rival, onEnd, onNext, onAgain, onExit }: {
       <div className={g.left < 11 ? 'clock hurry' : 'clock'} role="timer">{Math.ceil(g.left)}</div>
       <Bar name={foeName} sub={bot ? `Level ${rival.level} · ${botWpm(rival.level)} WPM` : `${g.speed(g.foe)} WPM`} look={foeLook} hp={g.foeHp} max={DUEL_HP} side="right" robot={bot} /></div>
     <button type="button" className="quit" onClick={() => setLeave(true)} aria-label="Leave fight" title="Leave fight"><Icon name="pause" /></button>
-    {n > 0 ? <Count n={n} /> : !g.over && <div className="wordbox"><div className="word" key={shakeWord ? `s${shakeWord}` : 'w'} data-miss={shakeWord > 0 || undefined}>{[...word].map((c, i) => <span key={i} className={i < g.me.typed ? 'hit' : i === g.me.typed ? 'now' : ''}>{c}</span>)}</div>
+    {!ready && <Versus left={{ look: profile.look, name: profile.name }} right={{ look: foeLook, name: foeName, robot: bot }} />}
+    {n > 0 ? ready && <Count n={n} /> : !g.over && <div className="wordbox"><div className="word" key={shakeWord ? `s${shakeWord}` : 'w'} data-miss={shakeWord > 0 || undefined}>{[...word].map((c, i) => <span key={i} className={i < g.me.typed ? 'hit' : i === g.me.typed ? 'now' : ''}>{c}</span>)}</div>
       <div className="race" aria-hidden="true"><i style={{ transform: `scaleX(${g.foeTyped / word.length})` }} /></div><small>{foeName}: {g.foeTyped} of {word.length} letters</small></div>}
     {leave && !g.over && <div className="veil"><div className="card modal" role="dialog" aria-modal="true" aria-label="Leave this fight?"><h2>Leave this fight?</h2><p>{bot ? 'Your progress in this fight is lost.' : 'The fight keeps running, and leaving gives the win to your opponent.'}</p><Btn kind="main" autoFocus onClick={() => { setLeave(false); typing.focus(); }}>Keep fighting</Btn><Btn onClick={onExit}>Leave fight</Btn></div></div>}
     {g.over && showResult && <Result title={g.over === 'me' ? 'You win!' : g.over === 'foe' ? `${foeName} wins` : 'Draw'} tone={g.over === 'me' ? 'win' : g.over === 'foe' ? 'lose' : 'draw'} stats={[['Bullets fired', g.me.hits], ['Speed', `${g.speed(g.me)} WPM`], ['Accuracy', `${g.accuracy(g.me)}%`], ['Health left', g.myHp], [`${foeName}`, `${g.speed(g.foe)} WPM`], ['Time', `${Math.round(g.time)}s`]]}>

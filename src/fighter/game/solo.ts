@@ -7,17 +7,21 @@ const FIRST_WPM = 12;
 export const levelWpm = (level: number) => Math.round(FIRST_WPM + ((TOP_WPM - FIRST_WPM) * (Math.min(level, LEVELS) - 1)) / (LEVELS - 1));
 export const levelGhosts = (level: number) => 7 + Math.round(level * 0.9);
 
+export const SOLO_HITS = 3;
+export const SOLO_CLEARS = 3;
+
 export interface Ghost {
   id: number; word: string; typed: number; pos: number; speed: number; lane: number; kind: number;
   /** Seconds since the last letter landed; the ghost pops shortly after. */
   dying: number | null;
 }
 export type SoloEvent =
-  | { type: 'shot'; ghost: Ghost; last: boolean } | { type: 'miss' } | { type: 'bite'; ghost: Ghost }
+  | { type: 'shot'; ghost: Ghost; last: boolean } | { type: 'miss' } | { type: 'clear' } | { type: 'bite'; ghost: Ghost }
   | { type: 'pop'; ghost: Ghost } | { type: 'level'; level: number } | { type: 'over'; won: boolean };
 
 export class SoloGame {
-  hp = 100; score = 0; combo = 0; bestCombo = 0; kills = 0; ok = 0; bad = 0; time = 0;
+  /** Hits left. The third ghost that reaches the player ends the game. */
+  hits = SOLO_HITS; clears = SOLO_CLEARS; score = 0; combo = 0; bestCombo = 0; kills = 0; ok = 0; bad = 0; time = 0;
   over: 'won' | 'lost' | null = null;
   ghosts: Ghost[] = [];
   target: Ghost | null = null;
@@ -63,17 +67,17 @@ export class SoloGame {
       if (g.pos >= 1) {
         this.ghosts = this.ghosts.filter(x => x !== g);
         if (this.target === g) this.target = null;
-        this.hp = Math.max(0, this.hp - 20);
+        this.hits--;
         this.combo = 0;
         this.emit({ type: 'bite', ghost: g });
-        if (!this.hp) { this.over = 'lost'; this.emit({ type: 'over', won: false }); return; }
+        if (this.hits <= 0) { this.over = 'lost'; this.emit({ type: 'over', won: false }); return; }
       }
     }
     if (!this.left && !this.ghosts.length) {
       if (this.level >= LEVELS) { this.over = 'won'; this.emit({ type: 'over', won: true }); return; }
       this.level++;
       this.left = levelGhosts(this.level);
-      this.hp = Math.min(100, this.hp + 20);
+      this.hits = Math.min(SOLO_HITS, this.hits + 1);
       this.wait = 0.2; this.rest = 1.6;
       this.emit({ type: 'level', level: this.level });
     }
@@ -99,6 +103,14 @@ export class SoloGame {
       g.dying = 0; this.target = null; this.kills++;
       this.score += g.word.length * 5 * this.level;
     }
+  }
+  /** Space bar: removes every ghost on screen, without score. An empty screen does not use a chance. */
+  clear() {
+    const live = this.ghosts.filter(g => g.dying === null);
+    if (this.over || !this.clears || !live.length) return;
+    this.clears--; this.target = null; this.kills += live.length;
+    for (const g of live) g.dying = 0;
+    this.emit({ type: 'clear' });
   }
   /** Lets go of the current ghost so another one can be picked. */
   release() { if (this.target) { this.target.typed = 0; this.target = null; } }

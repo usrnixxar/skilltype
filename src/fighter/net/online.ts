@@ -9,8 +9,8 @@ export interface Person extends Player { status: Status }
 export interface Match { room: string; host: boolean }
 /** New for every open tab, so two tabs of one player are two people. */
 export const MY_ID = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
-const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-export const newCode = () => Array.from({ length: 5 }, () => LETTERS[Math.floor(Math.random() * LETTERS.length)]).join('');
+/** Room IDs are 5-digit numbers: 10000 to 99999. */
+export const newCode = () => String(10000 + Math.floor(Math.random() * 90000));
 const clean = (s: unknown, n: number) => String(s ?? '').replace(/[^\w .-]/g, '').slice(0, n);
 export const cleanPlayer = (p: any): Player => ({ id: clean(p?.id, 40), name: publicName(String(p?.name ?? '').slice(0, 60)), look: p?.look === 'female' ? 'female' : 'male' });
 

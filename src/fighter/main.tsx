@@ -17,8 +17,8 @@ window.addEventListener('resize', fit);
 // The same login as the rest of SkillType. Without one, the home page asks for it and then returns here.
 const account = loadActivePlayer();
 const toLogin = () => {
-  const room = (new URLSearchParams(location.search).get('room') ?? '').toUpperCase();
-  setNextGame(FIGHTER_PATH + (/^[A-Z0-9]{5}$/.test(room) ? `?room=${room}` : ''));
+  const room = new URLSearchParams(location.search).get('room') ?? '';
+  setNextGame(FIGHTER_PATH + (/^\d{5}$/.test(room) ? `?room=${room}` : ''));
   location.replace('/?login=fighter');
 };
 if (!account) toLogin();

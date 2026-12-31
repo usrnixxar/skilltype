@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { LEVELS, SoloGame, levelWpm } from '../fighter/game/solo';
 import { BotPlayer, DUEL_HP, DuelGame, botWpm } from '../fighter/game/duel';
+import { newCode } from '../fighter/net/online';
 import { ALL_WORDS, WordStream } from '../fighter/game/words';
 import { publicName } from '../fighter/profile';
 
@@ -24,13 +25,30 @@ describe('solo', () => {
     for (let l = 2; l <= LEVELS; l++) expect(levelWpm(l)).toBeGreaterThan(levelWpm(l - 1));
   });
   it('can be finished by someone typing a little faster than each level asks', () => {
-    for (const s of [1, 2, 3]) expect(playSolo(l => levelWpm(l) * 1.15 + 2, s).over).toBe('won');
+    for (const s of [1, 2, 3]) expect(playSolo(l => levelWpm(l) * 1.2 + 2, s).over).toBe('won');
   });
   it('stops a slow typist in the middle', () => {
     const g = playSolo(() => 30, 4);
     expect(g.over).toBe('lost'); expect(g.level).toBeGreaterThan(4); expect(g.level).toBeLessThan(14);
   });
 });
+describe('solo hits and clears', () => {
+  it('ends on the third ghost that gets through', () => {
+    let bites = 0; const g = new SoloGame(5, 8, e => { if (e.type === 'bite') bites++; });
+    for (let i = 0; i < 60 * 60 && !g.over; i++) g.update(1 / 60);
+    expect(g.over).toBe('lost'); expect(bites).toBe(3);
+  });
+  it('clears the screen three times, and never on an empty screen', () => {
+    const g = new SoloGame(5, 8); g.clear(); expect(g.clears).toBe(3);
+    for (let n = 2; n >= 0; n--) {
+      while (!g.ghosts.some(x => x.dying === null)) g.update(1 / 60);
+      g.clear(); expect(g.ghosts.every(x => x.dying !== null)).toBe(true); expect(g.clears).toBe(n);
+    }
+    while (!g.ghosts.some(x => x.dying === null)) g.update(1 / 60);
+    g.clear(); expect(g.ghosts.some(x => x.dying === null)).toBe(true);
+  });
+});
+it('room IDs are five digits', () => { for (let i = 0; i < 500; i++) expect(newCode()).toMatch(/^[1-9]\d{4}$/); });
 describe('duel', () => {
   it('gives both players the same words', () => {
     const a = new WordStream(77, 0.5), b = new WordStream(77, 0.5);

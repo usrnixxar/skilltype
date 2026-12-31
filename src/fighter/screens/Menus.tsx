@@ -3,6 +3,7 @@ import { FIGHTERS, type Look } from '../art/fighter';
 import type { GhostView } from '../art/stage';
 import { play } from '../audio';
 import type { Profile, Save } from '../profile';
+import { fetchWeeklyLeaderboard, type LeaderboardEntry, type LeaderboardResponse } from '../../utils/leaderboardApi';
 import type { Person } from '../net/online';
 import { Btn, Fighter, Icon, Logo, Portrait, useStage } from '../ui';
 
@@ -26,7 +27,7 @@ export const Top = ({ title, onBack, children }: { title: string; onBack?(): voi
   {onBack ? <Btn kind="round" label="Back" onClick={onBack}><Icon name="back" /></Btn> : <span className="round-gap" />}<h2>{title}</h2>{children ?? <span className="round-gap" />}
 </header>;
 
-export function Home({ save, profile: p, online, muted, onMute, go }: { save: Save; profile: Profile; online: number | null; muted: boolean; onMute(): void; go(to: 'play' | 'settings' | 'help' | 'player'): void }) {
+export function Home({ save, profile: p, online, muted, onMute, go }: { save: Save; profile: Profile; online: number | null; muted: boolean; onMute(): void; go(to: 'play' | 'settings' | 'help' | 'board' | 'player'): void }) {
   const canvas = useRef<HTMLCanvasElement>(null), wait = useRef(1), n = useRef(0);
   useStage(canvas, 'night', s => { s.actor(p.look, 'left', 0.98); }, (s, dt) => {
     // A quiet demo fight behind the menu.
@@ -44,23 +45,22 @@ export function Home({ save, profile: p, online, muted, onMute, go }: { save: Sa
     <canvas ref={canvas} className="stage" /><div className="shade" />
     <header className="homebar">
       <button type="button" className="chip" onClick={() => { play.click(); go('player'); }}><Portrait look={p.look} /><span><strong>{p.name}</strong><small>Change fighter</small></span></button>
-      <a className="btn games" href="/">Cosmic Keys</a>
       <span className="live">{online === null ? 'Connecting…' : <><i />{online}<span>online</span></>}</span>
       <Btn kind="round" label={muted ? 'Turn sound on' : 'Mute sound'} onClick={onMute}><Icon name={muted ? 'mute' : 'sound'} /></Btn>
     </header>
     <main className="menu">
       <Logo />
       <Btn kind="main play" onClick={() => go('play')}>Play</Btn>
-      <div className="row"><Btn onClick={() => go('help')}><Icon name="help" />How to play</Btn><Btn onClick={() => go('settings')}><Icon name="gear" />Settings</Btn></div>
+      <div className="row"><Btn onClick={() => go('help')}><Icon name="help" />How to play</Btn><Btn onClick={() => go('settings')}><Icon name="gear" />Settings</Btn><Btn kind="wide" onClick={() => go('board')}><Icon name="cup" />Leaderboard</Btn></div>
       <dl className="stats"><div><dt>Solo best</dt><dd>{save.soloBest.toLocaleString('en-IN')}</dd></div><div><dt>Solo level</dt><dd>{save.soloLevel || '–'}</dd></div><div><dt>Bot level</dt><dd>{save.botLevel}</dd></div><div><dt>Online wins</dt><dd>{save.wins}</dd></div></dl>
     </main>
   </div>;
 }
 
 const MODES = [
-  { id: 'solo', title: 'Solo', text: 'Shoot ghosts through 20 levels, from 12 to 70 WPM.', art: 'ghost' },
-  { id: 'multi', title: 'Multiplayer', text: 'Fight anyone who is online now.', art: 'vs' },
-  { id: 'bot', title: 'Bot 1v1', text: 'Beat 20 bots. Each one types faster.', art: 'bot' },
+  { id: 'solo', title: 'Solo', text: '', art: 'ghost' },
+  { id: 'multi', title: 'Multiplayer', text: '', art: 'vs' },
+  { id: 'bot', title: 'Bot 1v1', text: '', art: 'bot' },
   { id: 'room', title: 'Create or join room', text: 'Share a room ID and fight a friend.', art: 'room' },
 ] as const;
 export type Mode = (typeof MODES)[number]['id'];
@@ -72,8 +72,8 @@ export function Modes({ look, onPick, onBack }: { look: Look; onPick(m: Mode): v
         {m.art === 'ghost' && <><Fighter look={look} /><GhostArt /></>}
         {m.art === 'vs' && <><Fighter look={look} /><Fighter look={other} className="flip" /></>}
         {m.art === 'bot' && <><Fighter look={look} /><Fighter look={other} className="flip robot" /></>}
-        {m.art === 'room' && <span className="code">{[...'K7QF2'].map((c, i) => <b key={i}>{c}</b>)}</span>}
-      </span><strong>{m.title}</strong><span>{m.text}</span></button>)}</div>
+        {m.art === 'room' && <span className="code">{[...'48215'].map((c, i) => <b key={i}>{c}</b>)}</span>}
+      </span><strong>{m.title}</strong>{m.text && <span className="text">{m.text}</span>}</button>)}</div>
   </div>;
 }
 const GhostArt = () => <svg className="gart" viewBox="0 0 120 120"><path d="M20 62C20 0 98 0 98 62V104L85 93 72 106 59 93 46 106 33 93 20 104Z" fill="#d8fff3" stroke="#0b171c" strokeWidth="6" strokeLinejoin="round" /><path d="M33 40L52 50 50 62H36ZM82 40L62 50 64 62H78Z" fill="#0b171c" /><path d="M42 74H76Q74 90 59 90T42 74Z" fill="#0b171c" /></svg>;
@@ -101,8 +101,8 @@ export function Online({ people, me, connected, asking, onAsk, onBot, onBack }: 
 export function RoomDoor({ onCreate, onJoin, onBack, start = '' }: { onCreate(): void; onJoin(code: string): void; onBack(): void; start?: string }) {
   const [code, setCode] = useState(start), ok = code.length === 5;
   return <div className="page"><Top title="Play with a friend" onBack={onBack} />
-    <div className="doors"><section className="card"><h3>Create a room</h3><p>You get a 5-letter room ID to share.</p><Btn kind="main" onClick={onCreate}>Create room</Btn></section>
-      <form className="card" onSubmit={e => { e.preventDefault(); if (ok) onJoin(code); }}><h3>Join a room</h3><label htmlFor="code">Room ID</label><input id="code" className="codebox" value={code} maxLength={5} autoComplete="off" autoCapitalize="characters" spellCheck={false} placeholder="K7QF2" onChange={e => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))} /><Btn kind="main" disabled={!ok} onClick={() => onJoin(code)}>Join room</Btn></form></div>
+    <div className="doors"><section className="card"><h3>Create a room</h3><p>You get a 5-digit room ID to share.</p><Btn kind="main" onClick={onCreate}>Create room</Btn></section>
+      <form className="card" onSubmit={e => { e.preventDefault(); if (ok) onJoin(code); }}><h3>Join a room</h3><label htmlFor="code">Room ID</label><input id="code" className="codebox" value={code} maxLength={5} autoComplete="off" inputMode="numeric" placeholder="48215" onChange={e => setCode(e.target.value.replace(/\D/g, ''))} /><Btn kind="main" disabled={!ok} onClick={() => onJoin(code)}>Join room</Btn></form></div>
   </div>;
 }
 
@@ -116,10 +116,27 @@ export function Settings({ save, set, onClose, onLogout }: { save: Save; set(s: 
     {out === 'failed' && <p className="error" role="alert">Logout failed. Check your internet and try again.</p>}
   </Modal>;
 }
+/** The SkillType leaderboard: Top 10 and the player's own rank. */
+export function Board({ playerId, onClose }: { playerId: string; onClose(): void }) {
+  const [type, setType] = useState<'weekly' | 'daily'>('weekly'), [data, setData] = useState<LeaderboardResponse | null>(null), [failed, setFailed] = useState(false), [run, setRun] = useState(0);
+  useEffect(() => {
+    let stop = false; setData(null); setFailed(false);
+    fetchWeeklyLeaderboard(playerId, type).then(d => { if (!stop) setData(d); }).catch(() => { if (!stop) setFailed(true); });
+    return () => { stop = true; };
+  }, [playerId, type, run]);
+  const top = data?.entries ?? [], mine = data?.playerRank, row = (e: LeaderboardEntry) => <li key={e.playerId} className={e.playerId === playerId ? 'me' : ''}><b>{e.rank}</b><span>{e.playerName}</span><strong>{Number(e.points ?? e.weeklyPoints ?? 0).toLocaleString('en-IN')}</strong></li>;
+  return <Modal title="Leaderboard" onClose={onClose}>
+    <div className="row tabs"><Btn kind={type === 'weekly' ? 'on' : ''} onClick={() => setType('weekly')}>This week</Btn><Btn kind={type === 'daily' ? 'on' : ''} onClick={() => setType('daily')}>Today</Btn></div>
+    <p className="lead">Points from Cosmic Keys</p>
+    {failed ? <><p className="error" role="alert">The leaderboard did not load.</p><Btn onClick={() => setRun(x => x + 1)}>Try again</Btn></> : !data ? <p className="lead" role="status">Loading…</p> : !top.length ? <p className="lead">No scores yet.</p>
+      : <ol className="board">{top.map(row)}{mine && !top.some(e => e.playerId === playerId) && row(mine)}</ol>}
+  </Modal>;
+}
 export function Help({ onClose }: { onClose(): void }) {
   return <Modal title="How to play" onClose={onClose}><ul className="help">
     <li><strong>Every correct letter fires a bullet.</strong> A 6-letter word fires 6 bullets.</li>
-    <li><strong>Solo:</strong> type the word above a ghost before it reaches you. Each ghost that gets through takes 20 health.</li>
+    <li><strong>Solo:</strong> type the word above a ghost before it reaches you. The third ghost that hits you ends the game. Clearing a level gives one hit back.</li>
+    <li><strong>Space bar in Solo:</strong> clears every ghost on screen. You can use it 3 times in a game.</li>
     <li><strong>Bot and online fights:</strong> both players see the same word. Each bullet takes 1 health. Finish first and the next word appears for both.</li>
     <li><strong>Time:</strong> a fight lasts up to 90 seconds. When time ends, the player with more health wins.</li>
     <li><strong>Mistakes</strong> fire nothing and reset your power flames.</li></ul></Modal>;
