@@ -36,6 +36,8 @@ import { useKeyboardGate } from './hooks/useKeyboardGate';
 import { useMobileLayout } from './hooks/useMobileLayout';
 import { WaveTarget } from './components/WaveTarget';
 import { GameStatsBar } from './components/GameStatsBar';
+import { EventsPopup } from './components/EventsPopup';
+import { ShowcaseColumn } from './components/ShowcaseColumn';
 import { PlayerPanel } from './components/PlayerPanel';
 import { MobileInputHelper } from './components/MobileInputHelper';
 import { WeeklyLeaderboard } from './components/WeeklyLeaderboard';
@@ -59,7 +61,6 @@ export const App: React.FC = () => {
   const engineRef = useRef<GameEngine | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const submittedRunIds = useRef<Set<string>>(new Set());
-  const pendingProfileStartRef = useRef<GameConfiguration | null>(null);
   const retryPayloadRef = useRef<SubmitRunPayload | null>(null);
   const activeSessionIdRef = useRef<string>(generateUuid());
 
@@ -76,7 +77,6 @@ export const App: React.FC = () => {
     try {
       await logoutPlayer(activePlayer);
       cancelKeyboardCheck();
-      pendingProfileStartRef.current = null;
       retryPayloadRef.current = null;
       activeSessionIdRef.current = generateUuid();
       setActivePlayer(null); setAppState('menu'); setModalOpen('none');
@@ -94,7 +94,6 @@ export const App: React.FC = () => {
       engineRef.current?.reset();
       clearActivePlayer();
       cancelKeyboardCheck();
-      pendingProfileStartRef.current = null;
       retryPayloadRef.current = null;
       activeSessionIdRef.current = generateUuid();
       setActivePlayer(null);
@@ -135,7 +134,7 @@ export const App: React.FC = () => {
       if (event.key !== 'skilltype_active_player' && event.key !== null) return;
       engineRef.current?.reset();
       cancelKeyboardCheck();
-      pendingProfileStartRef.current = null; retryPayloadRef.current = null;
+      retryPayloadRef.current = null;
       activeSessionIdRef.current = generateUuid();
       setActivePlayer(loadActivePlayer()); setAppState('menu'); setModalOpen('none');
       setSaveError(null); setIsSavingRun(false); setWelcomeModalOpen(false);
@@ -173,7 +172,6 @@ export const App: React.FC = () => {
       if (sessionExpired) {
         clearActivePlayer();
         cancelKeyboardCheck();
-        pendingProfileStartRef.current = null;
         retryPayloadRef.current = null;
         activeSessionIdRef.current = generateUuid();
         setActivePlayer(null);
@@ -197,6 +195,7 @@ export const App: React.FC = () => {
   const [records, setRecords] = useState(loadRecords);
 
   // App Navigation & Modal States
+  const [eventsOpen, setEventsOpen] = useState<'login' | 'card' | null>(null);
   const [clearedWaves, setClearedWaves] = useState(0);
   const [appState, setAppState] = useState<'menu' | 'gameplay'>('menu');
   const [engineState, setEngineState] = useState<GameEngineState>('idle');
@@ -351,18 +350,6 @@ export const App: React.FC = () => {
 
     engineRef.current = engine;
     engine.startLoop();
-    // Saving a profile recreates the engine. Start the replacement engine,
-    // not the old instance that the effect cleanup is about to destroy.
-    if (pendingProfileStartRef.current) {
-      engine.updateConfig(pendingProfileStartRef.current);
-      cancelKeyboardCheck();
-      pendingProfileStartRef.current = null;
-      withKeyboard(() => {
-        setAppState('gameplay');
-        engine.startGame();
-      });
-    }
-
     const handleResize = () => engine.resize();
     window.addEventListener('resize', handleResize);
 
@@ -464,6 +451,11 @@ export const App: React.FC = () => {
     if (isMobileGameplay && engineState === 'countdown') document.getElementById('skilltype-root')?.scrollTo({ top: 0 });
   }, [isMobileGameplay, engineState]);
 
+  // The game never runs behind the events popup.
+  useEffect(() => {
+    if (eventsOpen && (engineState === 'playing' || engineState === 'wave_transition')) engineRef.current?.pause();
+  }, [eventsOpen, engineState]);
+
   // Keyboard listener for gameplay
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -521,6 +513,12 @@ export const App: React.FC = () => {
       engineRef.current.startGame();
     }
   });
+
+  const closeEvents = () => {
+    const startGame = eventsOpen === 'login' && appState === 'menu';
+    setEventsOpen(null);
+    if (startGame) startArcadeGame();
+  };
 
   const startPracticeGame = (practiceConfig: {
     category: WordCategory;
@@ -617,8 +615,10 @@ export const App: React.FC = () => {
       <div className="skilltype-layout-container" aria-hidden={!activePlayer || undefined}>
         {/* Player strip */}
         <aside className="skilltype-side-column skilltype-left-column">
-          <PlayerPanel activePlayer={activePlayer} onChangePlayer={handleLogout} />
+          <PlayerPanel activePlayer={activePlayer} onChangePlayer={handleLogout} onOpenEvents={() => setEventsOpen('card')} />
         </aside>
+
+        {!isMobileLayout && <ShowcaseColumn />}
 
         {/* Game */}
         <main className="skilltype-center-column">
@@ -785,12 +785,14 @@ export const App: React.FC = () => {
             isSavingRun={isSavingRun}
             wheelClaimRun={wheelClaimRun}
             onWheelClaimed={() => setWheelClaimRun(null)}
+            showRewards={isMobileLayout}
           />
         </aside>
       </div>
 
       {keyboardGate}
       {logoutError && <div className="session-error" role="alert">{logoutError}</div>}
+      <EventsPopup open={eventsOpen !== null && !!activePlayer} onClose={closeEvents} />
       {/* Name Entry Welcome & Profile Switching Screen */}
       <WelcomeModal
         isMuted={settings.isMuted}
@@ -809,21 +811,10 @@ export const App: React.FC = () => {
           saveActivePlayer(profile);
           setWelcomeModalOpen(false);
 
-          // If on main menu, automatically launch arcade game
-          if (appState === 'menu') {
-            setCurrentMode('arcade');
-            if (!isMobile) setAppState('gameplay');
-            setModalOpen('none');
-            activeSessionIdRef.current = generateUuid();
-            setSaveError(null);
-            setIsSavingRun(false);
-            retryPayloadRef.current = null;
-            pendingProfileStartRef.current = {
-              mode: 'arcade', difficulty: settings.difficulty, category: 'common',
-              customWords: [], practiceTimedMinutes: 0, practiceRelaxed: false,
-              practicePace: settings.practicePace, reducedMotion: settings.reducedMotion,
-            };
-          }
+          setModalOpen('none');
+          setSaveError(null);
+          // Shown once per login, never on a page refresh. The game starts when it closes.
+          setEventsOpen('login');
         }}
       />
     </div>

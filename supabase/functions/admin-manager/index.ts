@@ -1,3 +1,4 @@
+import { manageWinners } from './winners.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2.117.2';
 const headers = {
   'Access-Control-Allow-Origin': '*',
@@ -30,6 +31,7 @@ Deno.serve(async (req: Request) => {
     // Never authorize using a player ID sent by the browser.
     await rpc('auth');
     if(body.action==='auth')return reply({success:true,authorized:true});
+    if (['winners', 'save-winner', 'delete-winner'].includes(body.action)) return await manageWinners(client, body, reply);
     if(body.action==='players'){
       const data=await rpc('players',{
         search:typeof body.search==='string'?body.search.slice(0,80):'',
@@ -109,7 +111,7 @@ Deno.serve(async (req: Request) => {
 
     if(body.action==='upload-gift'){
       const section=body.section ?? 'showcase';
-      if(!['showcase','achievement'].includes(section))return reply({error:'Invalid product section'},400);
+      if(!['showcase','achievement','event'].includes(section))return reply({error:'Invalid product section'},400);
       if(typeof body.title!=='string'||!body.title.trim()||body.title.trim().length>80||!uuid.test(body.id||''))return reply({error:'Enter a gift title (1–80 characters)'},400);
       if(typeof body.image!=='string'||body.image.length>2800000)return reply({error:'Image must be under 2 MB'},400);
       const bytes=Uint8Array.from(atob(body.image),c=>c.charCodeAt(0));
@@ -126,7 +128,7 @@ Deno.serve(async (req: Request) => {
       const {error:uploadError}=await client.storage.from('gift-images').upload(path,bytes,{contentType,upsert:false,cacheControl:'3600'});
       if(uploadError)return reply({error:'Image upload failed. Please retry with the file again.'},503);
       try {
-        const result=await rpc('save-gift',{id:body.id,title:body.title.trim(),imagePath:path,enabled:section==='showcase',sortOrder:0,section});
+        const result=await rpc('save-gift',{id:body.id,title:body.title.trim(),imagePath:path,enabled:section!=='achievement',sortOrder:0,section});
         return reply({success:true,...result});
       }catch(error){await client.storage.from('gift-images').remove([path]);throw error;}
     }

@@ -1,8 +1,6 @@
-import { TopAchievement } from './TopAchievement';
+import { LeaderboardRewards } from './LeaderboardRewards';
 import { SpinWheel } from './SpinWheel';
-import { GiftSlider } from './GiftSlider';
-import { useCompetition } from '../context/CompetitionContext';
-import React, { useEffect, useState, useCallback, useRef } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import {
   fetchWeeklyLeaderboard,
   LeaderboardResponse,
@@ -18,7 +16,6 @@ import {
   Zap,
   Calendar,
   Clock,
-  X,
 } from 'lucide-react';
 
 const ADMIN_PLAYER_ID = '5c99b1c8-e130-4c27-a750-88e35362c581';
@@ -29,6 +26,8 @@ interface WeeklyLeaderboardProps {
   isSavingRun?: boolean;
   wheelClaimRun?: {gameSessionId:string;wave:number}|null;
   onWheelClaimed?: ()=>void;
+  /** Phones show rewards, winner and admin profile above the rankings. */
+  showRewards?: boolean;
 }
 
 export const WeeklyLeaderboard: React.FC<WeeklyLeaderboardProps> = ({
@@ -37,8 +36,8 @@ export const WeeklyLeaderboard: React.FC<WeeklyLeaderboardProps> = ({
   isSavingRun = false,
   wheelClaimRun = null,
   onWheelClaimed = () => {},
+  showRewards = false,
 }) => {
-  const { winner, loading: winnerLoading, unavailable: winnerUnavailable } = useCompetition();
   const [wheelOpen, setWheelOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<'weekly' | 'daily'>('weekly');
   const [data, setData] = useState<LeaderboardResponse | null>(null);
@@ -46,8 +45,6 @@ export const WeeklyLeaderboard: React.FC<WeeklyLeaderboardProps> = ({
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [resetCountdown, setResetCountdown] = useState<string>('');
-
-  const adminPreview = useRef<HTMLDialogElement>(null);
 
   // Update Saturday reset countdown timer every minute
   useEffect(() => {
@@ -156,46 +153,7 @@ export const WeeklyLeaderboard: React.FC<WeeklyLeaderboardProps> = ({
         </button>
       </div>
 
-      <div className="leaderboard-reward-row">
-        <TopAchievement />
-        <GiftSlider />
-      </div>
-      <div className="leaderboard-winner-row">
-        <section className="leaderboard-winner-card" aria-label="Last week winner">
-          <span className="stat-card-label">LAST WEEK WINNER</span>
-          <div className="last-week-winner-title">
-            <span className="last-week-winner-trophy" aria-hidden="true">🏆</span>
-            <strong className="last-week-winner-name">{winner?.name ?? (winnerLoading ? 'Loading…' : winnerUnavailable ? 'Temporarily unavailable' : 'No winner yet')}</strong>
-            <span className="last-week-winner-trophy" aria-hidden="true">🏆</span>
-          </div>
-          <small>Highest points at Saturday close • IST</small>
-        </section>
-      </div>
-
-      <div className="admin-profile-strip" aria-label="Admin profile">
-        <button type="button" className="admin-profile-card"
-          onClick={() => adminPreview.current?.showModal()}
-          aria-label="Open admin profile image" aria-haspopup="dialog">
-          <img src="/admin-profile.png" alt="Skillence Academy Admin"
-            className="admin-profile-avatar" draggable={false} />
-          <span className="admin-profile-meta">
-            <strong className="admin-name">👑 Admin</strong>
-            <span className="admin-profile-subline">Skillence Academy Admin</span>
-          </span>
-        </button>
-      </div>
-      <dialog ref={adminPreview} className="admin-image-modal"
-        aria-label="Admin profile image preview"
-        onClick={(event) => {
-          if (event.target === event.currentTarget) adminPreview.current?.close();
-        }}>
-        <button type="button" className="admin-image-modal-close" autoFocus
-          onClick={() => adminPreview.current?.close()} aria-label="Close image preview">
-          <X size={24} />
-        </button>
-        <img src="/admin-profile.png" alt="Skillence Academy Admin full preview"
-          className="admin-image-modal-preview" draggable={false} />
-      </dialog>
+      {showRewards && <LeaderboardRewards />}
 
       {/* Tab Switcher: Weekly vs Today */}
       <div className="leaderboard-tabs-bar" role="tablist">

@@ -1,5 +1,4 @@
 import React from 'react';
-import { Play, BookOpen, Trophy, Sliders, HelpCircle } from 'lucide-react';
 import { Difficulty, PersonalBest } from '../utils/storage';
 import { useCompetition } from '../context/CompetitionContext';
 
@@ -28,24 +27,6 @@ export const MainMenu: React.FC<MainMenuProps> = ({
   return (
     <div className="main-menu-overlay" role="region" aria-label="Main Menu">
       <div className="menu-container">
-        {/* Brand Hero with Skillence Academy Logo in a Neon Cyber-Circle */}
-        <div className="menu-hero">
-          <div className="hero-logo-wrapper" aria-label="Skillence Academy Logo">
-            <div className="hero-logo-orbit" />
-            <div className="hero-logo-circle">
-              <img
-                src="/skillence-academy-logo.png"
-                alt="Skillence Academy"
-                className="hero-logo-img"
-              />
-            </div>
-            <div className="hero-logo-badge">SKILLENCE</div>
-          </div>
-          <h1 className="hero-title">SkillType</h1>
-          <p className="hero-tagline">Type Fast. Aim Higher.</p>
-        </div>
-
-        {/* Personal Best Snapshot */}
         {currentBest && (
           <div className="menu-best-banner">
             <span className="best-label"><span className="desktop-only">ARCADE RECORD ({difficulty.toUpperCase()}):</span><span className="mobile-only">BEST</span></span>
@@ -56,60 +37,28 @@ export const MainMenu: React.FC<MainMenuProps> = ({
 
         {practiceOnly && <p className="sunday-practice-note">Sunday practice • Points resume Monday 12:00 AM IST</p>}
 
-        <div className="menu-start-controls">
-        {/* Difficulty Selector */}
-        <div className="menu-difficulty-row">
-          <span className="difficulty-title">DIFFICULTY:</span>
-          <div className="difficulty-pill-group" role="radiogroup" aria-label="Difficulty Selection">
-            {(['beginner', 'normal', 'expert'] as Difficulty[]).map((d) => (
-              <button
-                key={d}
-                role="radio"
-                aria-checked={difficulty === d}
-                className={`difficulty-pill ${difficulty === d ? 'active' : ''}`}
-                onClick={() => onChangeDifficulty(d)}
-              >
-                {d.toUpperCase()}
-              </button>
-            ))}
-          </div>
+        <div className="menu-text-row" role="radiogroup" aria-label="Difficulty Selection">
+          {(['beginner', 'normal', 'expert'] as Difficulty[]).map((d) => (
+            <button
+              key={d}
+              type="button"
+              role="radio"
+              aria-checked={difficulty === d}
+              className="menu-text-btn"
+              onClick={() => onChangeDifficulty(d)}
+            >
+              {d[0].toUpperCase() + d.slice(1)}
+            </button>
+          ))}
         </div>
 
-        {/* Primary Action Buttons */}
-        <div className="menu-buttons-list">
-          <button className="menu-btn menu-btn-primary" onClick={onStartArcade}>
-            <Play size={20} className="menu-btn-icon" />
-            <div className="menu-btn-text">
-              <span className="btn-main-title">Play Arcade</span>
-              <span className="btn-sub-title">Defend against escalating enemy fleets</span>
-            </div>
-          </button>
+        <button type="button" className="menu-text-btn menu-text-play" onClick={onStartArcade}>Play</button>
+        <button type="button" className="menu-text-btn menu-text-practice" onClick={onOpenPractice}>Practice Mode</button>
 
-          <button className="menu-btn menu-btn-secondary" onClick={onOpenPractice}>
-            <BookOpen size={20} className="menu-btn-icon" />
-            <div className="menu-btn-text">
-              <span className="btn-main-title">Practice Mode</span>
-              <span className="btn-sub-title">Curated tech terms, custom lists & relaxed mode</span>
-            </div>
-          </button>
-
-          <div className="menu-secondary-grid">
-            <button className="menu-btn-compact" onClick={onOpenHowToPlay}>
-              <HelpCircle size={18} />
-              <span>How to Play</span>
-            </button>
-
-            <button className="menu-btn-compact" onClick={onOpenRecords}>
-              <Trophy size={18} />
-              <span>Records</span>
-            </button>
-
-            <button className="menu-btn-compact" onClick={onOpenSettings}>
-              <Sliders size={18} />
-              <span>Settings</span>
-            </button>
-          </div>
-        </div>
+        <div className="menu-text-row">
+          <button type="button" className="menu-text-btn" onClick={onOpenHowToPlay}>How to Play</button>
+          <button type="button" className="menu-text-btn" onClick={onOpenRecords}>Records</button>
+          <button type="button" className="menu-text-btn" onClick={onOpenSettings}>Settings</button>
         </div>
       </div>
     </div>

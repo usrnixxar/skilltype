@@ -1,15 +1,16 @@
 import React from 'react';
-import { User, UserCheck } from 'lucide-react';
+import { CalendarDays, User, UserCheck } from 'lucide-react';
 import { ReferralCard } from './ReferralCard';
 import { PlayerProfile } from '../utils/playerProfile';
 
 interface PlayerPanelProps {
   activePlayer: PlayerProfile | null;
   onChangePlayer: () => void;
+  onOpenEvents: () => void;
 }
 
 /** Player identity, logout and referral. Live game stats are in GameStatsBar. */
-export const PlayerPanel: React.FC<PlayerPanelProps> = ({ activePlayer, onChangePlayer }) => (
+export const PlayerPanel: React.FC<PlayerPanelProps> = ({ activePlayer, onChangePlayer, onOpenEvents }) => (
   <div className="player-panel" aria-label="Player">
     <div className="stats-player-card">
       <div className="player-avatar-circle">
@@ -32,6 +33,12 @@ export const PlayerPanel: React.FC<PlayerPanelProps> = ({ activePlayer, onChange
         <span>Logout</span>
       </button>
     </div>
-    <ReferralCard player={activePlayer} />
+    <div className="promo-row">
+      <ReferralCard player={activePlayer} />
+      <button type="button" className="events-card" onClick={onOpenEvents} aria-haspopup="dialog">
+        <span><strong>EVENTS</strong><small>News and winners</small></span>
+        <CalendarDays size={21} aria-hidden="true" />
+      </button>
+    </div>
   </div>
 );
