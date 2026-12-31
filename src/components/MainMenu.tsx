@@ -1,4 +1,5 @@
 import React from 'react';
+import { HelpCircle, Settings, Trophy } from 'lucide-react';
 import { Difficulty, PersonalBest } from '../utils/storage';
 import { useCompetition } from '../context/CompetitionContext';
 
@@ -53,12 +54,12 @@ export const MainMenu: React.FC<MainMenuProps> = ({
         </div>
 
         <button type="button" className="menu-text-btn menu-text-play" onClick={onStartArcade}>Play</button>
-        <button type="button" className="menu-text-btn menu-text-practice" onClick={onOpenPractice}>Practice Mode</button>
+        <button type="button" className="menu-text-btn" onClick={onOpenPractice}>Practice Mode</button>
 
         <div className="menu-text-row">
-          <button type="button" className="menu-text-btn" onClick={onOpenHowToPlay}>How to Play</button>
-          <button type="button" className="menu-text-btn" onClick={onOpenRecords}>Records</button>
-          <button type="button" className="menu-text-btn" onClick={onOpenSettings}>Settings</button>
+          <button type="button" className="menu-text-btn menu-icon-btn" onClick={onOpenHowToPlay} aria-label="How to Play" title="How to Play"><HelpCircle size={26} strokeWidth={1.75} aria-hidden="true" /></button>
+          <button type="button" className="menu-text-btn menu-icon-btn" onClick={onOpenRecords} aria-label="Records" title="Records"><Trophy size={26} strokeWidth={1.75} aria-hidden="true" /></button>
+          <button type="button" className="menu-text-btn menu-icon-btn" onClick={onOpenSettings} aria-label="Settings" title="Settings"><Settings size={26} strokeWidth={1.75} aria-hidden="true" /></button>
         </div>
       </div>
     </div>

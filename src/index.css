@@ -3562,6 +3562,27 @@ body:has(.admin-image-modal[open]) { overflow: hidden; }
 .skilltype-center-column .modal-backdrop { padding: 12px; }
 .skilltype-center-column .modal-panel { max-height: 100%; }
 /* Restart and exit questions: 40% wide and 30% high, never too small for their text. */
+/* Mission debrief: the general panel rule above would stretch it across the whole game. */
+.modal-panel.results-panel { max-width: min(640px, 100%); }
+/* Plain text on one panel: no inner boxes, one 20px margin at the sides. */
+.results-panel { --side: 20px; }
+.results-panel .results-header { padding: 16px var(--side) 0; }
+.results-panel .results-score-card { margin: 12px var(--side) 0; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; }
+.results-panel .results-score-number { line-height: 1.2; }
+.results-panel .results-metrics-grid { margin: 12px var(--side) 0; gap: 12px; }
+.results-panel .metric-box { padding: 0; background: none; border: 0; border-radius: 0; align-items: center; text-align: center; }
+.results-panel .results-keystrokes-row { margin: 14px var(--side) 0; padding: 0; flex-wrap: wrap; justify-content: center; gap: 8px 32px; background: none; border-radius: 0; }
+.results-panel .mistyped-analysis-box { margin: 12px var(--side) 0; padding: 0; background: none; border: 0; border-radius: 0; }
+.results-panel .mistyped-title, .results-panel .mistyped-pills-row { justify-content: center; }
+.results-panel .mistyped-pills-row { gap: 6px 18px; }
+.results-panel .mistyped-pill { padding: 0; background: none; border: 0; border-radius: 0; }
+.results-panel > p, .results-panel > [role="alert"] { margin: 14px var(--side) 0; text-align: center; }
+.results-panel > [role="alert"] .btn { margin: 10px auto 0; }
+.results-panel .results-actions { padding: 16px var(--side); gap: 12px; background: none; border-top: 0; }
+@media (max-width: 900px), (pointer: coarse) and (max-width: 1180px) { .results-panel { --side: 16px; } }
+.results-panel .results-actions .btn { white-space: nowrap; }
+@media (max-width: 400px) { .results-panel .results-actions .btn { padding-left: 14px; padding-right: 14px; font-size: 13px; } }
+@media (max-width: 350px) { .results-panel .results-actions .btn { padding-left: 9px; padding-right: 9px; gap: 6px; } }
 .modal-panel.confirm-panel { width: 40%; min-width: min(340px, 100%); max-width: 100%; min-height: 30%; box-sizing: border-box; padding: 16px 20px; justify-content: center; }
 .confirm-panel .confirm-icon-box { flex: none; width: 40px; height: 40px; margin-bottom: 8px; }
 .confirm-panel .confirm-icon-box svg { width: 22px; height: 22px; }
@@ -3600,19 +3621,26 @@ body:has(.admin-image-modal[open]) { overflow: hidden; }
 /* One blurred panel behind all the menu text. Drawn outside the layout, so no text moves. */
 .main-menu-overlay .menu-container { position: relative; isolation: isolate; width: fit-content; max-width: 100%; }
 .main-menu-overlay .menu-container::before {
-  content: ''; position: absolute; inset: -30px -44px; z-index: -1; border-radius: 28px; pointer-events: none;
+  content: ''; position: absolute; inset: -20px -30px; z-index: -1; border-radius: 28px; pointer-events: none;
   background: rgba(120, 170, 255, .07); border: 1px solid rgba(160, 200, 255, .13);
   -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
 }
-@media (max-width: 900px), (pointer: coarse) and (max-width: 1180px) { .main-menu-overlay .menu-container::before { inset: -18px -14px; border-radius: 22px; } }
-.menu-text-row { display: flex; justify-content: center; gap: clamp(18px, 4vw, 44px); }
+@media (max-width: 900px), (pointer: coarse) and (max-width: 1180px) { .main-menu-overlay .menu-container::before { inset: -12px -14px; border-radius: 22px; } }
+/* Every menu text has one size, and every row the same height and gap. */
+.main-menu-overlay .menu-container { --menu-font: clamp(15px, 1.25vw, 18px); gap: 6px; }
+.main-menu-overlay .menu-best-banner { min-height: 44px; box-sizing: border-box; font-size: var(--menu-font); }
+.main-menu-overlay .menu-best-banner .best-label { font-size: inherit; letter-spacing: 0; }
+.main-menu-overlay .menu-best-banner .best-score { font-family: inherit; font-weight: 700; }
+.menu-text-row { display: flex; justify-content: center; gap: clamp(18px, 2.4vw, 32px); }
 .menu-text-btn {
   min-height: 44px; padding: 6px 4px; background: none; border: 0; cursor: pointer;
-  color: #b9c7de; font-family: inherit; font-size: 16px; font-weight: 500; line-height: 1.2; white-space: nowrap;
+  color: #b9c7de; font-family: inherit; font-size: var(--menu-font); font-weight: 500; line-height: 1.2; white-space: nowrap;
   transition: color .18s ease, text-shadow .18s ease;
 }
-.menu-text-play { color: #fff; font-size: clamp(28px, 2.6vw, 36px); font-weight: 700; }
-.menu-text-practice { font-size: clamp(18px, 1.6vw, 22px); }
+.menu-text-play { color: #fff; font-weight: 700; }
+@media (max-width: 400px) { .main-menu-overlay .menu-best-banner { flex-wrap: wrap; justify-content: center; row-gap: 0; padding: 5px 12px; text-align: center; } }
+.menu-icon-btn { min-width: 44px; display: grid; place-items: center; }
+.menu-icon-btn:hover svg, .menu-icon-btn:active svg, .menu-icon-btn:focus-visible svg { filter: drop-shadow(0 0 7px #00f0ff); }
 .menu-text-btn[aria-checked="true"] { color: #00f0ff; }
 .menu-text-btn:hover, .menu-text-btn:active, .menu-text-btn:focus-visible { color: #6ff6ff; text-shadow: 0 0 10px #00f0ff, 0 0 26px #00f0ffb0; outline: none; }
 
@@ -3747,7 +3775,6 @@ body:has(.admin-image-modal[open]) { overflow: hidden; }
   .is-menu .header-btn[aria-label="Game Settings"] { display: none; }
   .header-btn { min-width: 40px; height: 40px; justify-content: center; }
   .is-menu .main-menu-overlay { position: relative; inset: auto; padding: 72px 16px 24px; overflow: visible; }
-  .is-menu .menu-container { gap: 16px; }
   .menu-best-banner { flex-wrap: nowrap; white-space: nowrap; max-width: 100%; box-sizing: border-box; }
   .is-menu .skilltype-footer { position: relative; height: auto; padding: 4px 16px 12px; background: none; pointer-events: auto; }
   .footer-content { width: 100%; justify-content: space-between; flex-wrap: wrap; }
