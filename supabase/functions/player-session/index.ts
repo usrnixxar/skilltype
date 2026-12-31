@@ -100,7 +100,7 @@ Deno.serve(async (req: Request) => {
       return reply({success:true,profile:{id:playerId,name:maskGuestName(profile?.name||cleanName),kind:'guest',createdAt:Date.parse(profile?.created_at||new Date().toISOString()),sessionToken:token}});
     }
 
-    if(body.action==='register-guest'||body.action==='reset-guest-pin'||(body.action==='login'&&body.kind==='guest')){
+    if(body.action==='register-guest'||body.action==='reset-guest-pin'||((body.action==='login'||body.action==='guest-name-login')&&body.kind==='guest')){
       const name=typeof body.name==='string'?body.name.trim().replace(/\\s+/g,' '):'';
       const pin=body.pin;
       const dob=typeof body.dob==='string'?body.dob:'';
