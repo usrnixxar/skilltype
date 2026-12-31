@@ -1972,13 +1972,6 @@ kbd {
   min-width: 0;
 }
 
-.player-meta-label {
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: var(--text-dim);
-}
-
 .player-meta-name {
   font-size: 0.95rem;
   font-weight: 700;
@@ -2271,6 +2264,8 @@ kbd {
   border-radius: 8px;
   margin-bottom: 5px;
   font-size: 0.82rem;
+  min-height: 46px;
+  box-sizing: border-box;
   background: rgba(11, 22, 54, 0.45);
   border: 1px solid rgba(255, 255, 255, 0.05);
   transition: all 0.15s ease;

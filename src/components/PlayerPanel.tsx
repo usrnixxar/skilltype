@@ -38,7 +38,6 @@ export const PlayerPanel: React.FC<PlayerPanelProps> = ({ activePlayer, onChange
           <User size={18} />
         </div>
         <div className="player-meta-block">
-          <div className="player-meta-label">{activePlayer?.kind === 'student' ? 'Student' : 'Not a student'}</div>
           <div className="player-meta-name" title={activePlayer?.name || 'Enter Name'}>
             {activePlayer?.name || 'Enter Name'}
           </div>

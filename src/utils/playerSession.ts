@@ -164,9 +164,10 @@ export async function logoutPlayer(profile: PlayerProfile): Promise<void> {
   clearActivePlayer();
 }
 
-export async function fetchAdminPresence(sessionToken: string): Promise<string[]> {
+/** Only the server-verified admin receives this list; anyone else gets an error. */
+export async function fetchStudentIds(sessionToken: string): Promise<string[]> {
   const data = await sessionRequest({ action: 'presence', sessionToken });
-  return Array.isArray(data.onlinePlayerIds)
-    ? data.onlinePlayerIds.filter((id: unknown): id is string => typeof id === 'string')
+  return Array.isArray(data.studentIds)
+    ? data.studentIds.filter((id: unknown): id is string => typeof id === 'string')
     : [];
 }

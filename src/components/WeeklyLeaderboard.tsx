@@ -6,6 +6,7 @@ import {
   LeaderboardResponse,
 } from '../utils/leaderboardApi';
 import { PlayerProfile } from '../utils/playerProfile';
+import { fetchStudentIds } from '../utils/playerSession';
 import { subscribeToLeaderboardRealtime } from '../utils/supabaseClient';
 import { getTimeUntilSaturdayReset } from '../utils/dateUtils';
 import {
@@ -45,6 +46,16 @@ export const WeeklyLeaderboard: React.FC<WeeklyLeaderboardProps> = ({
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [resetCountdown, setResetCountdown] = useState<string>('');
+
+  // Only the admin sees who is a student. The server checks the session.
+  const [studentIds, setStudentIds] = useState<Set<string> | null>(null);
+  const adminToken = activePlayer?.id === ADMIN_PLAYER_ID ? activePlayer.sessionToken : undefined;
+  useEffect(() => {
+    if (!adminToken) { setStudentIds(null); return; }
+    let stopped = false;
+    fetchStudentIds(adminToken).then(ids => { if (!stopped) setStudentIds(new Set(ids)); }).catch(() => {});
+    return () => { stopped = true; };
+  }, [adminToken, data]);
 
   // Update Saturday reset countdown timer every minute
   useEffect(() => {
@@ -283,7 +294,7 @@ export const WeeklyLeaderboard: React.FC<WeeklyLeaderboardProps> = ({
                         {isAdmin ? 'Admin' : (entry.player_name || entry.playerName || entry.name || 'Unnamed Player')}
                       </span>
                       {isCurrentPlayer && <span className="you-pill">YOU</span>}
-                      <small className="player-enrollment">{isAdmin ? 'Admin' : (entry.playerType === 'student' ? 'Student' : 'Not a student')}</small>
+                      {studentIds && <small className="player-enrollment">{studentIds.has(entry.playerId) ? 'Student' : 'Not a student'}</small>}
                     </div>
 
                     <div className="col-points">
@@ -311,7 +322,6 @@ export const WeeklyLeaderboard: React.FC<WeeklyLeaderboardProps> = ({
                     {(playerRankEntry.player_name || playerRankEntry.playerName || playerRankEntry.name || 'Unnamed Player')}
                   </span>
                   <span className="you-pill">YOU</span>
-                  <small className="player-enrollment">{playerRankEntry.playerType === 'student' ? 'Student' : 'Not a student'}</small>
                 </div>
                 <div className="col-points">
                   <span className="stat-mono-score">

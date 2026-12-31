@@ -25,7 +25,7 @@ export function PlayerLinks({ player, onLogout, onOpenEvents, asMenu = false }: 
   const logout = <button type="button" onClick={onLogout}>Logout</button>;
   return (
     <nav className="player-links" aria-label="Player">
-      {!asMenu && <span className="player-links-name" title={`${player.name}, ${player.kind === 'student' ? 'Student' : 'Not a student'}`}>{player.name}</span>}
+      {!asMenu && <span className="player-links-name" title={player.name}>{player.name}</span>}
       {!asMenu && logout}
       <button type="button" onClick={() => void refer()} title="Copy invitation link" aria-live="polite">{copied ? 'Link copied!' : 'Refer and win'}</button>
       <button type="button" onClick={onOpenEvents} aria-haspopup="dialog">Events</button>
