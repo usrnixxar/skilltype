@@ -33,7 +33,7 @@ import { PracticeSetupModal } from './components/PracticeSetupModal';
 import { RecordsModal } from './components/RecordsModal';
 import { SettingsModal } from './components/SettingsModal';
 import { useKeyboardGate } from './hooks/useKeyboardGate';
-import { LiveStatsPanel } from './components/LiveStatsPanel';
+import { LiveStatsPanel } from './components/LiveStatsPanel';\nimport { MobileInputHelper } from './components/MobileInputHelper';
 import { WeeklyLeaderboard } from './components/WeeklyLeaderboard';
 import { logoutPlayer, validatePlayerSession } from './utils/playerSession';
 import { WelcomeModal } from './components/WelcomeModal';
@@ -574,6 +574,11 @@ export const App: React.FC = () => {
               id="skilltype-canvas"
               tabIndex={-1}
               aria-label="SkillType Space Battlefield"
+            />
+
+            <MobileInputHelper
+              isPlaying={appState === 'gameplay' && engineState === 'playing'}
+              onCharacterTyped={(char) => engineRef.current?.processTypingCharacter(char)}
             />
 
             {/* Ambient Top Header */}
