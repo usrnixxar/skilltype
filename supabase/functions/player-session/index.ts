@@ -100,26 +100,34 @@ Deno.serve(async (req: Request) => {
       return reply({success:true,profile:{id:playerId,name:maskGuestName(profile?.name||cleanName),kind:'guest',createdAt:Date.parse(profile?.created_at||new Date().toISOString()),sessionToken:token}});
     }
 
-    if(body.action==='register-guest'||(body.action==='login'&&body.kind==='guest')){
-      const name=typeof body.name==='string'?body.name.trim().replace(/\s+/g,' '):'';
+    if(body.action==='register-guest'||body.action==='reset-guest-pin'||(body.action==='login'&&body.kind==='guest')){
+      const name=typeof body.name==='string'?body.name.trim().replace(/\\s+/g,' '):'';
       const pin=body.pin;
-      const email=typeof body.email==='string'?body.email.trim().toLowerCase():'';
-      if(name.length<2||name.length>25||typeof pin!=='string'||!/^\d{6}$/.test(pin))return reply({error:'Enter your name and a 6-digit PIN'},400);
+      const dob=typeof body.dob==='string'?body.dob:'';
+      if(name.length<2||name.length>25||typeof pin!=='string'||!/^[0-9]{6}$/.test(pin))return reply({error:'Enter your name and a 6-digit PIN'},400);
       const normalizedName=name.toLowerCase();
       if(body.action==='register-guest'){
-        if(!/^[^ @]+@[^ @]+\.[^ @]+$/.test(email)||email.length>180)return reply({error:'Enter a valid email address'},400);
-        const [emailCheck,nameCheck]=await Promise.all([
-          admin.from('guest_credentials').select('player_id').eq('email',email).limit(1),
-          admin.from('guest_credentials').select('player_id').eq('login_name',normalizedName).limit(1)
-        ]);
-        if(emailCheck.error||nameCheck.error)return reply({error:'Registration unavailable'},503);
-        if(emailCheck.data?.length||nameCheck.data?.length)return reply({error:'Name or email already registered. Please log in.'},409);
+        if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(dob)||dob>new Date().toISOString().slice(0,10))return reply({error:'Enter a valid date of birth'},400);
+        const {data:exists,error:existsError}=await admin.from('guest_credentials').select('player_id').eq('login_name',normalizedName).maybeSingle();
+        if(existsError)return reply({error:'Registration unavailable'},503);
+        if(exists)return reply({error:'This name is already registered. Please log in.'},409);
         const {data:profile,error:profileError}=await admin.from('player_profiles').insert({name,kind:'guest'}).select('id').single();
         if(profileError||!profile)return reply({error:'Registration unavailable'},503);
         const salt=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
-        const {error:credentialError}=await admin.from('guest_credentials').insert({player_id:profile.id,email,login_name:normalizedName,pin_salt:salt,pin_hash:await derivePin(pin,salt)});
-        if(credentialError){await admin.from('player_profiles').delete().eq('id',profile.id);return reply({error:'Name or email already registered'},409);}
-        return reply({success:true,registered:true,message:'Registration completed. Log in with your name and PIN.'});
+        const {error:credentialError}=await admin.from('guest_credentials').insert({player_id:profile.id,email:'guest+'+profile.id+'@skilltype.local',login_name:normalizedName,dob,pin_salt:salt,pin_hash:await derivePin(pin,salt)});
+        if(credentialError){await admin.from('player_profiles').delete().eq('id',profile.id);return reply({error:'Account could not be created. Try another name.'},409);}
+        return reply({success:true,registered:true,message:'Account created. Log in with your name and PIN.'});
+      }
+      if(body.action==='reset-guest-pin'){
+        if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(dob)||dob>new Date().toISOString().slice(0,10))return reply({error:'Enter a valid date of birth'},400);
+        const {data:credential,error:credError}=await admin.from('guest_credentials').select('player_id,dob').eq('login_name',normalizedName).maybeSingle();
+        if(credError)return reply({error:'PIN reset unavailable'},503);
+        if(!credential||!credential.dob||credential.dob!==dob)return reply({error:'Name or date of birth does not match'},401);
+        const salt=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
+        const {error:updateError}=await admin.from('guest_credentials').update({pin_salt:salt,pin_hash:await derivePin(pin,salt)}).eq('player_id',credential.player_id);
+        if(updateError)return reply({error:'Unable to update PIN. Please retry.'},503);
+        await admin.from('player_sessions').delete().eq('player_id',credential.player_id);
+        return reply({success:true,message:'PIN updated. Please log in again.'});
       }
       if(typeof body.deviceId!=='string'||!/^[a-f0-9-]{20,80}$/.test(body.deviceId))return reply({error:'Device verification failed'},400);
       const {data:credential,error:credError}=await admin.from('guest_credentials').select('player_id,pin_hash,pin_salt').eq('login_name',normalizedName).maybeSingle();
