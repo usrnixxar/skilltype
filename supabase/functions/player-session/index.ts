@@ -100,7 +100,7 @@ Deno.serve(async (req: Request) => {
       return reply({success:true,profile:{id:playerId,name:maskGuestName(profile?.name||cleanName),kind:'guest',createdAt:Date.parse(profile?.created_at||new Date().toISOString()),sessionToken:token}});
     }
 
-    if(body.action==='register-guest'||body.action==='reset-guest-pin'||((body.action==='login'||body.action==='guest-name-login')&&body.kind==='guest')){
+    if(body.action==='register-guest'||body.action==='reset-guest-pin'||body.action==='set-guest-dob'||((body.action==='login'||body.action==='guest-name-login')&&body.kind==='guest')){
       const name=typeof body.name==='string'?body.name.trim().replace(/\\s+/g,' '):'';
       const pin=body.pin;
       const dob=typeof body.dob==='string'?body.dob:'';
@@ -117,6 +117,15 @@ Deno.serve(async (req: Request) => {
         const {error:credentialError}=await admin.from('guest_credentials').insert({player_id:profile.id,email:'guest+'+profile.id+'@skilltype.local',login_name:normalizedName,dob,pin_salt:salt,pin_hash:await derivePin(pin,salt)});
         if(credentialError){await admin.from('player_profiles').delete().eq('id',profile.id);return reply({error:'Account could not be created. Try another name.'},409);}
         return reply({success:true,registered:true,message:'Account created. Log in with your name and PIN.'});
+      }
+      if(body.action==='set-guest-dob'){
+        if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(dob)||dob>new Date().toISOString().slice(0,10))return reply({error:'Enter a valid date of birth'},400);
+        const {data:credential,error:credError}=await admin.from('guest_credentials').select('player_id,pin_hash,pin_salt').eq('login_name',normalizedName).maybeSingle();
+        if(credError)return reply({error:'Recovery setup unavailable'},503);
+        if(!credential||await derivePin(pin,credential.pin_salt)!==credential.pin_hash)return reply({error:'Current name or PIN is incorrect'},401);
+        const {error:updateError}=await admin.from('guest_credentials').update({dob}).eq('player_id',credential.player_id);
+        if(updateError)return reply({error:'Unable to save recovery date. Please retry.'},503);
+        return reply({success:true,message:'Recovery date saved.'});
       }
       if(body.action==='reset-guest-pin'){
         if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(dob)||dob>new Date().toISOString().slice(0,10))return reply({error:'Enter a valid date of birth'},400);
