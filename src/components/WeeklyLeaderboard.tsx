@@ -341,33 +341,33 @@ export const WeeklyLeaderboard: React.FC<WeeklyLeaderboardProps> = ({
                 );
               })}
 
-              {!isPlayerVisible && playerRankEntry && (
-                <div className="leaderboard-row current-player-row outside-top-ten-row">
-                  <div className="col-rank">
-                    <span className="rank-indicator">#{playerRankEntry.rank}</span>
-                  </div>
-                  <div className="col-player" title={playerRankEntry.player_name || playerRankEntry.playerName}>
-                    <span className="player-name-text">
-                      {(playerRankEntry.player_name || playerRankEntry.playerName || playerRankEntry.name || 'Unnamed Player')}
-                    </span>
-                    <span className="you-pill">YOU</span>
-                    <small className="player-enrollment">{playerRankEntry.playerType === 'student' ? 'Student' : 'Not a student'}</small>
-                  </div>
-                  <div className="col-points">
-                    <span className="stat-mono-score">
-                      {(activeTab === 'daily'
-                        ? playerRankEntry.dailyPoints ?? playerRankEntry.points ?? 0
-                        : playerRankEntry.weeklyPoints ?? playerRankEntry.points ?? 0
-                      ).toLocaleString()}
-                    </span>
-                  </div>
-                  <div className="col-wpm">
-                    <span className="stat-mono-highlight">{playerRankEntry.bestWpm ?? playerRankEntry.wpm ?? 0}</span>
-                  </div>
-                </div>
-              )}
             </div>
 
+            {!isPlayerVisible && playerRankEntry && (
+              <div className="leaderboard-row current-player-row outside-top-ten-row" aria-label="Your personal leaderboard rank">
+                <div className="col-rank">
+                  <span className="rank-indicator">#{playerRankEntry.rank}</span>
+                </div>
+                <div className="col-player" title={playerRankEntry.player_name || playerRankEntry.playerName}>
+                  <span className="player-name-text">
+                    {(playerRankEntry.player_name || playerRankEntry.playerName || playerRankEntry.name || 'Unnamed Player')}
+                  </span>
+                  <span className="you-pill">YOU</span>
+                  <small className="player-enrollment">{playerRankEntry.playerType === 'student' ? 'Student' : 'Not a student'}</small>
+                </div>
+                <div className="col-points">
+                  <span className="stat-mono-score">
+                    {(activeTab === 'daily'
+                      ? playerRankEntry.dailyPoints ?? playerRankEntry.points ?? 0
+                      : playerRankEntry.weeklyPoints ?? playerRankEntry.points ?? 0
+                    ).toLocaleString()}
+                  </span>
+                </div>
+                <div className="col-wpm">
+                  <span className="stat-mono-highlight">{playerRankEntry.bestWpm ?? playerRankEntry.wpm ?? 0}</span>
+                </div>
+              </div>
+            )}
           </div>
         )}
       </div>
