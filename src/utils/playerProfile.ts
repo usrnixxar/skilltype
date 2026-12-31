@@ -90,7 +90,15 @@ export function validatePlayerName(name: string): {
   };
 }
 
-let activeProfile: PlayerProfile | null = null;
+let activeProfile: PlayerProfile | null = (() => {
+  try {
+    const raw = typeof window !== 'undefined' ? window.localStorage.getItem(STORAGE_KEY_ACTIVE_PLAYER) : null;
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as PlayerProfile;
+    if (!parsed?.id || !parsed?.name || !parsed?.sessionToken) return null;
+    return parsed;
+  } catch { return null; }
+})();
 let pagePlayerId: string | null = null;
 
 export function removeSavedLogin(): void {
@@ -101,11 +109,6 @@ export function removeSavedLogin(): void {
     } catch { /* Storage may be blocked; in-memory login still works. */ }
   }
 }
-removeSavedLogin();
-// A browser Back restoration must not bring an earlier logged-in page back.
-if (typeof window !== 'undefined') window.addEventListener('pageshow', event => {
-  if (event.persisted) window.location.reload();
-});
 
 export function getPlayerName(fallbackName?: string): string {
   return activeProfile?.name || fallbackName?.trim() || '';
@@ -140,7 +143,7 @@ export function saveActivePlayer(profile: PlayerProfile): void {
     id: profile.id, name: validation.trimmedName || profile.name.trim(),
     createdAt: profile.createdAt, kind: profile.kind, sessionToken: profile.sessionToken,
   };
-  removeSavedLogin();
+  try { if (typeof window !== 'undefined') window.localStorage.setItem(STORAGE_KEY_ACTIVE_PLAYER, JSON.stringify(activeProfile)); } catch { /* memory session remains available */ }
 }
 export function loadAllLocalPlayers(): PlayerProfile[] { return []; }
 export function createPlayerProfile(name: string, explicitId?: string): PlayerProfile {
