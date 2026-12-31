@@ -3457,9 +3457,11 @@ body:has(.admin-image-modal[open]) { overflow: hidden; }
 .skilltype-landing .form-label {display:flex;align-items:center;gap:8px;margin-bottom:8px;color:#d9ecff;font-size:13px;font-weight:700}
 .skilltype-landing .player-name-input {width:100%;height:52px;background:#10213e;border:1px solid #335778;border-radius:9px;color:#fff;font-size:15px;padding:12px 15px;user-select:text;-webkit-user-select:text}
 .skilltype-landing .player-name-input:focus {border-color:#11c7ff;outline:2px solid #15bfff44}
+.skilltype-landing button.landing-switch {justify-self:start;align-self:flex-start;margin-top:8px;padding:4px 0;border:0;background:none;color:#36d9ff;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.skilltype-landing .name-rule {margin:6px 0 0;font-size:12px;font-weight:600;line-height:1.35;color:#ff6b78}
 .skilltype-landing .landing-form-note {font-size:11px;color:#aabbd4;line-height:1.5}
 .skilltype-landing .btn-welcome-start {display:flex;align-items:center;justify-content:center;gap:13px;min-height:64px;border:1px solid #54dfff;border-radius:11px;background:linear-gradient(110deg,#04c8ff,#0061ce 68%,#f7ba43);box-shadow:0 0 25px #039ffd70;font-size:19px;font-weight:850}
-.skilltype-landing .btn-welcome-start svg:first-child {color:#ffdf7e}.skilltype-landing .landing-switch {display:flex;align-items:center;justify-content:center;gap:6px;margin-top:16px;color:#a9bfd6;font-size:12px}
+.skilltype-landing .landing-switch {display:flex;align-items:center;justify-content:center;gap:6px;margin-top:16px;color:#a9bfd6;font-size:12px}
 .skilltype-landing .landing-switch button {display:inline-flex;align-items:center;gap:4px;border:0;background:none;color:#33d5ff;cursor:pointer;font:inherit;font-weight:750}
 .skilltype-landing .landing-preview {padding:19px 23px;border:1px solid #167eb2;border-radius:14px;background:linear-gradient(115deg,#0a2037ed,#051325ed)}
 .skilltype-landing .landing-preview-head {display:flex;align-items:center;gap:9px;color:#f7ce70;font-size:14px}
@@ -3556,7 +3558,7 @@ body:has(.admin-image-modal[open]) { overflow: hidden; }
 .skilltype-landing .landing-google-button {display:flex;align-items:center;justify-content:center;gap:11px;width:100%;min-height:46px;padding:9px 14px;background:#fff;color:#25334c;border:1px solid #ccd7e5;border-radius:9px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .skilltype-landing .landing-google-button:hover:not(:disabled) {background:#eef6ff;border-color:#6caafb}
 .skilltype-landing .landing-google-button:disabled {opacity:.65;cursor:wait}
-.skilltype-landing .landing-google-g {font-size:21px;line-height:1;font-weight:850;color:#4285f4;font-family:Arial,sans-serif}
+.skilltype-landing .landing-google-g {width:20px;height:20px;flex-shrink:0}
 
 /* Dialogs open inside the game box, so they may never be taller than it. */
 .skilltype-center-column .modal-backdrop { padding: 12px; }

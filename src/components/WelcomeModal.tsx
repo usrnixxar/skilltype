@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { PlayerProfile, validatePlayerName } from '../utils/playerProfile';
 import { loginPlayer, registerGuest, resetGuestPin, SessionConflictError, signInWithGoogle, completeGoogleLogin, setGooglePlayerName } from '../utils/playerSession';
-import { GraduationCap, User, Eye, EyeOff, Crown, Zap, Trophy, Gift, Keyboard, ShieldCheck, ArrowRight, Volume2, VolumeX } from 'lucide-react';
+import { GraduationCap, User, Eye, EyeOff, Zap, Trophy, Gift, Keyboard, ShieldCheck, ArrowRight, Volume2, VolumeX } from 'lucide-react';
 interface WelcomeModalProps {
   isOpen: boolean;
   activePlayer: PlayerProfile | null;
@@ -154,7 +154,8 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
           <div className="modal-content welcome-modal-content landing-login-panel">
             {googleProfile ? <form autoComplete="off" onSubmit={submitGoogleName} className="welcome-form">
               <div className="form-group"><label htmlFor="google-player-name" className="form-label"><User size={16}/> Choose your player name</label>
-                <input id="google-player-name" className="text-input player-name-input" value={name} onChange={e => setName(e.target.value)} minLength={2} maxLength={25} required autoFocus disabled={busy} autoComplete="off" placeholder="Enter your name" />
+                <input id="google-player-name" className="text-input player-name-input" value={name} onChange={e => setName(e.target.value)} minLength={2} maxLength={25} required autoFocus disabled={busy} autoComplete="off" placeholder="Enter your name" aria-describedby="name-rule" />
+                <p className="name-rule" id="name-rule">Use your real name. Fake accounts will be removed.</p>
               </div>
               <p className="landing-form-note">This name appears on the leaderboard. You can set it only once.</p>
               {error && <div className="form-error-msg" role="alert">{error}</div>}
@@ -167,7 +168,8 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
             </div>
             <form autoComplete="off" onSubmit={submit} className="welcome-form">
               <div className="form-group"><label htmlFor="player-name-input" className="form-label"><User size={16}/> {kind === 'student' ? 'Registered student name' : 'Your name'}</label>
-                <input id="player-name-input" className="text-input player-name-input" value={name} onChange={e => setName(e.target.value)} minLength={2} maxLength={25} required disabled={busy} autoComplete="off" placeholder={kind === 'student' ? 'Enter your registered name' : 'Enter your name'} />
+                <input id="player-name-input" className="text-input player-name-input" value={name} onChange={e => setName(e.target.value)} minLength={2} maxLength={25} required disabled={busy} autoComplete="off" placeholder={kind === 'student' ? 'Enter your registered name' : 'Enter your name'} aria-describedby="name-rule" />
+                <p className="name-rule" id="name-rule">Use your real name. Fake accounts will be removed.</p>
               </div>
               {(kind === 'student' || guestMode === 'login' || guestMode === 'forgot' || guestMode === 'create') && <div className="form-group"><label htmlFor="student-pin" className="form-label"><ShieldCheck size={16}/> {kind === 'student' ? 'Student PIN' : guestMode === 'login' ? 'Guest PIN' : guestMode === 'create' ? 'Create your 6-digit PIN' : 'New 6-digit PIN'}</label>
                 <div className="welcome-pin-field"><input id="student-pin" className="text-input player-name-input" type={showPin ? "text" : "password"} inputMode="numeric" pattern="[0-9]{6}" maxLength={6} value={pin} onChange={e => setPin(e.target.value.replace(/\D/g, ''))} required disabled={busy} placeholder="Enter your 6-digit PIN" autoComplete="off" data-lpignore="true" data-1p-ignore="true" />
@@ -178,14 +180,14 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
               {kind === 'guest' && (guestMode === 'create' || guestMode === 'forgot') && <div className="form-group"><label htmlFor="guest-dob" className="form-label">Date of Birth</label><input id="guest-dob" className="text-input player-name-input" type="date" value={dob} onChange={e=>setDob(e.target.value)} required disabled={busy} autoComplete="bday" /></div>}
               <p className="landing-form-note">{kind === 'guest' ? 'Use your name and 6-digit PIN to access the same account anytime. Keep your PIN private.' : 'Never share your PIN with anyone.'}</p>
               {error && <div className="form-error-msg" role="alert">{error}</div>}
-              <button type="submit" className="btn btn-primary btn-welcome-start" disabled={busy}><Crown size={20}/><span>{busy ? 'Please wait…' : kind === 'guest' && guestMode === 'create' ? 'Create Account' : kind === 'guest' && guestMode === 'forgot' ? 'Change PIN' : 'Login & Play'}</span><ArrowRight size={20}/></button>
+              <button type="submit" className="btn btn-primary btn-welcome-start" disabled={busy}><span>{busy ? 'Please wait…' : kind === 'guest' && guestMode === 'create' ? 'Create Account' : kind === 'guest' && guestMode === 'forgot' ? 'Change PIN' : 'Login & Play'}</span><ArrowRight size={20}/></button>
             </form>
             {kind === 'student' && <div className="landing-google-separator"><span>OR</span></div>}
             {kind === 'student' && <button type="button" className="landing-google-button" disabled={busy || googleBusy} onClick={async () => {
               setGoogleBusy(true); setError('');
               try { await signInWithGoogle(); }
               catch (err) { setError(err instanceof Error ? err.message : 'Google login unavailable'); setGoogleBusy(false); }
-            }}><span className="landing-google-g" aria-hidden="true">G</span>{googleBusy ? 'Opening Google…' : 'Continue with Google'}</button>}
+            }}><img src="/google-g.svg" alt="" width={20} height={20} className="landing-google-g"/>{googleBusy ? 'Opening Google…' : 'Continue with Google'}</button>}
             {kind === 'guest' ? <div className="landing-switch">
               {guestMode === 'login' ? <>
                 <span>New to SkillType? </span><button type="button" disabled={busy} onClick={()=>{setGuestMode('create');setPin('');setDob('');setError('');}}>Create Account</button>
