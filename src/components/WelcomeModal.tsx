@@ -32,10 +32,9 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
   const [googleBusy, setGoogleBusy] = useState(false);
   const [guestMode, setGuestMode] = useState<'login'|'create'|'forgot'>('login');
   const [dob, setDob] = useState('');
-  const [createStep, setCreateStep] = useState<'details'|'pin'>('details');
   const [pendingGuestName, setPendingGuestName] = useState('');
   const [pendingGuestDob, setPendingGuestDob] = useState('');
-  useEffect(() => { if (isOpen) { setKind('student'); setName(''); setPin('');setShowPin(false); setError(''); setGuestMode('login'); setDob(''); setCreateStep('details'); setPendingGuestName(''); setPendingGuestDob('');; } }, [isOpen]);
+  useEffect(() => { if (isOpen) { setKind('student'); setName(''); setPin('');setShowPin(false); setError(''); setGuestMode('login'); setDob(''); setPendingGuestName(''); setPendingGuestDob('');; } }, [isOpen]);
   useEffect(() => {
     if (!visible) return;
     let cancelled = false;
@@ -66,7 +65,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
     try {
       if (kind === 'guest' && guestMode === 'create') {
         await registerGuest(pendingGuestName || result.trimmedName, pendingGuestDob || dob, pin);
-        setGuestMode('login'); setCreateStep('details'); setName(pendingGuestName || result.trimmedName); setDob(''); setPendingGuestName(''); setPendingGuestDob(''); setError('Account created. Login with your name and new PIN.'); setPin('');
+        setGuestMode('login'); setName(pendingGuestName || result.trimmedName); setDob(''); setPendingGuestName(''); setPendingGuestDob(''); setError('Account created. Login with your name and new PIN.'); setPin('');
         return;
       }
       if (kind === 'guest' && guestMode === 'forgot') {
@@ -167,9 +166,9 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
             }}><span className="landing-google-g" aria-hidden="true">G</span>{googleBusy ? 'Opening Google…' : 'Continue with Google'}</button>}
             {kind === 'guest' ? <div className="landing-switch">
               {guestMode === 'login' ? <>
-                <span>New to SkillType? </span><button type="button" disabled={busy} onClick={()=>{setGuestMode('create');setCreateStep('details');setPin('');setDob('');setError('');}}>Create Account</button>
+                <span>New to SkillType? </span><button type="button" disabled={busy} onClick={()=>{setGuestMode('create');setPin('');setDob('');setError('');}}>Create Account</button>
                 <span> · </span><button type="button" disabled={busy} onClick={()=>{setGuestMode('forgot');setPin('');setDob('');setError('');}}>Forgot PIN?</button>
-              </> : <><span>Already have an account? </span><button type="button" disabled={busy} onClick={()=>{setGuestMode('login');setCreateStep('details');setPin('');setDob('');setError('');}}>Login</button></>}
+              </> : <><span>Already have an account? </span><button type="button" disabled={busy} onClick={()=>{setGuestMode('login');setPin('');setDob('');setError('');}}>Login</button></>}
             </div> : <div className="landing-switch">New here? <button type="button" disabled={busy} onClick={() => {setKind('guest');setGuestMode('login');setPin('');setError('');}}>Continue as Guest <ArrowRight size={14}/></button></div>}
             <div className="landing-secure"><ShieldCheck size={15}/> Fast login • Secure access • Start playing instantly</div>
           </div>
