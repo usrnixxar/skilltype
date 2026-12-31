@@ -123,6 +123,10 @@ export async function resetGuestPin(name:string,dob:string,pin:string):Promise<v
   await sessionRequest({action:'reset-guest-pin',name,dob,pin});
 }
 
+export async function setGuestRecoveryDob(name:string,dob:string,currentPin:string):Promise<void>{
+  await sessionRequest({action:'set-guest-dob',name,dob,pin:currentPin});
+}
+
 export async function validatePlayerSession(profile: PlayerProfile): Promise<boolean> {
   if (!profile.sessionToken) return false;
 
