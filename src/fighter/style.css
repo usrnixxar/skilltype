@@ -194,3 +194,24 @@ input[aria-invalid=true] { border-color: var(--red) !important; }
 }
 @media (max-height: 520px) { .wordbox { top: max(24%, 114px); } .wordbox small { display: none; } .word { font-size: 36px; padding: 2px 20px 6px; border-width: 4px; } .menu { gap: 9px; } .btn.play { min-height: 56px; font-size: 24px; } .menu .logo { margin-bottom: 2px; } .big { font-size: 40px; } .mode { grid-template-rows: 120px auto auto; } }
 @media (prefers-reduced-motion: reduce) { *, ::before { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition: none !important; } }
+
+/* Phones only: cards as tall as their picture, centred mode pictures, and a one-line score without boxes. */
+@media (max-width: 620px) {
+  .picks { flex: none; height: min(82vw, 380px); min-height: 0; margin-top: auto; }
+  .picks + .btn { margin-bottom: auto; }
+  .pick .rays { inset: -100%; } .pick img { inset: 8px 0 60px; width: 90%; }
+
+  .modes { flex: none; } .mode { padding-bottom: 14px; }
+  .mode .art, .mode.room .art { display: flex; align-items: center; justify-content: center; gap: 5%; }
+  .mode .art img, .mode .art img.flip, .mode.multi .art img, .mode.bot .art img, .mode.multi .art img.flip, .mode.bot .art img.flip { position: static; flex: none; width: auto; height: 104px; }
+  .mode.multi .art img, .mode.bot .art img, .mode.multi .art img.flip, .mode.bot .art img.flip { height: 92px; }
+  .mode.multi .art, .mode.bot .art { gap: 0; }
+  .mode .gart { position: static; flex: none; width: 50px; }
+  .mode .code { gap: 3px; } .mode .code b { width: 25px; height: 34px; font-size: 17px; border-width: 2px; }
+
+  .hud.solo { row-gap: 4px; }
+  .hud.solo .lvl, .hud.solo .score { display: flex; align-items: baseline; gap: 6px; flex: none; min-height: 0; padding: 0 2px; background: none; text-shadow: 0 1px 0 var(--ink), 0 0 5px var(--ink), 0 0 9px var(--ink); white-space: nowrap; }
+  .hud.solo .score { min-width: 0; margin-left: auto; }
+  .hud.solo .lvl strong, .hud.solo .score strong { font-size: 16px; } .hud.solo .lvl small, .hud.solo .score small { font-size: 14px; color: var(--cream); }
+}
+@media (max-width: 379px) { .hud.solo .lvl, .hud.solo .score { gap: 4px; } .hud.solo .lvl strong, .hud.solo .score strong { font-size: 15px; } .hud.solo .lvl small, .hud.solo .score small { font-size: 13px; letter-spacing: -.1px; } }
