@@ -808,7 +808,7 @@ export const App: React.FC = () => {
 
       {keyboardGate}
       {logoutError && <div className="session-error" role="alert">{logoutError}</div>}
-      <EventsPopup open={eventsOpen !== null && !!activePlayer} onClose={closeEvents} />
+      <EventsPopup open={eventsOpen !== null && !!activePlayer} playerId={activePlayer?.id} onClose={closeEvents} />
       {/* Name Entry Welcome & Profile Switching Screen */}
       <WelcomeModal
         isMuted={settings.isMuted}

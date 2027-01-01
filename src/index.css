@@ -3586,9 +3586,40 @@ body:has(.admin-image-modal[open]) { overflow: hidden; }
 .events-stage { aspect-ratio: var(--ratio); min-height: 0; display: grid; place-items: center; overflow: hidden; }
 .events-stage img { width: 100%; height: 100%; object-fit: contain; display: block; min-height: 0; }
 .events-stage img.is-cover { object-fit: cover; }
-.events-winner { display: grid; justify-items: center; gap: 12px; padding: 20px; color: #ffd166; text-align: center; }
-.events-winner span { font-size: 72px; line-height: 1; }
-.events-winner strong { font-size: 24px; overflow-wrap: anywhere; }
+/* Last week's winner: everything scales with the card (cqw). */
+.events-stage:has(.winner-card) { container-type: size; }
+.winner-card { position: relative; width: 100%; height: 100%; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2cqw; padding: 5cqw; box-sizing: border-box; text-align: center; color: #fff; background: radial-gradient(circle at 50% 34%, #2f5fb5 0, #12306e 42%, #0a1734 100%); }
+.winner-card > * { position: relative; }
+.winner-card .winner-rays { position: absolute; left: 50%; top: 34%; width: 260cqw; height: 260cqw; margin: -130cqw; background: repeating-conic-gradient(#ffd1663d 0 9deg, transparent 9deg 20deg); mask-image: radial-gradient(circle, #000 8%, transparent 42%); -webkit-mask-image: radial-gradient(circle, #000 8%, transparent 42%); animation: winnerSpin 26s linear infinite; }
+.winner-trophy-wrap { width: 48cqw; animation: winnerDrop .8s cubic-bezier(.2, 1.500, .4, 1) both; }
+.winner-trophy { display: block; width: 100%; overflow: visible; filter: drop-shadow(0 3cqw 4cqw #0008); animation: winnerFloat 2.600s ease-in-out .8s infinite; }
+.winner-shine { animation: winnerShine 2.800s ease-in-out 1s infinite; }
+.winner-kicker { margin: 0; font-size: max(15px, 5.400cqw); font-weight: 600; color: #ffe3a1; animation: winnerRise .45s ease-out .35s both; }
+.winner-name { max-width: 100%; font-size: clamp(24px, 10.500cqw, 52px); line-height: 1.120; font-weight: 800; overflow-wrap: anywhere; text-wrap: balance; animation: winnerPop .6s cubic-bezier(.2, 1.600, .4, 1) .5s both; }
+.winner-stats { display: flex; justify-content: center; gap: 3cqw; margin: 2.500cqw 0 0; width: 100%; animation: winnerRise .45s ease-out .65s both; }
+.winner-stats div { flex: 1 1 0; min-width: 0; padding: 2.400cqw 1cqw; border-radius: 3.500cqw; background: #050c1fb8; }
+.winner-stats dt { font-size: max(12px, 3.700cqw); color: #c3d3ee; }
+.winner-stats dd { margin: 0; font-size: clamp(19px, 7.400cqw, 36px); line-height: 1.250; font-weight: 800; color: #ffd166; font-variant-numeric: tabular-nums; }
+.winner-confetti { position: fixed; inset: 0; z-index: 70; width: 100vw; height: 100vh; pointer-events: none; }
+/* A phone held sideways: trophy on the left, words on the right. */
+@media (max-height: 480px) {
+  .events-popup:has(.winner-card) { --ratio: 1.9; --w: 560px; --h: calc(100dvh - 90px); }
+  .winner-card { display: grid; grid-template-columns: 34cqw 1fr; align-content: center; column-gap: 4cqw; row-gap: 1cqw; }
+  .winner-card .winner-rays { left: 21%; top: 50%; }
+  .winner-trophy-wrap { grid-row: 1 / 4; width: 100%; align-self: center; }
+  .winner-kicker { font-size: 15px; }
+  .winner-name { font-size: clamp(20px, 6cqw, 34px); }
+  .winner-stats { margin-top: 1cqw; gap: 2cqw; }
+  .winner-stats dd { font-size: clamp(17px, 4.500cqw, 26px); }
+  .winner-stats dt { font-size: 12px; }
+}
+@keyframes winnerSpin { to { transform: rotate(1turn); } }
+@keyframes winnerDrop { from { transform: translateY(-60cqw) rotate(-14deg); opacity: 0; } }
+@keyframes winnerFloat { 50% { transform: translateY(-2cqw) rotate(2deg); } }
+@keyframes winnerShine { 0%, 30% { transform: skewX(-18deg) translateX(0); } 70%, 100% { transform: skewX(-18deg) translateX(330px); } }
+@keyframes winnerRise { from { transform: translateY(5cqw); opacity: 0; } }
+@keyframes winnerPop { from { transform: scale(.3); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .winner-card *, .winner-card .winner-rays { animation: none; } }
 .events-caption { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; padding: 4px 8px 4px 16px; box-sizing: border-box; background: #070d20; color: #fff; }
 .events-caption strong { font-size: 15px; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
 .events-close { position: absolute; top: 8px; right: 8px; z-index: 1; width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: #02040dcc; color: #fff; cursor: pointer; }

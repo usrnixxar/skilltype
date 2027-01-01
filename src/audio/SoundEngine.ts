@@ -255,6 +255,27 @@ class SoundEngine {
     });
   }
 
+  // 5b. Weekly champion: a brass-like fanfare with firework crackles
+  public playChampion() {
+    this.initContext();
+    if (!this.ctx || !this.sfxGain || this.isMuted || this.ctx.state !== 'running') return;
+    const start = this.ctx.currentTime + 0.1;
+    const notes: [number, number, number][] = [[523.25, 0, 0.16], [523.25, 0.17, 0.1], [523.25, 0.28, 0.1], [783.99, 0.4, 0.34], [659.25, 0.76, 0.16], [783.99, 0.93, 0.16], [1046.5, 1.1, 0.9], [783.99, 1.1, 0.9], [659.25, 1.1, 0.9]];
+    for (const [frequency, at, length] of notes) {
+      const osc = this.ctx.createOscillator(), gain = this.ctx.createGain(), t = start + at;
+      osc.type = 'triangle'; osc.frequency.setValueAtTime(frequency, t);
+      gain.gain.setValueAtTime(0.001, t); gain.gain.exponentialRampToValueAtTime(0.22, t + 0.02); gain.gain.exponentialRampToValueAtTime(0.001, t + length + 0.12);
+      osc.connect(gain); gain.connect(this.sfxGain); osc.start(t); osc.stop(t + length + 0.14);
+    }
+    for (const at of [0.05, 0.2, 0.9, 1.3, 1.9, 2.4, 2.9]) {
+      if (!this.noiseBuffer) break;
+      const noise = this.ctx.createBufferSource(), filter = this.ctx.createBiquadFilter(), gain = this.ctx.createGain(), t = start + at;
+      noise.buffer = this.noiseBuffer; filter.type = 'bandpass'; filter.frequency.setValueAtTime(900 + Math.random() * 900, t);
+      gain.gain.setValueAtTime(0.16, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
+      noise.connect(filter); filter.connect(gain); gain.connect(this.sfxGain); noise.start(t, Math.random()); noise.stop(t + 0.46);
+    }
+  }
+
   // 6. Lost life alarm (dissonant warning siren)
   public playLifeLost() {
     this.initContext();
