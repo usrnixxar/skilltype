@@ -40,7 +40,7 @@ import { EventsPopup } from './components/EventsPopup';
 import { ShowcaseColumn } from './components/ShowcaseColumn';
 import { isGameEntry, openGameEntry, resetToHomeEntry } from './utils/homePage';
 import { eventsSeenThisVisit, markEventsSeen } from './utils/eventsSeen';
-import { FIGHTER_PATH, takeNextGame } from './utils/nextGame';
+import { takeNextGame } from './utils/nextGame';
 import { PlayerLinks } from './components/PlayerLinks';
 import { PlayerPanel } from './components/PlayerPanel';
 import { MobileInputHelper } from './components/MobileInputHelper';
@@ -85,7 +85,7 @@ export const App: React.FC = () => {
   const [sessionEnded, setSessionEnded] = useState<SessionEnd | null>(readSessionEnd);
   const [logoutError, setLogoutError] = useState('');
   const [loggingOut, setLoggingOut] = useState(false);
-  const [openingFighter, setOpeningFighter] = useState(false);
+  const [openingGame, setOpeningGame] = useState('');
   const { cover, screen: pageChange } = usePageChange();
   const handleLogout = () => { if (activePlayer && !loggingOut) cover('Logging out…', logOut); };
   const logOut = async () => {
@@ -550,7 +550,7 @@ export const App: React.FC = () => {
     setAtHome(false);
     if (section && isMobileLayout) window.setTimeout(() => leaderboardRef.current?.scrollIntoView({ behavior: 'smooth' }), PAGE_CHANGE_MS);
   });
-  const openFighter = () => { setOpeningFighter(true); leaveFor(FIGHTER_PATH); };
+  const openGame = (path: string, name: string) => { setOpeningGame(name); leaveFor(path); };
   const goHome = () => cover('Opening home page…', () => { if (isGameEntry()) window.history.back(); else setAtHome(true); });
   useEffect(() => {
     const onHistory = () => {
@@ -838,7 +838,7 @@ export const App: React.FC = () => {
 
       {keyboardGate}
       {pageChange}
-      {openingFighter && <LoadingScreen label="Opening Typing Fighter…" show="page" />}
+      {openingGame && <LoadingScreen label={`Opening ${openingGame}…`} show="page" />}
       {logoutError && <div className="session-error" role="alert">{logoutError}</div>}
       {sessionEnded && <SessionEndedPopup reason={sessionEnded} onClose={() => { clearSessionEnd(); setSessionEnded(null); }} />}
       <EventsPopup open={eventsOpen && !!activePlayer} playerId={activePlayer?.id} onClose={closeEvents} />
@@ -854,12 +854,12 @@ export const App: React.FC = () => {
         isOpen={welcomeModalOpen || showHome}
         activePlayer={activePlayer}
         onOpenCosmicKeys={openCosmicKeys}
-        onOpenFighter={openFighter}
+        onOpenGame={openGame}
         onOpenEvents={() => setEventsOpen(true)}
         onLogout={handleLogout}
         onSavePlayerAndStart={(profile) => {
           const nextGame = takeNextGame();
-          if (nextGame) { saveActivePlayer(profile); setOpeningFighter(true); window.location.assign(nextGame); return; }
+          if (nextGame) { saveActivePlayer(profile); setOpeningGame('Typing Fighter'); window.location.assign(nextGame); return; }
           setActivePlayer(profile);
           saveActivePlayer(profile);
           setWelcomeModalOpen(false);

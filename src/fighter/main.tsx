@@ -6,7 +6,7 @@ import './style.css';
 import App from './App';
 import { clearActivePlayer, loadActivePlayer, STORAGE_KEY_ACTIVE_PLAYER } from '../utils/playerProfile';
 import { validatePlayerSession } from '../utils/playerSession';
-import { fullscreenWhenSideways } from './fullscreen';
+import { fullscreenWhenSideways } from '../utils/fullscreen';
 import { leaveSessionEnd, sessionEndReason } from '../utils/sessionEnd';
 import { FIGHTER_PATH, setNextGame } from '../utils/nextGame';
 

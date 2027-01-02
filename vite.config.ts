@@ -35,8 +35,8 @@ function loaderPlugin(): Plugin {
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [react(), loaderPlugin(), leaderboardApiPlugin()],
-  // Two pages: the site with Cosmic Keys, and Typing Fighter at /fighter/.
-  build: { rollupOptions: { input: { main: 'index.html', fighter: 'fighter/index.html' } } },
+  // Three pages: the site with Cosmic Keys, Typing Fighter at /fighter/, and Word Express at /express/.
+  build: { rollupOptions: { input: { main: 'index.html', fighter: 'fighter/index.html', express: 'express/index.html' } } },
   server: {
     port: 5173,
     host: true,

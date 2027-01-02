@@ -1,11 +1,9 @@
-import { isTouch } from './ui';
-
 // Phones only: turning the phone sideways hides the browser bars, turning it back shows them again.
 const sideways = () => (screen.orientation ? screen.orientation.type.startsWith('landscape') : window.innerWidth > window.innerHeight);
 
 export function fullscreenWhenSideways(): void {
   const page = document.documentElement;
-  if (!isTouch() || !page.requestFullscreen) return; // iPhone browsers do not offer full screen to web pages.
+  if (!matchMedia('(pointer: coarse)').matches || !page.requestFullscreen) return; // iPhone browsers do not offer full screen to web pages.
   // True until this turn of the phone has been answered, so a player who leaves full screen is not forced back.
   let wanted = sideways();
   const enter = () => {

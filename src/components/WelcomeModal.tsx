@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { PlayerProfile, validatePlayerName } from '../utils/playerProfile';
 import { loginPlayer, registerGuest, resetGuestPin, SessionConflictError, signInWithGoogle, completeGoogleLogin, setGooglePlayerName } from '../utils/playerSession';
 import { GraduationCap, User, Eye, EyeOff, ShieldCheck, ArrowRight, Volume2, VolumeX, X } from 'lucide-react';
-import { FIGHTER_PATH, setNextGame } from '../utils/nextGame';
+import { EXPRESS_PATH, FIGHTER_PATH, setNextGame } from '../utils/nextGame';
 import { LoadingScreen, Spinner } from './Loading';
 import '../landing.css';
 
@@ -16,20 +16,21 @@ interface LoginPopup { title?: string }
 const GAMES = [
   { name: 'Cosmic Keys', note: 'Type the words, destroy the ships.', image: '/game-cosmic-keys.svg', ready: true },
   { name: 'Typing Fighter', note: 'Shoot ghosts. Fight bots and friends.', image: '/game-typing-fighter.webp', ready: true, path: FIGHTER_PATH },
-  { name: 'Coming soon', note: 'A new game is on the way.', image: '/game-coming-soon.svg', ready: false },
+  { name: 'Word Express', note: 'Type in English, Hindi and Urdu.', image: '/game-word-express.webp', ready: true, path: EXPRESS_PATH },
 ];
 interface WelcomeModalProps {
   isOpen: boolean;
   activePlayer: PlayerProfile | null;
   onSavePlayerAndStart: (profile: PlayerProfile) => void;
   onOpenCosmicKeys: (section?: 'leaderboard') => void;
-  onOpenFighter: () => void;
+  /** Typing Fighter and Word Express are pages of their own. */
+  onOpenGame: (path: string, name: string) => void;
   onOpenEvents: () => void;
   onLogout: () => void;
   isMuted: boolean;
   onToggleMute: () => void;
 }
-export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer, onSavePlayerAndStart, onOpenCosmicKeys, onOpenFighter, onOpenEvents, onLogout, isMuted, onToggleMute }) => {
+export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer, onSavePlayerAndStart, onOpenCosmicKeys, onOpenGame, onOpenEvents, onLogout, isMuted, onToggleMute }) => {
   const dialogRef = useRef<HTMLDivElement>(null);
   const visible = isOpen && !activePlayer;
   useEffect(() => {
@@ -90,11 +91,12 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
     void finishGoogle();
     return () => { cancelled = true; };
   }, [visible]);
-  // Typing Fighter sends players here when they are not logged in; it has already saved where to return.
+  // The other games send players here when they are not logged in.
   useEffect(() => {
-    if (!visible || new URLSearchParams(window.location.search).get('login') !== 'fighter') return;
+    const from = new URLSearchParams(window.location.search).get('login'), game = from === 'fighter' ? 'Typing Fighter' : from === 'express' ? 'Word Express' : '';
+    if (!visible || !game) return;
     window.history.replaceState(null, '', window.location.pathname);
-    setPopup({ title: 'Log in to play Typing Fighter' });
+    setPopup({ title: `Log in to play ${game}` });
   }, [visible]);
   const popupOpen = popup !== null;
   useEffect(() => {
@@ -215,7 +217,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
         <div className="landing-game-grid">
           {GAMES.map((game, index) => (
             <button key={index} type="button" className="landing-game" disabled={!game.ready} aria-haspopup={activePlayer ? undefined : 'dialog'}
-              onClick={() => { if (!activePlayer) openLogin('student', `Log in to play ${game.name}`); else if (game.path) onOpenFighter(); else onOpenCosmicKeys(); }}>
+              onClick={() => { if (!activePlayer) openLogin('student', `Log in to play ${game.name}`); else if (game.path) onOpenGame(game.path, game.name); else onOpenCosmicKeys(); }}>
               <img src={game.image} alt="" draggable={false} />
               <span className="landing-game-text"><strong>{game.name}</strong><small>{game.note}</small></span>
               {game.ready && <span className="landing-game-play">Play<ArrowRight size={17} aria-hidden="true"/></span>}

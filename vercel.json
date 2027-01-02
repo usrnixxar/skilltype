@@ -15,6 +15,14 @@
       "destination": "/fighter/index.html"
     },
     {
+      "source": "/express",
+      "destination": "/express/index.html"
+    },
+    {
+      "source": "/express/(.*)",
+      "destination": "/express/index.html"
+    },
+    {
       "source": "/((?!api/).*)",
       "destination": "/index.html"
     }
