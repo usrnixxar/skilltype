@@ -1,3 +1,4 @@
+import { COURSES } from './lessons';
 import { halfTable, INSCRIPT_KEYS, keyboard, KRUTI_KEYS, krutiTable, URDU_KEYS, urduTable } from './keyboard';
 
 /**
@@ -8,11 +9,14 @@ export const SITE = 'https://skilltype.in';
 export interface Page {
   path: string; lang: 'en' | 'hi'; title: string; description: string; h1: string; lead: string;
   play?: { href: string; label: string; image: string; alt: string; note: string };
-  body: string; faq?: [string, string][]; game?: { name: string; image: string; languages: string[] }; script?: boolean;
+  body: string; faq?: [string, string][]; game?: { name: string; image: string; languages: string[] }; 
+  /** The script of this page, `strip` for the level and goal under the header, `hidden` for pages that search engines skip. */
+  script?: 'speedTest' | 'lessonPage' | 'progressPage'; strip?: boolean; hidden?: boolean;
 }
 const COSMIC = '/?play=cosmic', FIGHTER = '/fighter/', EXPRESS = '/express/';
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const LINKS: [string, string][] = [
-  ['/typing-games/', 'All typing games'], ['/typing-speed-test/', 'Typing speed test'], ['/hindi-typing-game/', 'Hindi typing game'], ['/kruti-dev-keyboard/', 'Kruti Dev keyboard chart'],
+  ['/typing-lessons/', 'Typing lessons'], ['/typing-games/', 'All typing games'], ['/typing-speed-test/', 'Typing speed test'], ['/hindi-typing-game/', 'Hindi typing game'], ['/kruti-dev-keyboard/', 'Kruti Dev keyboard chart'],
   ['/urdu-typing-game/', 'Urdu typing game'], ['/typing-games-for-kids/', 'Typing games for kids'], ['/games/cosmic-keys/', 'Cosmic Keys'], ['/games/typing-fighter/', 'Typing Fighter'], ['/games/word-express/', 'Word Express'],
 ];
 const card = (href: string, image: string, name: string, text: string) => `<li><a href="${href}"><img src="${image}" alt="" width="1280" height="800" loading="lazy"><h3>${name}</h3><p>${text}</p></a></li>`;
@@ -24,7 +28,7 @@ const CARDS = {
 
 export const PAGES: Page[] = [
   {
-    path: '/typing-games/', lang: 'en', title: 'Free Typing Games Online: English, Hindi, Urdu | SkillType',
+    path: '/typing-games/', lang: 'en', strip: true, title: 'Free Typing Games Online: English, Hindi, Urdu | SkillType',
     description: 'Play free typing games online to improve speed and accuracy. Shoot ships, fight ghosts or drive a train in English, Hindi (Kruti Dev) and Urdu. Try without login.',
     h1: 'Free typing games online', lead: 'Three games that turn typing practice into play. Start any of them right now without a login, and come back with a free account to play every level.',
     body: `<ul class="games">${CARDS.cosmic}${CARDS.fighter}${CARDS.express}</ul>
@@ -41,9 +45,25 @@ export const PAGES: Page[] = [
     faq: [['Are the games free?', 'Yes. The games and the account are free.'], ['Do I need to log in?', 'Not to try them. The first waves of Cosmic Keys, the first level and the first bot of Typing Fighter, and the first station of Word Express open without a login. A free login opens the rest.'], ['Can I play on a phone?', 'Yes. All three games work in a phone browser with the on-screen keyboard. For learning to touch type, use a real keyboard.']],
   },
   {
+    path: '/typing-lessons/', lang: 'en', title: 'Free Typing Lessons: English, Kruti Dev, Urdu | SkillType', strip: true, script: 'lessonPage',
+    description: 'Learn touch typing free, a few keys at a time. Step by step typing lessons for English, Hindi Kruti Dev, Hindi InScript and Urdu. No login needed.',
+    h1: 'Typing lessons', lead: 'Learn the keyboard a few keys at a time, in the language you need.',
+    body: `<div id="lesson" class="test" hidden></div><div id="lessons"><nav class="course-tabs" aria-label="Courses">${COURSES.map(c => `<a href="#${c.id}"><strong>${c.name}</strong><small id="n-${c.id}">${c.units.reduce((n, u) => n + u.lessons.length, 0)} lessons</small><i><b id="b-${c.id}"></b></i></a>`).join('')}</nav>
+<div>${COURSES.map(c => { let n = 0; return `<section class="course" id="c-${c.id}"><h2>${c.name}</h2><p>${c.about}</p>${c.units.map(u => `<h3>${u.name}</h3><ol class="lesson-list" start="${n + 1}">${u.lessons.map(l => `<li><a href="#${l.id}"><span class="no">${++n}</span><span class="ti"${l.kind === 'keys' && c.lang !== 'en' ? ` lang="${c.lang}"` : ''}>${esc(l.title)}</span><span class="st"></span><span class="go">Start</span></a></li>`).join('')}</ol>`).join('')}</section>`; }).join('')}</div></div>
+<div class="under"><h2>How the lessons work</h2><ol><li>Put your index fingers on F and J. Both keys have a small bump.</li><li>Type what you see. The next key lights up on the keyboard, with the finger that should press it.</li><li>Each lesson adds two or three keys, then mixes them with the keys that you already know and ends with real words.</li><li>You get one to three stars for accuracy. Go on when you have two.</li></ol>
+<p>Hindi and Urdu lessons need no font and no change to your keyboard: keep it on English. See the <a href="/kruti-dev-keyboard/">Kruti Dev chart</a> for all keys on one page.</p></div>`,
+    faq: [['Are the typing lessons free?', 'Yes, all of them, and they open without a login.'], ['How long does it take to learn touch typing?', 'Most people know where the keys are after one or two weeks with 15 minutes a day. Speed then grows with practice.'], ['Should I learn Kruti Dev or InScript?', 'Learn the one that your office or exam asks for. If nobody asks for Kruti Dev, InScript is the better choice, because it writes Unicode Hindi everywhere.'], ['Is my progress saved?', 'Yes, in this browser. If you use another computer, the stars do not move with you.']],
+  },
+  {
+    path: '/progress/', lang: 'en', title: 'Your Typing Progress | SkillType', description: 'Your typing level, speed, accuracy, daily goal and badges on SkillType.', strip: true, script: 'progressPage', hidden: true,
+    h1: 'Your progress', lead: 'Everything you type in lessons, tests and games counts here.',
+    body: `<p class="note" id="guest-note" hidden>You are not logged in, so this is the progress of this browser. <a href="/?login=home">Log in</a> to keep your own.</p><div id="progress" class="progress"><noscript>This page needs JavaScript.</noscript></div>
+<p class="note">Speed and accuracy in the header come from lessons and tests. Progress is kept in this browser.</p>`,
+  },
+  {
     path: '/typing-speed-test/', lang: 'en', title: 'Typing Speed Test: English, Hindi Kruti Dev, Urdu | SkillType',
     description: 'Free typing speed test for 1, 3 or 5 minutes. Check your WPM and accuracy in English, Hindi (Kruti Dev or InScript) and Urdu. No login needed.',
-    h1: 'Typing speed test', lead: 'Check your typing speed in words per minute. The clock starts with your first key.', script: true,
+    h1: 'Typing speed test', lead: 'Check your typing speed in words per minute. The clock starts with your first key.', script: 'speedTest',
     body: `<section class="test" id="test" aria-label="Typing speed test"><noscript>The test needs JavaScript. Please turn it on in your browser.</noscript></section>
 <h2>How your speed is counted</h2>
 <p>One word is counted as five key presses, including spaces. So your speed is the number of correct key presses, divided by five, divided by the minutes of the test. Accuracy is the share of your key presses that were correct. A wrong key does not move you forward: press the right one to continue.</p>
@@ -52,7 +72,7 @@ export const PAGES: Page[] = [
 <p>If you are preparing for an exam, read its official notice for the speed, the font and the way mistakes are counted, because each exam has its own rule.</p>
 <h2>Hindi typing test: Kruti Dev or InScript?</h2>
 <p>Choose the layout that you will use in real work. Kruti Dev follows the old typewriter, and InScript is the standard Hindi layout of computers and phones. You do not have to install a font or change your keyboard for this test: keep it on English and press the keys of the layout. The next key is always shown below the text. See the <a href="/kruti-dev-keyboard/">Kruti Dev keyboard chart</a> if you do not know the keys yet.</p>`,
-    faq: [['Is the typing speed test free?', 'Yes, and you can take it as often as you like without a login.'], ['Is my result saved?', 'No. The result stays on your screen until you start again or leave the page.'], ['Can I take the Hindi or Urdu test on a phone?', 'The Hindi and Urdu tests need a real keyboard. On a phone you can take the English test, or play Word Express in Hindi and Urdu with its own on-screen keys.']],
+    faq: [['Is the typing speed test free?', 'Yes, and you can take it as often as you like without a login.'], ['Do I get a certificate?', 'Yes. After the test press Get certificate, write your name and download the picture. It shows a practice result, not an official exam result.'], ['Is my result saved?', 'Your best speed and your typing time are kept in this browser and shown on the Progress page.'], ['Can I take the Hindi or Urdu test on a phone?', 'The Hindi and Urdu tests need a real keyboard. On a phone you can take the English test, or play Word Express in Hindi and Urdu with its own on-screen keys.']],
   },
   {
     path: '/hindi-typing-game/', lang: 'hi', title: 'Hindi Typing Game: Kruti Dev और InScript, Free | SkillType',
@@ -133,7 +153,6 @@ export const PAGES: Page[] = [
   },
 ];
 
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const json = (o: unknown) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
 /** The tags that WhatsApp, Facebook and X show when somebody shares a link. */
 export const shareTags = (path: string, title: string, description: string) => `<link rel="canonical" href="${SITE}${path}">
@@ -142,13 +161,28 @@ export const shareTags = (path: string, title: string, description: string) => `
 <meta property="og:image" content="${SITE}/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="SkillType: free typing games in English, Hindi and Urdu">
 <meta name="twitter:card" content="summary_large_image">`;
 
-const NAV: [string, string][] = [['/typing-games/', 'Games'], ['/typing-speed-test/', 'Speed test'], ['/hindi-typing-game/', 'Hindi'], ['/urdu-typing-game/', 'Urdu']];
-const header = (path: string) => `<header><div class="in"><a class="logo" href="/">SkillType</a><nav aria-label="Main">${NAV.map(([h, n]) => `<a href="${h}"${h === path ? ' aria-current="page"' : ''}>${n}</a>`).join('')}<a href="/?login=home">Log in</a></nav></div></header>`;
+const NAV: [string, string][] = [['/typing-lessons/', 'Lessons'], ['/typing-speed-test/', 'Tests'], ['/typing-games/', 'Games'], ['/progress/', 'Progress']];
+const STARS = Array.from({ length: 34 }, (_, i) => `<circle cx="${(i * 173 + 31) % 1200}" cy="${(i * 67 + 11) % 190}" r="${i % 4 ? 1.1 : 1.9}"/>`).join('');
+const SKY = `<svg class="sky" viewBox="0 0 1200 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g fill="#fff" opacity=".65">${STARS}</g><path d="M0 200V168q120-46 260-18t270 4 260-22 220 18 190-12v62z" fill="#0b2b59"/><circle cx="465" cy="56" r="24" fill="#f6a04a"/><ellipse cx="465" cy="58" rx="42" ry="8" fill="none" stroke="#ffd9a8" stroke-width="3" transform="rotate(-16 465 58)"/></svg>`;
+/** The rocket climbs with the level: from the ground to the planet. */
+const AVATAR = `<svg viewBox="0 0 120 120" aria-hidden="true"><defs><clipPath id="av"><circle cx="60" cy="60" r="60"/></clipPath></defs><g clip-path="url(#av)"><path fill="#123a73" d="M0 0h120v120H0z"/><path fill="#1d5aa6" d="M0 62h120v58H0z"/><g fill="#fff"><circle cx="24" cy="26" r="1.6"/><circle cx="42" cy="12" r="1.2"/><circle cx="98" cy="50" r="1.5"/><circle cx="18" cy="56" r="1.2"/></g><circle cx="92" cy="22" r="11" fill="#f6a04a"/><path d="M0 104q30-14 62-6t58-4v26H0z" fill="#f28c28"/><g id="h-rocket" transform="translate(0 26)"><path d="M60 78l-7-6h14z" fill="#ffd166"/><path d="M48 66l-9 11 12-3zM72 66l9 11-12-3z" fill="#e4572e"/><path d="M60 24c11 9 14 24 12 48H48c-2-24 1-39 12-48z" fill="#f4f8ff"/><path d="M60 24c5 4 8.6 9 10.5 15h-21C51.4 33 55 28 60 24z" fill="#f28c28"/><circle cx="60" cy="50" r="6" fill="#123a73" stroke="#9cc4f2" stroke-width="2.5"/></g></g></svg>`;
+const ICON = {
+  speed: '<svg viewBox="0 0 44 44" aria-hidden="true"><path d="M7 31a16 16 0 1 1 30 0" fill="none" stroke="#3b6ba8" stroke-width="5" stroke-linecap="round"/><path d="M7 31a16 16 0 0 1 20-21" fill="none" stroke="#f9a03f" stroke-width="5" stroke-linecap="round"/><path d="M22 27l9-10" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><circle cx="22" cy="27" r="4" fill="#fff"/></svg>',
+  accuracy: '<svg viewBox="0 0 44 44" aria-hidden="true"><rect x="5" y="7" width="34" height="30" rx="7" fill="#2c6fbd"/><rect x="5" y="7" width="34" height="25" rx="7" fill="#dcebff"/><path d="M14 19l6 6 11-12" fill="none" stroke="#1f9d61" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  time: '<svg viewBox="0 0 44 44" aria-hidden="true"><path d="M12 5h20M12 39h20" stroke="#f9a03f" stroke-width="4" stroke-linecap="round"/><path d="M14 7h16c0 9-5 11-5 15s5 6 5 15H14c0-9 5-11 5-15s-5-6-5-15z" fill="#dcebff"/><path d="M17 35c1-5 5-6 5-9 0 3 4 4 5 9zM17.5 13h9c-1 3-4.5 4-4.5 7 0-3-3.5-4-4.5-7z" fill="#f28c28"/></svg>',
+};
+const STRIP = `<section class="strip" aria-label="Your progress"><div class="in"><a class="avatar" href="/progress/#levels" aria-label="Levels">${AVATAR}</a>
+<div class="level"><i id="h-bar"></i><strong id="h-level">Trainee (1/5)</strong><span id="h-left">400 XP to go</span></div>
+<dl><div>${ICON.speed}<dt>Avg. speed</dt><dd><span id="h-wpm">--</span> <small>WPM</small></dd></div><div>${ICON.accuracy}<dt>Avg. accuracy</dt><dd id="h-acc">--</dd></div><div>${ICON.time}<dt>Typing time</dt><dd id="h-time">--</dd></div></dl>
+<div class="goal" id="h-ring"><div><span>Daily goal</span><strong id="h-today">00:00</strong><label><span class="sr">Minutes a day</span><select id="h-goal">${[5, 10, 15, 30, 60].map(m => `<option value="${m}"${m === 15 ? ' selected' : ''}>of ${m} min</option>`).join('')}</select></label></div></div></div></section>`;
+const header = (path: string, strip = false) => `<header class="top${strip ? ' tall' : ''}">${SKY}<div class="in"><div class="brand"><a class="logo" href="/"><img src="/skillence-academy-logo.png" alt="" width="54" height="54"><span>Skillence <b>Academy</b></span></a><a class="home" href="/">« SkillType home</a></div>
+<div class="bar"><nav aria-label="Main">${NAV.map(([h, n]) => `<a href="${h}"${h === path || (h === '/typing-games/' && path.startsWith('/games/')) ? ' aria-current="page"' : ''}>${n}</a>`).join('')}</nav><div class="login" id="h-login"><a class="join" href="/?login=guest">Sign up free</a><a href="/?login=home">Log in</a></div></div></div></header>${strip ? STRIP : ''}`;
 const FOOTER = `<footer><div class="in"><nav aria-label="Footer"><a href="/">Home</a>${LINKS.map(([h, n]) => `<a href="${h}">${n}</a>`).join('')}</nav><span>SkillType by <a href="https://skillence.in">Skillence Academy</a></span></div></footer>`;
 const HEAD = `<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#071429">
 <link rel="icon" href="/favicon.ico?v=3" sizes="16x16 32x32 48x48"><link rel="icon" type="image/png" href="/favicon.png?v=3" sizes="512x512"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">`;
 
-export function renderPage(p: Page, css: string, script = ''): string {
+/** `scripts` are the addresses of the header script and the page's own script. */
+export function renderPage(p: Page, css: string, scripts: string[] = []): string {
   const url = SITE + p.path, hi = p.lang === 'hi';
   const crumbs = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'SkillType', item: SITE + '/' }, { '@type': 'ListItem', position: 2, name: p.h1, item: url }] };
   const game = p.game && { '@context': 'https://schema.org', '@type': ['VideoGame', 'WebApplication'], name: p.game.name, url, description: p.description, image: SITE + p.game.image, inLanguage: p.game.languages, applicationCategory: 'GameApplication', operatingSystem: 'Any', gamePlatform: 'Web browser', offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' } };
@@ -156,14 +190,14 @@ export function renderPage(p: Page, css: string, script = ''): string {
   return `<!doctype html>
 <html lang="${p.lang}"><head>${HEAD}
 <title>${esc(p.title)}</title><meta name="description" content="${esc(p.description)}">
-${shareTags(p.path, p.title, p.description)}
+${p.hidden ? '<meta name="robots" content="noindex">' : ''}${shareTags(p.path, p.title, p.description)}
 ${json(crumbs)}${game ? json(game) : ''}
 <style>${css}</style></head>
-<body>${header(p.path)}<main><div class="in">
+<body>${header(p.path, p.strip)}<main><div class="in">
 ${p.play ? `<div class="hero"><div>${top}<a class="play" href="${p.play.href}">${p.play.label}</a><p class="note">${p.play.note}</p></div><div class="pic"><img src="${p.play.image}" alt="${esc(p.play.alt)}" width="1280" height="800"></div></div>` : top}
 ${p.body}
 ${p.faq ? `<section class="faq"><h2>${hi ? 'सवाल और जवाब' : 'Questions and answers'}</h2>${p.faq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('')}</section>` : ''}
-</div></main>${FOOTER}${script ? `<script type="module" src="${script}"></script>` : ''}</body></html>
+</div></main>${FOOTER}${scripts.map(x => `<script type="module" src="${x}"></script>`).join('')}</body></html>
 `;
 }
 export const notFound = (css: string) => `<!doctype html>
@@ -172,7 +206,7 @@ export const notFound = (css: string) => `<!doctype html>
 `;
 export const sitemap = () => `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${['/', ...PAGES.map(p => p.path)].map(path => `  <url><loc>${SITE}${path}</loc></url>`).join('\n')}
+${['/', ...PAGES.filter(p => !p.hidden).map(p => p.path)].map(path => `  <url><loc>${SITE}${path}</loc></url>`).join('\n')}
 </urlset>
 `;
 export const HOME = {

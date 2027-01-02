@@ -46,6 +46,7 @@ import { PlayerPanel } from './components/PlayerPanel';
 import { MobileInputHelper } from './components/MobileInputHelper';
 import { WeeklyLeaderboard } from './components/WeeklyLeaderboard';
 import { LoadingScreen, leaveFor, PAGE_CHANGE_MS, usePageChange } from './components/Loading';
+import { record } from './utils/progress';
 import { DemoOver } from './components/DemoOver';
 import { SessionEndedPopup } from './components/SessionEndedPopup';
 import { clearSessionEnd, readSessionEnd, sessionEndReason, SessionEnd } from './utils/sessionEnd';
@@ -323,9 +324,10 @@ export const App: React.FC = () => {
       },
       onWaveComplete: (wave) => {
         setClearedWaves(wave);
-        if (!activePlayer && wave >= DEMO_WAVES) { engineRef.current?.pause(); setDemoOver(true); }
+        if (!activePlayer && wave >= DEMO_WAVES) { engineRef.current?.pause(); const s = engineRef.current?.getStats(); if (s) record('game', { right: s.correctKeystrokes, wrong: s.incorrectKeystrokes, ms: s.activePlayTimeMs }); setDemoOver(true); }
       },
       onGameOver: async (finalStats) => {
+        record('game', { right: finalStats.correctKeystrokes, wrong: finalStats.incorrectKeystrokes, ms: finalStats.activePlayTimeMs });
         const activeMinutes = finalStats.activePlayTimeMs / 60000;
         const finalWpm =
           finalStats.activePlayTimeMs > 3000 && activeMinutes > 0

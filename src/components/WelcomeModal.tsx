@@ -18,6 +18,7 @@ const GAMES = [
   { name: 'Typing Fighter', note: 'Shoot ghosts. Fight bots and friends.', image: '/game-typing-fighter.webp', ready: true, path: FIGHTER_PATH },
   { name: 'Word Express', note: 'Type in English, Hindi and Urdu.', image: '/game-word-express.webp', ready: true, path: EXPRESS_PATH },
 ];
+const MAIN_LINKS = [['Lessons', '/typing-lessons/'], ['Tests', '/typing-speed-test/'], ['Games', '/typing-games/'], ['Progress', '/progress/']];
 /** The reading pages made by site/pages.ts. */
 const PAGE_LINKS = [['All typing games', '/typing-games/'], ['Typing speed test', '/typing-speed-test/'], ['Hindi typing game', '/hindi-typing-game/'], ['Kruti Dev keyboard', '/kruti-dev-keyboard/'], ['Urdu typing game', '/urdu-typing-game/'], ['For kids', '/typing-games-for-kids/']];
 interface WelcomeModalProps {
@@ -98,10 +99,11 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
   }, [visible]);
   // The other games send players here when they are not logged in.
   useEffect(() => {
-    const from = new URLSearchParams(window.location.search).get('login'), game = from === 'fighter' ? 'Typing Fighter' : from === 'express' ? 'Word Express' : from === 'home' ? 'SkillType' : '';
+    const from = new URLSearchParams(window.location.search).get('login'), game = from === 'fighter' ? 'Typing Fighter' : from === 'express' ? 'Word Express' : from === 'home' || from === 'guest' ? 'SkillType' : '';
     if (!visible || !game) return;
     window.history.replaceState(null, '', window.location.pathname);
-    if (!activePlayer) setPopup({ title: from === 'home' ? 'Log in to SkillType' : `Log in to play ${game}` });
+    if (from === 'guest') setKind('guest');
+    if (!activePlayer) setPopup({ title: from === 'home' || from === 'guest' ? 'Log in to SkillType' : `Log in to play ${game}` });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible]);
   useEffect(() => {
@@ -212,6 +214,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
         <img src="/skillence-academy-logo.png" alt="Skillence Academy" className="landing-brand-image"/>
         <div className="landing-name">SkillType</div>
         <button type="button" className="landing-sound-toggle" onClick={onToggleMute} aria-label={isMuted ? "Unmute sound" : "Mute sound"} aria-pressed={isMuted} title={isMuted ? "Unmute sound" : "Mute sound"}>{isMuted ? <VolumeX size={20}/> : <Volume2 size={20}/>}</button>
+        <nav className="landing-nav" aria-label="Main">{MAIN_LINKS.map(([name, path]) => <a key={path} href={path}>{name}</a>)}</nav>
         <div className="landing-login-buttons">
           {activePlayer ? <>
           <span className="landing-player" title={activePlayer.name}><User size={19} aria-hidden="true"/><span>{activePlayer.name}</span></span>

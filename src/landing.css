@@ -17,6 +17,10 @@
 .skilltype-landing .landing-player svg { flex: none; color: #7fd6ff; }
 .skilltype-landing .landing-player span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
+.skilltype-landing .landing-nav { display: flex; gap: 4px; margin-left: 14px; }
+.skilltype-landing .landing-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 9px; color: #dcebfb; font-size: 16px; font-weight: 600; text-decoration: none; }
+.skilltype-landing .landing-nav a:hover { background: #0d3357; color: #fff; } .skilltype-landing .landing-nav a:focus-visible { outline: 2px solid #6ff6ff; outline-offset: 2px; }
+
 /* Games: cards share the free height, and their width follows it. */
 .skilltype-landing .landing-games { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center; gap: clamp(14px, 2.6vh, 26px); padding: clamp(10px, 2vh, 28px) clamp(14px, 2.4vw, 36px); }
 .skilltype-landing .landing-games h2 { margin: 0; color: #fff; font-size: clamp(22px, 2.3vw, 34px); font-weight: 600; line-height: 1.2; text-align: center; }
@@ -61,6 +65,7 @@
 @media (max-width: 760px) {
   .skilltype-landing .landing-navbar { flex-wrap: wrap; gap: 10px 12px; padding: 10px 14px; }
   .skilltype-landing .landing-brand-image, .skilltype-landing .landing-sound-toggle { width: 44px; height: 44px; }
+  .skilltype-landing .landing-nav { order: 3; flex: 1 0 100%; justify-content: space-between; margin: -4px 0 -6px; } .skilltype-landing .landing-nav a { padding: 0 6px; font-size: 15px; }
   .skilltype-landing .landing-login-buttons { flex: 1 0 100%; }
   .skilltype-landing .landing-login-buttons button { flex: 1; min-width: 0; padding: 0 8px; }
   .skilltype-landing .landing-player { flex: 1.6; }

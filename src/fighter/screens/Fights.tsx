@@ -1,3 +1,4 @@
+import { record } from '../../utils/progress';
 import { useEffect, useRef, useState, type MutableRefObject, type ReactNode } from 'react';
 import type { Look } from '../art/fighter';
 import type { Actor, GhostView, Stage } from '../art/stage';
@@ -56,7 +57,7 @@ export function Solo({ profile, save, level, onKeys, onDemoOver, onEnd, onExit }
       if (e.type === 'bite') { const v = views.current.get(e.ghost.id), c = s.chest(me.current); views.current.delete(e.ghost.id); me.current.hurt = 1; s.hurtScreen(); s.burst(c.x, c.y, RED, 14, 1.3); s.text(c.x, c.y - 130, game.current.hits > 0 ? 'Hit!' : 'Out!', RED); if (v) s.ring(v.x, v.y, RED, 80); play.hurt(); }
       if (e.type === 'clear') { const c = s.chest(me.current); for (let i = 0; i < 4; i++) window.setTimeout(() => s.ring(c.x, c.y, i % 2 ? '#fff' : YELLOW, 260 + i * 260), i * 70); s.burst(c.x, c.y, YELLOW, 40, 2.4); s.jolt(1); setWave(x => x + 1); play.clear(); }
       if (e.type === 'level') { play.level(); setBanner(e.level); }
-      if (e.type === 'over') { if (e.won) play.win(); else { me.current.down = 0.01; play.lose(); } onEnd(e.won ? LEVELS : game.current.level, game.current.score); }
+      if (e.type === 'over') { if (e.won) play.win(); else { me.current.down = 0.01; play.lose(); } { const g = game.current; record('game', { right: g.ok, wrong: g.bad, ms: g.time * 1000 }); } onEnd(e.won ? LEVELS : game.current.level, game.current.score); }
       draw(x => x + 1);
     });
   };
@@ -76,7 +77,7 @@ export function Solo({ profile, save, level, onKeys, onDemoOver, onEnd, onExit }
   useEffect(() => { if (!banner) return; const t = window.setTimeout(() => setBanner(0), 1500); return () => window.clearTimeout(t); }, [banner]);
   useEffect(() => { const h = () => { if (document.hidden && !game.current.over) setPause(true); }; document.addEventListener('visibilitychange', h); return () => document.removeEventListener('visibilitychange', h); }, []);
   // The demo ends when the second level starts.
-  useEffect(() => { if (banner > 1 && onDemoOver) { setPause(true); setEnded(true); onDemoOver(); } }, [banner, onDemoOver]);
+  useEffect(() => { if (banner > 1 && onDemoOver && !ended) { const g = game.current; record('game', { right: g.ok, wrong: g.bad, ms: g.time * 1000 }); setPause(true); setEnded(true); onDemoOver(); } }, [banner, onDemoOver, ended]);
   const typing = useTyping(c => game.current.key(c), live, save.softKeys, () => { if (!game.current.over) setPause(p => !p); }, () => game.current.clear());
   const g = game.current;
   const again = () => { me.current.down = 0; me.current.hurt = 0; best.current = Math.max(best.current, g.score); game.current = make(); setBanner(0); setPause(false); setRun(r => r + 1); };
@@ -119,6 +120,7 @@ export function Duel({ profile, save, rival, onKeys, onEnd, onNext, onAgain, onE
         if (e.winner !== 'draw') { const down = e.winner === 'me' ? foe.current : me.current, c = s.chest(down); down.down = 0.01; s.burst(c.x, c.y, YELLOW, 40, 2); s.ring(c.x, c.y, '#fff', 170); s.jolt(1); s.hold(0.5); }
         if (rival.kind === 'room') { rival.room.sendState(rival.round, g.me); if (rival.room.host) rival.room.sendEnd(rival.round, e.winner === 'draw' ? 'draw' : e.winner === 'me' ? 'host' : 'guest'); }
         if (e.winner === 'me') play.win(); else play.lose();
+        record('game', { right: g.me.hits, wrong: g.me.bad, ms: g.time * 1000 });
         onEnd(e.winner);
       }
       draw(x => x + 1);

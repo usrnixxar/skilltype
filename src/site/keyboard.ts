@@ -19,14 +19,21 @@ export const URDU_KEYS = byKey(PHONETIC);
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 /** A sign needs something to sit on: a dotted circle. */
-const show = (g: string) => esc(/^[\u093c-\u094d\u0902]/.test(g) ? '\u25cc' + g : g);
+export const sign = (g: string) => /^[\u093c-\u094d\u0902]/.test(g) ? '\u25cc' + g : g;
+const show = (g: string) => esc(sign(g));
 
 /** The picture of a keyboard: the letter with Shift above, without Shift below, the English key in the corner. */
 export function keyboard(keys: Record<string, string>, lang: string, label: string): string {
   return `<div class="kb-wrap" tabindex="0" role="group" aria-label="${esc(label)}"><div class="kb" lang="${lang}">${ROWS.map((row, r) => `<div class="kb-row r${r}">${[...row].map((key, i) => {
     const up = SHIFTED[r][i], a = keys[key], b = keys[up];
-    return `<div class="key"><small lang="en">${esc(key.toUpperCase())}</small>${b ? `<span class="up">${show(b)}</span>` : ''}${a ? `<span class="low">${show(a)}</span>` : ''}</div>`;
+    return `<div class="key" data-k="${esc(key)}"><small lang="en">${esc(key.toUpperCase())}</small>${b ? `<span class="up">${show(b)}</span>` : ''}${a ? `<span class="low">${show(a)}</span>` : ''}</div>`;
   }).join('')}</div>`).join('')}</div></div>`;
+}
+const FINGERS: [string, string][] = [['`1qaz', 'left little finger'], ['2wsx', 'left ring finger'], ['3edc', 'left middle finger'], ['45rtfgvb', 'left index finger'], ['67yuhjnm', 'right index finger'], ['8ik,', 'right middle finger'], ['9ol.', 'right ring finger'], ["0-=p[]\\;'/", 'right little finger']];
+/** The key on the keyboard, whether Shift is held, and the finger that presses it. */
+export function press(k: string) {
+  const row = SHIFTED.findIndex(r => r.includes(k)), key = row < 0 ? k : ROWS[row][SHIFTED[row].indexOf(k)];
+  return { key, shift: row >= 0, finger: FINGERS.find(f => f[0].includes(key))?.[1] ?? '' };
 }
 const keyName = (keys: string) => [...keys].map(k => {
   const row = SHIFTED.findIndex(r => r.includes(k));

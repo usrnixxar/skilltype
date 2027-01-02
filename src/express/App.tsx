@@ -1,3 +1,4 @@
+import { record as addGame } from '../utils/progress';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { leaveFor, LoadingScreen } from '../components/Loading';
 import { isHandheld } from '../utils/device';
@@ -74,7 +75,7 @@ function Play({ save, set, first, onLogin, onEnd, onMenu }: { save: Save; set: S
   const game = useMemo(() => {
     const g: Journey = new Journey(l, station, layout, save.speed, e => {
       play[e === 'blast' ? 'letter' : e](); if (e === 'wrong') setShake(x => x + 1);
-      if (e === 'arrived' || e === 'stopped') { record.current = g.score > best.current; best.current = Math.max(best.current, g.score); end.current(l, station, e === 'arrived', g.score); }
+      if (e === 'arrived' || e === 'stopped') { addGame('game', { right: g.right, wrong: g.wrong, ms: g.time * 1000 }); record.current = g.score > best.current; best.current = Math.max(best.current, g.score); end.current(l, station, e === 'arrived', g.score); }
       draw(x => x + 1);
     });
     return g;

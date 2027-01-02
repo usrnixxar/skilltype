@@ -42,8 +42,8 @@ function sitePlugin(): Plugin {
       .replace('<!--site-head-->', () => `<title>${HOME.title}</title>\n<meta name="description" content="${HOME.description}">\n${shareTags('/', HOME.title, HOME.description)}\n${HOME.data}`)
       .replace('<!--site-plain-->', () => HOME.plain),
     generateBundle(_, bundle) {
-      const test = Object.values(bundle).find(f => f.type === 'chunk' && f.name === 'speedTest');
-      for (const p of PAGES) this.emitFile({ type: 'asset', fileName: `${p.path.slice(1)}index.html`, source: renderPage(p, css(), p.script && test ? `/${test.fileName}` : '') });
+      const file = (name: string) => `/${Object.values(bundle).find(f => f.type === 'chunk' && f.isEntry && f.name === name)!.fileName}`;
+      for (const p of PAGES) this.emitFile({ type: 'asset', fileName: `${p.path.slice(1)}index.html`, source: renderPage(p, css(), [file(p.script ?? 'header')]) });
       this.emitFile({ type: 'asset', fileName: '404.html', source: notFound(css()) });
       this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: sitemap() });
     },
@@ -52,7 +52,7 @@ function sitePlugin(): Plugin {
         const path = (req.url ?? '').split('?')[0], page = PAGES.find(p => p.path === path || p.path === `${path}/`);
         if (!page && path !== '/sitemap.xml') return next();
         res.setHeader('Content-Type', page ? 'text/html; charset=utf-8' : 'application/xml');
-        res.end(page ? renderPage(page, css(), page.script ? '/src/site/speedTest.ts' : '') : sitemap());
+        res.end(page ? renderPage(page, css(), [`/src/site/${page.script ?? 'header'}.ts`]) : sitemap());
       });
     },
   };
@@ -61,8 +61,8 @@ function sitePlugin(): Plugin {
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [react(), sitePlugin(), loaderPlugin(), leaderboardApiPlugin()],
-  // Three apps: the site with Cosmic Keys, Typing Fighter at /fighter/, and Word Express at /express/. speedTest is the script of /typing-speed-test/.
-  build: { rollupOptions: { input: { main: 'index.html', fighter: 'fighter/index.html', express: 'express/index.html', speedTest: 'src/site/speedTest.ts' } } },
+  // Three apps: the site with Cosmic Keys, Typing Fighter at /fighter/, and Word Express at /express/. The others are the scripts of the reading pages.
+  build: { rollupOptions: { input: { main: 'index.html', fighter: 'fighter/index.html', express: 'express/index.html', header: 'src/site/header.ts', speedTest: 'src/site/speedTest.ts', lessonPage: 'src/site/lessonPage.ts', progressPage: 'src/site/progressPage.ts' } } },
   server: {
     port: 5173,
     host: true,
