@@ -4,7 +4,8 @@ import { loginPlayer, registerGuest, resetGuestPin, SessionConflictError, signIn
 import { GraduationCap, User, Eye, EyeOff, ShieldCheck, ArrowRight, Volume2, VolumeX, X } from 'lucide-react';
 import { EXPRESS_PATH, FIGHTER_PATH, setNextGame } from '../utils/nextGame';
 import { LoadingScreen, Spinner } from './Loading';
-import { NAV, SKY, STRIP } from '../site/headerHtml';
+import { NAV, SAVE_BAR, SKY, STRIP } from '../site/headerHtml';
+import { adoptGuestProgress } from '../utils/progress';
 import { showProgress } from '../site/header';
 import '../site/header.css';
 import '../landing.css';
@@ -63,6 +64,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
   // Coming back from Google: the player waits on a loading screen, not on a home page that changes after a moment.
   const [finishing, setFinishing] = useState(backFromGoogle);
   const [googleProfile, setGoogleProfile] = useState<PlayerProfile | null>(null);
+  const newAccount = useRef('');
   const [guestMode, setGuestMode] = useState<'login'|'create'|'forgot'>('login');
   const [dob, setDob] = useState('');
   const [pendingGuestName, setPendingGuestName] = useState('');
@@ -142,6 +144,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
     try {
       const profile = await setGooglePlayerName(googleProfile, result.trimmedName);
       setGoogleProfile(null); setName('');
+      adoptGuestProgress(profile.id);
       onSavePlayerAndStart(profile);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Name could not be saved. Please retry.');
@@ -158,7 +161,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
     setBusy(true); setError('');
     try {
       if (kind === 'guest' && guestMode === 'create') {
-        await registerGuest(pendingGuestName || result.trimmedName, pendingGuestDob || dob, pin);
+        await registerGuest(pendingGuestName || result.trimmedName, pendingGuestDob || dob, pin); newAccount.current = pendingGuestName || result.trimmedName;
         setGuestMode('login'); setName(pendingGuestName || result.trimmedName); setDob(''); setPendingGuestName(''); setPendingGuestDob(''); setError('Account created. Login with your name and new PIN.'); setPin('');
         return;
       }
@@ -167,7 +170,10 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
         setGuestMode('login'); setError('PIN updated successfully. Login with your new PIN.'); setPin('');
         return;
       }
-      onSavePlayerAndStart(await loginPlayer(kind, result.trimmedName, pin));
+      const profile = await loginPlayer(kind, result.trimmedName, pin);
+      // What a visitor did before signing up belongs to the new account, and to no other.
+      if (kind === 'guest' && newAccount.current === result.trimmedName) adoptGuestProgress(profile.id);
+      onSavePlayerAndStart(profile);
       setName('');
     } catch (err) {
       if (err instanceof SessionConflictError) {
@@ -212,7 +218,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
   }}>
     {waiting && <LoadingScreen key={waiting} label={waiting} show={finishing ? 'now' : 'late'} />}
     <div className="landing-stars" aria-hidden="true" />
-    <div className="landing-shell" aria-hidden={popup ? true : undefined}>
+    <div className={`landing-shell${activePlayer ? '' : ' is-guest'}`} aria-hidden={popup ? true : undefined}>
       <header className="sk-top sk-tall landing-top">
         <div aria-hidden="true" dangerouslySetInnerHTML={{ __html: SKY }} />
         <div className="sk-in">
@@ -231,6 +237,10 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
         </div>
       </header>
       <div dangerouslySetInnerHTML={{ __html: STRIP }} />
+      <div dangerouslySetInnerHTML={{ __html: SAVE_BAR }} onClick={event => {
+        const link = (event.target as HTMLElement).closest<HTMLElement>('[data-login]'); if (!link) return;
+        event.preventDefault(); if (link.dataset.login === 'guest') { openLogin('guest'); setGuestMode('create'); } else openLogin('student');
+      }} />
       <main className="landing-games">
         <div className="landing-title">{activePlayer && <p className="landing-who">Logged in as {activePlayer.name}</p>}<h2>Choose your game</h2><h1>Free typing games in English, Hindi and Urdu</h1>
           <button type="button" className="landing-sound-toggle" onClick={onToggleMute} aria-label={isMuted ? 'Unmute sound' : 'Mute sound'} title={isMuted ? 'Unmute sound' : 'Mute sound'}>{isMuted ? <VolumeX size={20}/> : <Volume2 size={20}/>}</button>

@@ -20,6 +20,14 @@ export function loadProgress(owner = progressOwner()): Progress {
 export function storeProgress(p: Progress, owner = progressOwner()): void {
   try { localStorage.setItem(KEY + owner, JSON.stringify(p)); } catch { /* private mode: nothing is kept */ }
 }
+/** A new account keeps what its player did in this browser before signing up. */
+export function adoptGuestProgress(id: string): void {
+  try {
+    const guest = localStorage.getItem(KEY + 'guest');
+    if (!guest || localStorage.getItem(KEY + id)) return;
+    localStorage.setItem(KEY + id, guest); localStorage.removeItem(KEY + 'guest');
+  } catch { /* private mode */ }
+}
 export const dayId = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 export const accuracyOf = (r: { right: number; wrong: number }) => r.right + r.wrong ? Math.round((100 * r.right) / (r.right + r.wrong)) : 0;
 export const wpmOf = (right: number, ms: number) => ms > 1000 ? Math.round(right / 5 / (ms / 60000)) : 0;

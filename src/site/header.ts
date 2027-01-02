@@ -1,4 +1,4 @@
-import { accuracyOf, clock, dayId, levelOf, loadProgress, storeProgress, wpmOf } from '../utils/progress';
+import { accuracyOf, clock, dayId, levelOf, loadProgress, progressOwner, storeProgress, wpmOf } from '../utils/progress';
 
 /** Fills the header of the learning pages: level, speed, accuracy, time, the goal of the day and the login. */
 const put = (id: string, value: string) => { const e = document.getElementById(id); if (e) e.textContent = value; };
@@ -10,6 +10,7 @@ export function showProgress() {
   const today = p.days[dayId()] ?? 0, ring = document.getElementById('h-ring'), goal = document.getElementById('h-goal') as HTMLSelectElement | null;
   put('h-today', clock(today)); if (goal) goal.value = String(p.goal);
   if (ring) ring.style.setProperty('--share', String(Math.min(1, today / (p.goal * 60000))));
+  document.querySelectorAll<HTMLElement>('[data-guest]').forEach(e => { e.hidden = progressOwner() !== 'guest'; });
   document.getElementById('h-rocket')?.setAttribute('transform', `translate(0 ${26 - ((l.level - 1) / 24) * 52})`);
 }
 document.addEventListener('change', e => { if ((e.target as HTMLElement).id !== 'h-goal') return; storeProgress({ ...loadProgress(), goal: +(e.target as HTMLSelectElement).value }); showProgress(); });

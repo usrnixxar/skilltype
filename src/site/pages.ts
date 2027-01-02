@@ -1,4 +1,4 @@
-import { NAV, SKY, STRIP } from './headerHtml';
+import { NAV, SAVE_BAR, SKY, STRIP } from './headerHtml';
 import { COURSES } from './lessons';
 import { halfTable, INSCRIPT_KEYS, keyboard, KRUTI_KEYS, krutiTable, URDU_KEYS, urduTable } from './keyboard';
 
@@ -66,6 +66,7 @@ export const PAGES: Page[] = [
     description: 'Free typing speed test for 1, 3 or 5 minutes. Check your WPM and accuracy in English, Hindi (Kruti Dev or InScript) and Urdu. No login needed.',
     h1: 'Typing speed test', lead: 'Check your typing speed in words per minute. The clock starts with your first key.', script: 'speedTest',
     body: `<section class="test" id="test" aria-label="Typing speed test"><noscript>The test needs JavaScript. Please turn it on in your browser.</noscript></section>
+${SAVE_BAR}
 <h2>How your speed is counted</h2>
 <p>One word is counted as five key presses, including spaces. So your speed is the number of correct key presses, divided by five, divided by the minutes of the test. Accuracy is the share of your key presses that were correct. A wrong key does not move you forward: press the right one to continue.</p>
 <h2>What is a good typing speed?</h2>
@@ -163,7 +164,7 @@ export const shareTags = (path: string, title: string, description: string) => `
 <meta name="twitter:card" content="summary_large_image">`;
 
 const header = (path: string, strip = false) => `<header class="sk-top${strip ? ' sk-tall' : ''}">${SKY}<div class="sk-in"><div class="sk-brand"><a class="sk-logo" href="/"><img src="/skillence-academy-logo.png" alt="Skillence Academy" width="54" height="54"><span>skilltype<b>.in</b></span></a><a class="sk-home" href="/">« SkillType home</a></div>
-<div class="sk-bar"><nav aria-label="Main">${NAV.map(([h, n]) => `<a href="${h}"${h === path || (h === '/typing-games/' && path.startsWith('/games/')) ? ' aria-current="page"' : ''}>${n}</a>`).join('')}</nav><div class="sk-login" id="h-login"><a class="sk-join" href="/?login=guest">Sign up free</a><a href="/?login=home">Log in</a></div></div></div></header>${strip ? STRIP : ''}`;
+<div class="sk-bar"><nav aria-label="Main">${NAV.map(([h, n]) => `<a href="${h}"${h === path || (h === '/typing-games/' && path.startsWith('/games/')) ? ' aria-current="page"' : ''}>${n}</a>`).join('')}</nav><div class="sk-login" id="h-login"><a class="sk-join" href="/?login=guest">Sign up free</a><a href="/?login=home">Log in</a></div></div></div></header>${strip ? STRIP + SAVE_BAR : ''}`;
 const FOOTER = `<footer><div class="in"><nav aria-label="Footer"><a href="/">Home</a>${LINKS.map(([h, n]) => `<a href="${h}">${n}</a>`).join('')}</nav><span>SkillType by <a href="https://skillence.in">Skillence Academy</a></span></div></footer>`;
 const HEAD = `<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#071429">
 <link rel="icon" href="/favicon.ico?v=3" sizes="16x16 32x32 48x48"><link rel="icon" type="image/png" href="/favicon.png?v=3" sizes="512x512"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">`;
