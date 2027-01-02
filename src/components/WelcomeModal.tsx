@@ -220,7 +220,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
     {waiting && <LoadingScreen key={waiting} label={waiting} show={finishing ? 'now' : 'late'} />}
     <div className="landing-stars" aria-hidden="true" />
     <div className={`landing-shell${activePlayer ? '' : ' is-guest'}`} aria-hidden={popup ? true : undefined}>
-      <header className={`sk-top sk-tall landing-top${activePlayer ? ' sk-player' : ''}`} dangerouslySetInnerHTML={{ __html: headerHtml('', activePlayer?.name) }} onClick={event => {
+      <header className={`sk-top sk-tall landing-top${activePlayer ? ' sk-player' : ''}`} dangerouslySetInnerHTML={{ __html: headerHtml('/', activePlayer?.name) }} onClick={event => {
         const action = (event.target as HTMLElement).closest<HTMLElement>('[data-act]')?.dataset.act; if (!action) return;
         event.preventDefault();
         if (action === 'guest') { openLogin('guest'); setGuestMode('create'); } else if (action === 'login') openLogin('student');

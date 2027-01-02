@@ -1,7 +1,7 @@
 import { accountHtml } from './accountHtml';
 
 /** The pictures and the progress strip of the header, shared by the home page and the reading pages. */
-export const NAV: [string, string][] = [['/typing-lessons/', 'Lessons'], ['/typing-speed-test/', 'Tests'], ['/typing-games/', 'Games'], ['/progress/', 'Progress'], ['/blog/', 'Blog']];
+export const NAV: [string, string][] = [['/', 'Home'], ['/typing-lessons/', 'Lessons'], ['/typing-speed-test/', 'Tests'], ['/typing-games/', 'Games'], ['/progress/', 'Progress'], ['/blog/', 'Blog']];
 const STARS = Array.from({ length: 34 }, (_, i) => `<circle cx="${(i * 173 + 31) % 1200}" cy="${(i * 67 + 11) % 190}" r="${i % 4 ? 1.1 : 1.9}"/>`).join('');
 const SKY = `<svg class="sk-sky" viewBox="0 0 1200 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g fill="#fff" opacity=".65">${STARS}</g><path d="M0 200V168q120-46 260-18t270 4 260-22 220 18 190-12v62z" fill="#0b2b59"/><circle cx="465" cy="56" r="24" fill="#f6a04a"/><ellipse cx="465" cy="58" rx="42" ry="8" fill="none" stroke="#ffd9a8" stroke-width="3" transform="rotate(-16 465 58)"/></svg>`;
 /** The rocket climbs with the level: from the ground to the planet. */
@@ -19,7 +19,7 @@ export const STRIP = `<section class="sk-strip" aria-label="Your progress"><div 
 /** For players without a login. header.ts shows it. */
 export const SAVE_BAR = `<div class="sk-save" data-guest hidden><p>Create a free account to save your progress and get a free typing certificate!</p><a href="/?login=home" data-login="home">Log in</a><a class="sk-create" href="/?login=guest" data-login="guest">Create free account</a></div>`;
 /** The inside of `<header class="sk-top sk-tall">`. On phones the links are behind the button with three lines. */
-export function headerHtml(path = '', name = ''): string {
+export function headerHtml(path = '/', name = ''): string {
   const here = (h: string) => h === path || (h === '/typing-games/' && path.startsWith('/games/')) || (h === '/blog/' && path.startsWith('/blog/'));
   return `${SKY}<div class="sk-in"><div class="sk-brand"><a class="sk-logo" href="/"><img src="/skillence-academy-logo.png" alt="Skillence Academy" width="54" height="54"><span>skilltype<b>.in</b></span></a></div>
 <div class="sk-bar"><div class="sk-links" id="h-links"><nav aria-label="Main">${NAV.map(([h, n]) => `<a href="${h}"${here(h) ? ' aria-current="page"' : ''}>${n}</a>`).join('')}</nav><a class="sk-more" href="/?login=home" data-act="login">Log in</a></div><div class="sk-login" id="h-login">${accountHtml(name)}</div>

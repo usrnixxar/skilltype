@@ -77,3 +77,4 @@
 .sk-links .sk-more{justify-content:center;margin-top:14px;border:2px solid #5d7ba6;border-radius:9px}.sk-player .sk-links .sk-more{display:none}
 html{scroll-padding-top:74px}}
 @media(max-width:374px){.sk-logo{gap:7px;font-size:17px}.sk-logo img{width:36px;height:36px}.sk-login .sk-join{padding:0 10px;font-size:14px}.sk-user .sk-me{max-width:64px}}
+@media(min-width:761px) and (max-width:820px){.sk-bar nav a,.sk-in-link{padding:0 5px!important}.sk-logo{gap:7px;font-size:18px}.sk-logo img{width:44px;height:44px}}
