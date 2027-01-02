@@ -1,4 +1,4 @@
-import { LoadingScreen, Spinner } from '../../components/Loading';
+import { LoadingScreen, leaveFor, Spinner } from '../../components/Loading';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { FIGHTERS, type Look } from '../art/fighter';
 import type { GhostView } from '../art/stage';
@@ -42,12 +42,14 @@ export function Home({ save, profile: p, online, muted, onMute, go }: { save: Sa
       s.fire(a, () => g, () => { g.hurt = 1; if (last) { s.pop(g.x, g.y, g.kind); s.ghosts = s.ghosts.filter(x => x !== g); } });
     }
   });
+  const [leaving, setLeaving] = useState(false);
   return <div className="home">
+    {leaving && <LoadingScreen label="Opening home page…" show="page" />}
     <canvas ref={canvas} className="stage" /><div className="shade" />
     <header className="homebar">
       <button type="button" className="chip" onClick={() => { play.click(); go('player'); }}><Portrait look={p.look} /><span><strong>{p.name}</strong><small>Change fighter</small></span></button>
       <span className="live">{online === null ? <><Spinner />Connecting…</> : <><i />{online}<span>online</span></>}</span>
-      <Btn kind="round" label="SkillType home page" onClick={() => window.location.assign('/')}><Icon name="home" /></Btn>
+      <Btn kind="round" label="SkillType home page" onClick={() => { setLeaving(true); leaveFor('/'); }}><Icon name="home" /></Btn>
       <Btn kind="round" label={muted ? 'Turn sound on' : 'Mute sound'} onClick={onMute}><Icon name={muted ? 'mute' : 'sound'} /></Btn>
     </header>
     <main className="menu">
@@ -115,7 +117,7 @@ export function Settings({ save, set, onClose, onLogout }: { save: Save; set(s: 
     <label className="slide">Music <output>{save.music}</output><input type="range" min={0} max={100} step={5} value={save.music} onChange={e => set({ music: +e.target.value })} /></label>
     <label className="check"><input type="checkbox" checked={save.shake} onChange={e => set({ shake: e.target.checked })} />Screen shake</label>
     <Btn disabled={out === 'busy'} onClick={() => { setOut('busy'); onLogout().catch(() => setOut('failed')); }}>{out === 'busy' ? <><Spinner />Logging out…</> : 'Log out'}</Btn>
-    {out === 'busy' && <LoadingScreen label="Logging out…" />}
+    {out === 'busy' && <LoadingScreen label="Logging out…" show="page" />}
     {out === 'failed' && <p className="error" role="alert">Logout failed. Check your internet and try again.</p>}
   </Modal>;
 }

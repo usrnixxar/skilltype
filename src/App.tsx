@@ -45,7 +45,7 @@ import { PlayerLinks } from './components/PlayerLinks';
 import { PlayerPanel } from './components/PlayerPanel';
 import { MobileInputHelper } from './components/MobileInputHelper';
 import { WeeklyLeaderboard } from './components/WeeklyLeaderboard';
-import { LoadingScreen } from './components/Loading';
+import { LoadingScreen, leaveFor, PAGE_CHANGE_MS, usePageChange } from './components/Loading';
 import { SessionEndedPopup } from './components/SessionEndedPopup';
 import { clearSessionEnd, readSessionEnd, sessionEndReason, SessionEnd } from './utils/sessionEnd';
 import { logoutPlayer, validatePlayerSession } from './utils/playerSession';
@@ -86,7 +86,9 @@ export const App: React.FC = () => {
   const [logoutError, setLogoutError] = useState('');
   const [loggingOut, setLoggingOut] = useState(false);
   const [openingFighter, setOpeningFighter] = useState(false);
-  const handleLogout = async () => {
+  const { cover, screen: pageChange } = usePageChange();
+  const handleLogout = () => { if (activePlayer && !loggingOut) cover('Logging out…', logOut); };
+  const logOut = async () => {
     if (!activePlayer || loggingOut) return;
     engineRef.current?.pause();
     setLoggingOut(true); setLogoutError('');
@@ -543,22 +545,23 @@ export const App: React.FC = () => {
     setEventsOpen(false);
   };
 
-  const openCosmicKeys = (section?: 'leaderboard') => {
+  const openCosmicKeys = (section?: 'leaderboard') => cover('Opening Cosmic Keys…', () => {
     openGameEntry();
     setAtHome(false);
-    if (section && isMobileLayout) window.setTimeout(() => leaderboardRef.current?.scrollIntoView({ behavior: 'smooth' }), 100);
-  };
-  const openFighter = () => { setOpeningFighter(true); window.location.assign(FIGHTER_PATH); };
-  const goHome = () => { if (isGameEntry()) window.history.back(); else setAtHome(true); };
+    if (section && isMobileLayout) window.setTimeout(() => leaderboardRef.current?.scrollIntoView({ behavior: 'smooth' }), PAGE_CHANGE_MS);
+  });
+  const openFighter = () => { setOpeningFighter(true); leaveFor(FIGHTER_PATH); };
+  const goHome = () => cover('Opening home page…', () => { if (isGameEntry()) window.history.back(); else setAtHome(true); });
   useEffect(() => {
     const onHistory = () => {
       const home = !isGameEntry();
       if (home) { engineRef.current?.reset(); cancelKeyboardCheck(); setAppState('menu'); setModalOpen('none'); }
       setAtHome(home);
+      cover(home ? 'Opening home page…' : 'Opening Cosmic Keys…');
     };
     window.addEventListener('popstate', onHistory);
     return () => window.removeEventListener('popstate', onHistory);
-  }, [cancelKeyboardCheck]);
+  }, [cancelKeyboardCheck, cover]);
 
   const startPracticeGame = (practiceConfig: {
     category: WordCategory;
@@ -834,8 +837,8 @@ export const App: React.FC = () => {
       </div>
 
       {keyboardGate}
-      {loggingOut && <LoadingScreen label="Logging out…" />}
-      {openingFighter && <LoadingScreen label="Opening Typing Fighter…" late={false} />}
+      {pageChange}
+      {openingFighter && <LoadingScreen label="Opening Typing Fighter…" show="page" />}
       {logoutError && <div className="session-error" role="alert">{logoutError}</div>}
       {sessionEnded && <SessionEndedPopup reason={sessionEnded} onClose={() => { clearSessionEnd(); setSessionEnded(null); }} />}
       <EventsPopup open={eventsOpen && !!activePlayer} playerId={activePlayer?.id} onClose={closeEvents} />

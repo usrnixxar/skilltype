@@ -192,7 +192,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
     if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
     else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
   }}>
-    {waiting && <LoadingScreen key={waiting} label={waiting} late={!finishing} />}
+    {waiting && <LoadingScreen key={waiting} label={waiting} show={finishing ? 'now' : 'late'} />}
     <div className="landing-stars" aria-hidden="true" />
     <div className="landing-shell" aria-hidden={popup ? true : undefined}>
       <header className="landing-navbar">

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { LoadingScreen } from './Loading';
+import { LoadingScreen, leaveFor } from './Loading';
 import { PlayerProfile } from '../utils/playerProfile';
 import { FIGHTER_PATH } from '../utils/nextGame';
 import { referralUrl } from '../utils/referral';
@@ -32,8 +32,8 @@ export function PlayerLinks({ player, onLogout, onHome, onOpenEvents, asMenu = f
       {!asMenu && <span className="player-links-name" title={player.name}>{player.name}</span>}
       {!asMenu && logout}
       <button type="button" onClick={onHome}>Home</button>
-      <button type="button" onClick={() => { setOpening(true); window.location.assign(FIGHTER_PATH); }}>Typing Fighter</button>
-      {opening && <LoadingScreen label="Opening Typing Fighter…" />}
+      <button type="button" onClick={() => { setOpening(true); leaveFor(FIGHTER_PATH); }}>Typing Fighter</button>
+      {opening && <LoadingScreen label="Opening Typing Fighter…" show="page" />}
       <button type="button" onClick={() => void refer()} title="Copy invitation link" aria-live="polite">{copied ? 'Link copied!' : 'Refer and win'}</button>
       <button type="button" onClick={onOpenEvents} aria-haspopup="dialog">Events</button>
       {asMenu && logout}

@@ -9,7 +9,7 @@ import { CompetitionProvider } from './context/CompetitionContext';
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
   <React.StrictMode>
     {window.location.pathname.replace(/\/$/, '') === '/admin'
-      ? <React.Suspense fallback={<LoadingScreen label="Loading Admin…" late={false} />}><AdminPage /></React.Suspense>
+      ? <React.Suspense fallback={<LoadingScreen label="Loading Admin…" show="now" />}><AdminPage /></React.Suspense>
       : <CompetitionProvider><App /></CompetitionProvider>}
   </React.StrictMode>
 );

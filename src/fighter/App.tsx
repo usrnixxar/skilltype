@@ -1,4 +1,4 @@
-import { Spinner } from '../components/Loading';
+import { leaveFor, Spinner } from '../components/Loading';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { setVolumes, wakeAudio } from './audio';
 import { botWpm } from './game/duel';
@@ -80,7 +80,7 @@ export default function App({ account }: { account: PlayerProfile }) {
   else view = null;
 
   return <div className="app">{view}
-    {modal === 'settings' && <Settings save={save} set={update} onClose={() => setModal(null)} onLogout={async () => { await logoutPlayer(account); window.location.assign('/'); }} />}
+    {modal === 'settings' && <Settings save={save} set={update} onClose={() => setModal(null)} onLogout={async () => { await logoutPlayer(account); leaveFor('/'); }} />}
     {modal === 'help' && <Help onClose={() => setModal(null)} />}
     {modal === 'board' && <Board playerId={account.id} onClose={() => setModal(null)} />}
     {ask && p && screen !== 'intro' && <Modal close="Not now" title={`${ask.from.name} challenges you`} onClose={() => { lobby.current?.answer(ask.from.id, ask.room, false); setAsk(null); }}><div className="versus"><Portrait look={p.look} /><b>VS</b><Portrait look={ask.from.look} /></div><Btn kind="main" onClick={() => lobby.current?.answer(ask.from.id, ask.room, true)}>Accept fight</Btn></Modal>}

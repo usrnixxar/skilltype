@@ -28,7 +28,7 @@ function loaderPlugin(): Plugin {
     name: 'skilltype-loader',
     transformIndexHtml: html => html
       .replace('</head>', () => readFileSync('src/loader.html', 'utf8') + '</head>')
-      .replace('<div id="root"></div>', '<div id="root"><div class="st-load" role="status"><div class="st-keys" aria-hidden="true"><i>T</i><i>Y</i><i>P</i><i>E</i></div><p>Loading…</p><small aria-hidden="true">Slow network. Still working…</small></div></div>'),
+      .replace('<div id="root"></div>', '<div id="root"><div class="st-load" role="status"><div class="st-keys" aria-hidden="true"><i style="--i:0">S</i><i style="--i:1">K</i><i style="--i:2">I</i><i style="--i:3">L</i><i style="--i:4">L</i><i style="--i:5">E</i><i style="--i:6">N</i><i style="--i:7">C</i><i style="--i:8">E</i></div><p>Loading…</p><small aria-hidden="true">Slow network. Still working…</small></div></div>'),
   };
 }
 

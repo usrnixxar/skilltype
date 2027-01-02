@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { useCompetition } from '../context/CompetitionContext';
-import { LoadingScreen } from './Loading';
+import { LoadingScreen, PAGE_CHANGE_MS } from './Loading';
 import { LastWeekWinner, WinnerCelebration } from './WinnerCelebration';
 import { EventShape, fetchGiftSlides, giftImageUrl } from '../utils/adminApi';
 
@@ -21,6 +21,7 @@ export function EventsPopup({ open, playerId, onClose }: { open: boolean; player
   const { winner, loading } = useCompetition();
   const [champion, setChampion] = useState<LastWeekWinner | null>(null);
   const [ready, setReady] = useState(false);
+  const [waited, setWaited] = useState(false);
   const [events, setEvents] = useState<EventCard[] | null>(null);
   const [closed, setClosed] = useState(0);
   const closeButton = useRef<HTMLButtonElement>(null);
@@ -31,6 +32,8 @@ export function EventsPopup({ open, playerId, onClose }: { open: boolean; player
     setClosed(0);
     setEvents(null);
     setReady(false);
+    setWaited(false);
+    const shortest = window.setTimeout(() => setWaited(true), PAGE_CHANGE_MS);
     // A slow connection shows the events without the winner instead of showing nothing.
     const latest = window.setTimeout(() => setReady(true), LOAD_TIMEOUT_MS);
     const timeout = new Promise<never>((_, reject) => { window.setTimeout(() => reject(new Error('Timed out')), LOAD_TIMEOUT_MS); });
@@ -38,7 +41,7 @@ export function EventsPopup({ open, playerId, onClose }: { open: boolean; player
       .then(rows => rows.map(row => ({ id: row.id, title: row.title, image: giftImageUrl(row.image_path), shape: row.shape })).reverse())
       .catch(() => [] as EventCard[])
       .then(cards => { if (!stopped) setEvents(cards.length ? cards : [COMING_SOON]); });
-    return () => { stopped = true; window.clearTimeout(latest); };
+    return () => { stopped = true; window.clearTimeout(latest); window.clearTimeout(shortest); };
   }, [open]);
 
   // The pile is fixed once it is on screen, so a late answer cannot move the cards.
@@ -47,10 +50,10 @@ export function EventsPopup({ open, playerId, onClose }: { open: boolean; player
     setChampion(winner); setReady(true);
   }, [open, ready, loading, winner]);
 
-  useEffect(() => { closeButton.current?.focus(); }, [events, ready, closed]);
+  useEffect(() => { closeButton.current?.focus(); }, [events, ready, waited, closed]);
 
   if (!open) return null;
-  if (!events || !ready) return <LoadingScreen label="Loading events…" clear />;
+  if (!events || !ready || !waited) return <LoadingScreen label="Loading events…" show="page" />;
   const pile: EventCard[] = champion ? [{ id: 'winner', title: 'Last week winner', winner: champion, shape: 'portrait' }, ...events] : events;
   const remaining = pile.slice(closed);
   const closeTop = () => { if (remaining.length > 1) setClosed(count => count + 1); else onClose(); };

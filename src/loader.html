@@ -1,16 +1,15 @@
 <style>
   .st-load { position: fixed; inset: 0; z-index: 100002; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; box-sizing: border-box; padding: 24px; background: radial-gradient(circle at 50% 42%, #0d2450, #050814 70%); color: #dbe9fb; font: 500 16px/1.4 Inter, system-ui, sans-serif; text-align: center; }
   .st-load.is-late { animation: stShow .2s ease-out .3s both; }
-  .st-load.is-clear { background: #02040dcc; }
-  .st-keys { display: flex; gap: 8px; }
-  .st-keys i { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 10px; background: #12376f; box-shadow: 0 6px 0 #081c3f; color: #fff; font: 700 20px/1 Inter, system-ui, sans-serif; animation: stKey 1.2s ease-in-out infinite; }
-  .st-keys i:nth-child(2) { animation-delay: .15s; }
-  .st-keys i:nth-child(3) { animation-delay: .3s; }
-  .st-keys i:nth-child(4) { animation-delay: .45s; }
+  .st-load.is-page { animation: stShow .16s ease-out both; }
+  .st-load.is-leaving { opacity: 0; transition: opacity .22s ease-in; pointer-events: none; }
+  /* Nine keys: --k is one key, so the word always fits a phone. */
+  .st-keys { --k: min(46px, calc((100vw - 32px) / 10.6)); display: flex; gap: calc(var(--k) * .17); }
+  .st-keys i { display: grid; place-items: center; width: var(--k); height: var(--k); border-radius: calc(var(--k) * .22); background: #12376f; box-shadow: 0 calc(var(--k) * .13) 0 #081c3f; color: #fff; font: 700 calc(var(--k) * .44)/1 Inter, system-ui, sans-serif; animation: stKey 1.5s ease-in-out calc(var(--i) * .09s) infinite; }
   .st-load p { margin: 6px 0 0; }
   .st-load small { margin-top: -10px; font-size: 13px; color: #9fb6d4; animation: stShow .4s ease-out 6s both; }
   .st-spin { display: inline-block; flex: none; width: 1em; height: 1em; box-sizing: border-box; margin-right: .5em; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; vertical-align: -.14em; animation: stSpin .8s linear infinite; }
-  @keyframes stKey { 0%, 45%, 100% { transform: none; background: #12376f; box-shadow: 0 6px 0 #081c3f; } 18% { transform: translateY(5px); background: #0aa5e8; box-shadow: 0 1px 0 #081c3f, 0 0 18px #18b8ff88; } }
+  @keyframes stKey { 0%, 45%, 100% { transform: none; background: #12376f; box-shadow: 0 calc(var(--k) * .13) 0 #081c3f; } 18% { transform: translateY(calc(var(--k) * .11)); background: #0aa5e8; box-shadow: 0 1px 0 #081c3f, 0 0 18px #18b8ff88; } }
   @keyframes stSpin { to { transform: rotate(1turn); } }
   @keyframes stShow { from { opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { .st-keys i { animation-name: stDim; } .st-spin { animation: stDim 1.2s ease-in-out infinite; } }
