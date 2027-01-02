@@ -4,6 +4,9 @@ import { loginPlayer, registerGuest, resetGuestPin, SessionConflictError, signIn
 import { GraduationCap, User, Eye, EyeOff, ShieldCheck, ArrowRight, Volume2, VolumeX, X } from 'lucide-react';
 import { EXPRESS_PATH, FIGHTER_PATH, setNextGame } from '../utils/nextGame';
 import { LoadingScreen, Spinner } from './Loading';
+import { NAV, SKY, STRIP } from '../site/headerHtml';
+import { showProgress } from '../site/header';
+import '../site/header.css';
 import '../landing.css';
 
 // Read before the login library removes it from the address.
@@ -15,10 +18,9 @@ interface LoginPopup { title?: string }
 
 const GAMES = [
   { name: 'Cosmic Keys', note: 'Type the words, destroy the ships.', image: '/game-cosmic-keys.svg', ready: true },
-  { name: 'Typing Fighter', note: 'Shoot ghosts. Fight bots and friends.', image: '/game-typing-fighter.webp', ready: true, path: FIGHTER_PATH },
+  { name: 'Typing Fighter', note: 'Fight ghosts, bots and friends.', image: '/game-typing-fighter.webp', ready: true, path: FIGHTER_PATH },
   { name: 'Word Express', note: 'Type in English, Hindi and Urdu.', image: '/game-word-express.webp', ready: true, path: EXPRESS_PATH },
 ];
-const MAIN_LINKS = [['Lessons', '/typing-lessons/'], ['Tests', '/typing-speed-test/'], ['Games', '/typing-games/'], ['Progress', '/progress/']];
 /** The reading pages made by site/pages.ts. */
 const PAGE_LINKS = [['All typing games', '/typing-games/'], ['Typing speed test', '/typing-speed-test/'], ['Hindi typing game', '/hindi-typing-game/'], ['Kruti Dev keyboard', '/kruti-dev-keyboard/'], ['Urdu typing game', '/urdu-typing-game/'], ['For kids', '/typing-games-for-kids/']];
 interface WelcomeModalProps {
@@ -45,7 +47,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
     const htmlOverflow = document.documentElement.style.overflow;
     document.body.style.overflow = 'hidden';
     document.documentElement.style.overflow = 'hidden';
-    dialogRef.current?.querySelector<HTMLButtonElement>('button')?.focus();
+    dialogRef.current?.focus({ preventScroll: true });
     return () => { document.body.style.overflow = bodyOverflow; document.documentElement.style.overflow = htmlOverflow; };
   }, [isOpen]);
   const [kind, setKind] = useState<LoginKind>('student');
@@ -102,10 +104,11 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
     const from = new URLSearchParams(window.location.search).get('login'), game = from === 'fighter' ? 'Typing Fighter' : from === 'express' ? 'Word Express' : from === 'home' || from === 'guest' ? 'SkillType' : '';
     if (!visible || !game) return;
     window.history.replaceState(null, '', window.location.pathname);
-    if (from === 'guest') setKind('guest');
+    if (from === 'guest') { setKind('guest'); setGuestMode('create'); }
     if (!activePlayer) setPopup({ title: from === 'home' || from === 'guest' ? 'Log in to SkillType' : `Log in to play ${game}` });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible]);
+  useEffect(() => { if (isOpen) showProgress(); }, [isOpen, activePlayer?.id]);
   useEffect(() => {
     if (!visible || !askLogin) return;
     setKind('student'); setGuestMode('login'); setError(''); setPopup({ title: askLogin }); onLoginAsked();
@@ -199,7 +202,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
     : kind === 'student' ? 'Student Login' : guestMode === 'create' ? 'Create Guest Account' : guestMode === 'forgot' ? 'Change Guest PIN' : 'Guest Login';
   const waiting = finishing ? 'Signing you in…' : googleBusy ? 'Opening Google…' : !busy ? ''
     : googleProfile ? 'Saving your name…' : kind === 'guest' && guestMode === 'create' ? 'Creating your account…' : kind === 'guest' && guestMode === 'forgot' ? 'Changing your PIN…' : 'Logging in…';
-  return <div ref={dialogRef} className="modal-backdrop welcome-screen skilltype-landing" onKeyDown={event => {
+  return <div ref={dialogRef} tabIndex={-1} className="modal-backdrop welcome-screen skilltype-landing" onKeyDown={event => {
     if (event.key === 'Escape' && popup) { event.stopPropagation(); closeLogin(); return; }
     if (event.key !== 'Tab') return;
     const controls = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled), a[href]')).filter(control => !popup || panelRef.current?.contains(control));
@@ -210,24 +213,28 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
     {waiting && <LoadingScreen key={waiting} label={waiting} show={finishing ? 'now' : 'late'} />}
     <div className="landing-stars" aria-hidden="true" />
     <div className="landing-shell" aria-hidden={popup ? true : undefined}>
-      <header className="landing-navbar">
-        <img src="/skillence-academy-logo.png" alt="Skillence Academy" className="landing-brand-image"/>
-        <div className="landing-name">SkillType</div>
-        <button type="button" className="landing-sound-toggle" onClick={onToggleMute} aria-label={isMuted ? "Unmute sound" : "Mute sound"} aria-pressed={isMuted} title={isMuted ? "Unmute sound" : "Mute sound"}>{isMuted ? <VolumeX size={20}/> : <Volume2 size={20}/>}</button>
-        <nav className="landing-nav" aria-label="Main">{MAIN_LINKS.map(([name, path]) => <a key={path} href={path}>{name}</a>)}</nav>
-        <div className="landing-login-buttons">
-          {activePlayer ? <>
-          <span className="landing-player" title={activePlayer.name}><User size={19} aria-hidden="true"/><span>{activePlayer.name}</span></span>
-          <button type="button" onClick={onOpenEvents} aria-haspopup="dialog">Events</button>
-          <button type="button" onClick={onLogout}>Logout</button>
-          </> : <>
-          <button type="button" className="is-primary" onClick={() => openLogin('student')} aria-haspopup="dialog"><GraduationCap size={19} aria-hidden="true"/>Student Login</button>
-          <button type="button" onClick={() => openLogin('guest')} aria-haspopup="dialog"><User size={19} aria-hidden="true"/>Guest Login</button>
-          </>}
+      <header className="sk-top sk-tall landing-top">
+        <div aria-hidden="true" dangerouslySetInnerHTML={{ __html: SKY }} />
+        <div className="sk-in">
+          <div className="sk-brand"><div className="sk-logo"><img src="/skillence-academy-logo.png" alt="" width="54" height="54" /><span>Skillence <b>Academy</b></span></div></div>
+          <div className="sk-bar">
+            <nav aria-label="Main">{NAV.map(([path, name]) => <a key={path} href={path}>{name}</a>)}</nav>
+            <div className="sk-login">{activePlayer ? <>
+              <span className="sk-me" title={activePlayer.name}>{activePlayer.name}</span>
+              <button type="button" onClick={onOpenEvents} aria-haspopup="dialog">Events</button>
+              <button type="button" onClick={onLogout}>Logout</button>
+            </> : <>
+              <button type="button" className="sk-join" onClick={() => { openLogin('guest'); setGuestMode('create'); }} aria-haspopup="dialog">Sign up free</button>
+              <button type="button" onClick={() => openLogin('student')} aria-haspopup="dialog">Log in</button>
+            </>}</div>
+          </div>
         </div>
       </header>
+      <div dangerouslySetInnerHTML={{ __html: STRIP }} />
       <main className="landing-games">
-        <div className="landing-title"><h2>Choose your game</h2><h1>Free typing games in English, Hindi and Urdu</h1></div>
+        <div className="landing-title"><h2>Choose your game</h2><h1>Free typing games in English, Hindi and Urdu</h1>
+          <button type="button" className="landing-sound-toggle" onClick={onToggleMute} aria-label={isMuted ? 'Unmute sound' : 'Mute sound'} title={isMuted ? 'Unmute sound' : 'Mute sound'}>{isMuted ? <VolumeX size={20}/> : <Volume2 size={20}/>}</button>
+        </div>
         <div className="landing-game-grid">
           {GAMES.map((game, index) => (
             <button key={index} type="button" className="landing-game" disabled={!game.ready} 

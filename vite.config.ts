@@ -35,7 +35,7 @@ function loaderPlugin(): Plugin {
 
 /** Writes the reading pages (src/site/pages.ts), the sitemap and the page for wrong addresses, and fills the head of the home page. */
 function sitePlugin(): Plugin {
-  const css = () => readFileSync('src/site/site.css', 'utf8').replace(/\s*\n\s*/g, '');
+  const css = () => (readFileSync('src/site/header.css', 'utf8') + readFileSync('src/site/site.css', 'utf8')).replace(/\s*\n\s*/g, '');
   return {
     name: 'skilltype-site',
     transformIndexHtml: (html, ctx) => ctx.path !== '/index.html' ? html : html

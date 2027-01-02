@@ -12,10 +12,10 @@ export function showProgress() {
   if (ring) ring.style.setProperty('--share', String(Math.min(1, today / (p.goal * 60000))));
   document.getElementById('h-rocket')?.setAttribute('transform', `translate(0 ${26 - ((l.level - 1) / 24) * 52})`);
 }
-document.getElementById('h-goal')?.addEventListener('change', e => { storeProgress({ ...loadProgress(), goal: +(e.target as HTMLSelectElement).value }); showProgress(); });
+document.addEventListener('change', e => { if ((e.target as HTMLElement).id !== 'h-goal') return; storeProgress({ ...loadProgress(), goal: +(e.target as HTMLSelectElement).value }); showProgress(); });
 try {
   const player = JSON.parse(localStorage.getItem('skilltype_active_player') || 'null'), box = document.getElementById('h-login');
-  if (box && player?.sessionToken && player.name) { const a = document.createElement('a'); a.href = '/'; a.className = 'me'; a.textContent = player.name; a.title = 'Your account'; box.replaceChildren(a); }
+  if (box && player?.sessionToken && player.name) { const a = document.createElement('a'); a.href = '/'; a.className = 'sk-me'; a.textContent = player.name; a.title = 'Your account'; box.replaceChildren(a); }
 } catch { /* no saved login */ }
 showProgress();
 window.addEventListener('storage', showProgress);

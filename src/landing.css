@@ -1,30 +1,20 @@
 /* Home page: header, three games, footer links and the login popup. */
 .skilltype-landing .landing-shell { position: relative; isolation: isolate; min-height: 100%; box-sizing: border-box; display: flex; flex-direction: column; }
 
-/* Header */
-.skilltype-landing .landing-navbar { flex: none; display: flex; align-items: center; gap: 14px; padding: 10px clamp(14px, 2.4vw, 36px); }
-.skilltype-landing .landing-brand-image { width: 46px; height: 46px; flex: none; object-fit: contain; }
-.skilltype-landing .landing-name { margin: 0; color: #fff; font-size: clamp(20px, 1.7vw, 26px); font-weight: 600; line-height: 1.2; }
-.skilltype-landing .landing-sound-toggle { flex: none; width: 46px; height: 46px; display: grid; place-items: center; padding: 0; border: 1px solid #168bc3; border-radius: 10px; background: #081d35d9; color: #b6e7ff; cursor: pointer; }
-.skilltype-landing .landing-sound-toggle:hover { border-color: #36d9ff; color: #fff; }
-.skilltype-landing .landing-login-buttons { margin-left: auto; display: flex; gap: 10px; }
-.skilltype-landing .landing-login-buttons button { min-height: 46px; padding: 0 20px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid #2f7fb5; border-radius: 10px; background: #081d35d9; color: #dff1ff; font: inherit; font-size: 15px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: background-color .18s ease, border-color .18s ease; }
-.skilltype-landing .landing-login-buttons button:hover { border-color: #36d9ff; background: #0d3357; }
-.skilltype-landing .landing-login-buttons .is-primary { border-color: #22b8ff; background: #0569d6; color: #fff; }
-.skilltype-landing .landing-login-buttons .is-primary:hover { background: #0b7cf2; }
-
-.skilltype-landing .landing-player { display: inline-flex; align-items: center; gap: 8px; min-width: 0; max-width: 240px; padding: 0 6px; color: #fff; font-size: 15px; font-weight: 600; }
-.skilltype-landing .landing-player svg { flex: none; color: #7fd6ff; }
-.skilltype-landing .landing-player span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-.skilltype-landing .landing-nav { display: flex; gap: 4px; margin-left: 14px; }
-.skilltype-landing .landing-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 9px; color: #dcebfb; font-size: 16px; font-weight: 600; text-decoration: none; }
-.skilltype-landing .landing-nav a:hover { background: #0d3357; color: #fff; } .skilltype-landing .landing-nav a:focus-visible { outline: 2px solid #6ff6ff; outline-offset: 2px; }
+/* The header itself is in site/header.css. Here are only the buttons of this page. */
+.skilltype-landing .landing-top, .skilltype-landing .landing-top + div { flex: none; }
+.skilltype-landing .landing-top .sk-in { padding: 12px 0 46px; }
+.skilltype-landing .sk-login button { display: inline-flex; align-items: center; min-height: 44px; padding: 0 13px; border: 0; border-radius: 8px; background: none; color: #e9f2fd; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.skilltype-landing .sk-login button:hover { background: #ffffff1c; color: #fff; }
+.skilltype-landing .sk-login button.sk-join { min-height: 42px; padding: 0 20px; background: #ff9f43; color: #1a1206; } .skilltype-landing .sk-login button.sk-join:hover { background: #ffb46b; }
+.skilltype-landing .sk-login .sk-me { color: #fff; font-weight: 700; }
+.skilltype-landing .landing-sound-toggle { flex: none; width: 46px; height: 46px; display: grid; place-items: center; position: absolute; right: max(0px, calc(50% - 1.5 * var(--card) - var(--gap))); top: 50%; transform: translateY(-50%); padding: 0; border: 1px solid #ffffff3d; border-radius: 10px; background: #08224bcc; color: #e9f2fd; cursor: pointer; }
+.skilltype-landing .landing-sound-toggle:hover { border-color: #ffb46b; color: #fff; }
 
 /* Games: cards share the free height, and their width follows it. */
-.skilltype-landing .landing-games { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center; gap: clamp(14px, 2.6vh, 26px); padding: clamp(10px, 2vh, 28px) clamp(14px, 2.4vw, 36px); }
+.skilltype-landing .landing-games { --card: clamp(190px, (100dvh - 352px) * 1.42, min(400px, 29vw)); --gap: clamp(14px, 1.8vw, 26px); flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center; gap: clamp(14px, 2.6vh, 26px); padding: clamp(18px, 4.5vh - 6px, 44px) clamp(14px, 2.4vw, 36px) clamp(14px, 2.5vh, 28px); }
 .skilltype-landing .landing-games h2 { margin: 0; color: #fff; font-size: clamp(22px, 2.3vw, 34px); font-weight: 600; line-height: 1.2; text-align: center; }
-.skilltype-landing .landing-game-grid { --card: clamp(190px, (100dvh - 300px) * 1.42, min(400px, 29vw)); display: grid; grid-template-columns: repeat(3, var(--card)); justify-content: center; gap: clamp(14px, 1.8vw, 26px); }
+.skilltype-landing .landing-game-grid {  display: grid; grid-template-columns: repeat(3, var(--card)); justify-content: center; gap: clamp(14px, 1.8vw, 26px); }
 .skilltype-landing .landing-game { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 0; overflow: hidden; border: 1px solid #2a5f94; border-radius: 16px; background: #081730f2; color: #fff; font: inherit; text-align: left; cursor: pointer; transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease; }
 .skilltype-landing .landing-game:not(:disabled):hover { transform: translateY(-4px); border-color: #36d9ff; box-shadow: 0 14px 34px #0009, 0 0 24px #00b7ff40; }
 .skilltype-landing .landing-game:disabled { border-color: #263d63; cursor: default; }
@@ -36,7 +26,7 @@
 .skilltype-landing .landing-game:not(:disabled) .landing-game-text { padding-right: 104px; }
 .skilltype-landing .landing-game-play { position: absolute; right: 14px; bottom: 15px; display: inline-flex; align-items: center; gap: 5px; padding: 8px 14px; border-radius: 9px; background: #00c8ff; color: #03182b; font-size: 14px; font-weight: 700; }
 
-.skilltype-landing .landing-title { text-align: center; } .skilltype-landing .landing-title h1 { margin: 4px 0 0; color: #c3d6ee; font-size: clamp(15px, 1.250vw, 18px); font-weight: 500; line-height: 1.35; }
+.skilltype-landing .landing-title { position: relative; text-align: center; } .skilltype-landing .landing-title h1 { margin: 4px 0 0; color: #c3d6ee; font-size: clamp(15px, 1.250vw, 18px); font-weight: 500; line-height: 1.35; }
 
 /* Footer: plain text links */
 .skilltype-landing .landing-footer { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 32px; padding: 12px clamp(14px, 2.4vw, 36px) 14px; border-top: 1px solid #1386c44d; background: #030b1c99; }
@@ -63,12 +53,9 @@
 
 /* Phones: login buttons under the logo, the ready game first and full width, the next two side by side. */
 @media (max-width: 760px) {
-  .skilltype-landing .landing-navbar { flex-wrap: wrap; gap: 10px 12px; padding: 10px 14px; }
-  .skilltype-landing .landing-brand-image, .skilltype-landing .landing-sound-toggle { width: 44px; height: 44px; }
-  .skilltype-landing .landing-nav { order: 3; flex: 1 0 100%; justify-content: space-between; margin: -4px 0 -6px; } .skilltype-landing .landing-nav a { padding: 0 6px; font-size: 15px; }
-  .skilltype-landing .landing-login-buttons { flex: 1 0 100%; }
-  .skilltype-landing .landing-login-buttons button { flex: 1; min-width: 0; padding: 0 8px; }
-  .skilltype-landing .landing-player { flex: 1.6; }
+  .skilltype-landing .landing-top .sk-in { padding: 8px 0; }
+  .skilltype-landing .landing-sound-toggle { right: 0; width: 42px; height: 42px; } .skilltype-landing .landing-title { padding-right: 52px; }
+  .skilltype-landing .sk-login button { padding: 0 7px; font-size: 15px; } .skilltype-landing .sk-login button.sk-join { padding: 0 12px; } .skilltype-landing .sk-login .sk-me { max-width: clamp(0px, 100vw - 316px, 180px); padding: 0; font-size: 15px; }
   .skilltype-landing .landing-games { justify-content: flex-start; gap: 12px; padding: 8px 14px 16px; }
   .skilltype-landing .landing-games h2 { font-size: 20px; text-align: left; } .skilltype-landing .landing-title { text-align: left; } .skilltype-landing .landing-title h1 { margin-top: 2px; font-size: 14px; }
   .skilltype-landing .landing-footer .landing-pages { justify-self: center; justify-content: center; } .skilltype-landing .landing-pages a { min-height: 40px; }
@@ -95,3 +82,6 @@
   .skilltype-landing .landing-game-play { position: static; align-self: flex-start; margin: 0 14px 12px; }
 }
 @media (hover: none) { .skilltype-landing .landing-game:not(:disabled):hover { transform: none; } }
+@media (min-width: 761px) and (max-width: 920px) { .skilltype-landing .sk-login .sk-me { max-width: 96px; padding: 0 4px; } .skilltype-landing .sk-login button { padding: 0 7px; font-size: 15px; } .skilltype-landing .sk-bar nav a { padding: 0 7px; } }
+@media (max-width: 374px) { .skilltype-landing .sk-login button, .skilltype-landing .sk-login button.sk-join { padding: 0 7px; font-size: 14px; } .skilltype-landing .sk-logo { gap: 7px; font-size: 17px; } .skilltype-landing .sk-logo img { width: 36px; height: 36px; } .skilltype-landing .sk-logo b { letter-spacing: .16em; } }
+.welcome-screen.skilltype-landing:focus { outline: none; }
