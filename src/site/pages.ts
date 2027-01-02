@@ -1,4 +1,4 @@
-import { NAV, SAVE_BAR, SKY, STRIP } from './headerHtml';
+import { headerHtml, SAVE_BAR, STRIP } from './headerHtml';
 import { BLOG_PAGES } from './blog';
 import { COURSES } from './lessons';
 import { halfTable, INSCRIPT_KEYS, keyboard, KRUTI_KEYS, krutiTable, URDU_KEYS, urduTable } from './keyboard';
@@ -169,8 +169,7 @@ export const shareTags = (path: string, title: string, description: string) => `
 <meta name="twitter:card" content="summary_large_image">`;
 
 /** The same header as on the home page. `save` adds the invitation for players without an account. */
-const header = (path: string, save = false) => `<header class="sk-top sk-tall">${SKY}<div class="sk-in"><div class="sk-brand"><a class="sk-logo" href="/"><img src="/skillence-academy-logo.png" alt="Skillence Academy" width="54" height="54"><span>skilltype<b>.in</b></span></a></div>
-<div class="sk-bar"><nav aria-label="Main">${NAV.map(([h, n]) => `<a href="${h}"${h === path || (h === '/typing-games/' && path.startsWith('/games/')) || (h === '/blog/' && path.startsWith('/blog/')) ? ' aria-current="page"' : ''}>${n}</a>`).join('')}</nav><div class="sk-login" id="h-login"><a class="sk-join" href="/?login=guest">Sign up free</a><a href="/?login=home">Log in</a></div></div></div></header>${STRIP}${save ? SAVE_BAR : ''}<p class="sk-who" id="h-who" hidden></p>`;
+const header = (path: string, save = false) => `<header class="sk-top sk-tall">${headerHtml(path)}</header>${STRIP}${save ? SAVE_BAR : ''}`;
 const FOOTER = `<footer><div class="in"><nav aria-label="Footer"><a href="/">Home</a>${LINKS.map(([h, n]) => `<a href="${h}">${n}</a>`).join('')}</nav><span>SkillType by <a href="https://skillence.in">Skillence Academy</a></span></div></footer>`;
 const HEAD = `<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#071429">
 <link rel="icon" href="/favicon.ico?v=3" sizes="16x16 32x32 48x48"><link rel="icon" type="image/png" href="/favicon.png?v=3" sizes="512x512"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">`;

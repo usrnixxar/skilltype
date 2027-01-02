@@ -6,7 +6,7 @@ a{color:#7fd6ff;text-underline-offset:3px}
 a:focus-visible,button:focus-visible,.kb-wrap:focus-visible,select:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
 .in{width:min(1080px,100% - 40px);margin-inline:auto}
 .sk-strip~main{padding-top:58px}.sk-save:not([hidden])~main{padding-top:30px}@media(min-width:761px){main:has(#test){padding-top:40px!important}}main .sk-save{width:auto;margin-top:22px}
-.in-lesson .sk-who,.in-lesson .sk-strip,.in-lesson .sk-save,.in-lesson h1,.in-lesson .lead,.in-lesson .under,.in-lesson .faq{display:none}
+.in-lesson .sk-strip,.in-lesson .sk-save,.in-lesson h1,.in-lesson .lead,.in-lesson .under,.in-lesson .faq{display:none}
 .in-lesson .sk-top{display:none}.in-lesson main{padding:14px 0 30px}.in-lesson .test{margin-top:0;padding:10px 22px 12px}
 .in-lesson .test-text{height:108px;margin:8px 0 2px}.in-lesson .test-next{min-height:38px}
 .lesson-tools{display:flex;gap:8px;margin-left:auto}.lesson-tools+.test-nums{margin-left:0}

@@ -4,7 +4,7 @@ import { loginPlayer, registerGuest, resetGuestPin, SessionConflictError, signIn
 import { GraduationCap, User, Eye, EyeOff, ShieldCheck, ArrowRight, Volume2, VolumeX, X } from 'lucide-react';
 import { EXPRESS_PATH, FIGHTER_PATH, setNextGame } from '../utils/nextGame';
 import { LoadingScreen, Spinner } from './Loading';
-import { NAV, SAVE_BAR, SKY, STRIP } from '../site/headerHtml';
+import { headerHtml, SAVE_BAR, STRIP } from '../site/headerHtml';
 import { adoptGuestProgress } from '../utils/progress';
 import { showProgress } from '../site/header';
 import '../site/header.css';
@@ -35,11 +35,12 @@ interface WelcomeModalProps {
   /** Typing Fighter and Word Express are pages of their own. */
   onOpenGame: (path: string, name: string) => void;
   onOpenEvents: () => void;
+  onOpenSettings: () => void;
   onLogout: () => void;
   isMuted: boolean;
   onToggleMute: () => void;
 }
-export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer, onSavePlayerAndStart, askLogin, onLoginAsked, onOpenCosmicKeys, onOpenGame, onOpenEvents, onLogout, isMuted, onToggleMute }) => {
+export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer, onSavePlayerAndStart, askLogin, onLoginAsked, onOpenCosmicKeys, onOpenGame, onOpenEvents, onOpenSettings, onLogout, isMuted, onToggleMute }) => {
   const dialogRef = useRef<HTMLDivElement>(null);
   const visible = isOpen && !activePlayer;
   useEffect(() => {
@@ -219,30 +220,19 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
     {waiting && <LoadingScreen key={waiting} label={waiting} show={finishing ? 'now' : 'late'} />}
     <div className="landing-stars" aria-hidden="true" />
     <div className={`landing-shell${activePlayer ? '' : ' is-guest'}`} aria-hidden={popup ? true : undefined}>
-      <header className="sk-top sk-tall landing-top">
-        <div aria-hidden="true" dangerouslySetInnerHTML={{ __html: SKY }} />
-        <div className="sk-in">
-          <div className="sk-brand"><div className="sk-logo"><img src="/skillence-academy-logo.png" alt="Skillence Academy" width="54" height="54" /><span>skilltype<b>.in</b></span></div></div>
-          <div className="sk-bar">
-            <nav aria-label="Main">{NAV.map(([path, name]) => <a key={path} href={path}>{name}</a>)}</nav>
-            <div className="sk-login">{activePlayer ? <>
-              <span className="sk-me" title={activePlayer.name}>{activePlayer.name}</span>
-              <button type="button" onClick={onOpenEvents} aria-haspopup="dialog">Events</button>
-              <button type="button" onClick={onLogout}>Logout</button>
-            </> : <>
-              <button type="button" className="sk-join" onClick={() => { openLogin('guest'); setGuestMode('create'); }} aria-haspopup="dialog">Sign up free</button>
-              <button type="button" onClick={() => openLogin('student')} aria-haspopup="dialog">Log in</button>
-            </>}</div>
-          </div>
-        </div>
-      </header>
+      <header className={`sk-top sk-tall landing-top${activePlayer ? ' sk-player' : ''}`} dangerouslySetInnerHTML={{ __html: headerHtml('', activePlayer?.name) }} onClick={event => {
+        const action = (event.target as HTMLElement).closest<HTMLElement>('[data-act]')?.dataset.act; if (!action) return;
+        event.preventDefault();
+        if (action === 'guest') { openLogin('guest'); setGuestMode('create'); } else if (action === 'login') openLogin('student');
+        else if (action === 'events') onOpenEvents(); else if (action === 'settings') onOpenSettings(); else onLogout();
+      }} />
       <div dangerouslySetInnerHTML={{ __html: STRIP }} />
       <div dangerouslySetInnerHTML={{ __html: SAVE_BAR }} onClick={event => {
         const link = (event.target as HTMLElement).closest<HTMLElement>('[data-login]'); if (!link) return;
         event.preventDefault(); if (link.dataset.login === 'guest') { openLogin('guest'); setGuestMode('create'); } else openLogin('student');
       }} />
       <main className="landing-games">
-        <div className="landing-title">{activePlayer && <p className="landing-who">Logged in as {activePlayer.name}</p>}<h2>Choose your game</h2><h1>Free typing games in English, Hindi and Urdu</h1>
+        <div className="landing-title"><h2>Choose your game</h2><h1>Free typing games in English, Hindi and Urdu</h1>
           <button type="button" className="landing-sound-toggle" onClick={onToggleMute} aria-label={isMuted ? 'Unmute sound' : 'Mute sound'} title={isMuted ? 'Unmute sound' : 'Mute sound'}>{isMuted ? <VolumeX size={20}/> : <Volume2 size={20}/>}</button>
         </div>
         <div className="landing-game-grid">

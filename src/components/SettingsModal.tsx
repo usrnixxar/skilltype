@@ -1,4 +1,7 @@
+import React, { useState } from 'react';
 import { X, Sliders } from 'lucide-react';
+import { showProgress } from '../site/header';
+import { loadProgress, storeProgress } from '../utils/progress';
 import { UserSettings } from '../utils/storage';
 import soundEngine from '../audio/SoundEngine';
 
@@ -7,6 +10,8 @@ interface SettingsModalProps {
   onClose: () => void;
   settings: UserSettings;
   onUpdateSettings: (newSettings: Partial<UserSettings>) => void;
+  /** Opened from the menu of the website: with the daily goal. */
+  site?: boolean;
 }
 
 export const SettingsModal: React.FC<SettingsModalProps> = ({
@@ -14,7 +19,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onClose,
   settings,
   onUpdateSettings,
+  site = false,
 }) => {
+  const [goal, setGoal] = useState(() => loadProgress().goal);
   if (!isOpen) return null;
 
   const handleSfxChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -45,7 +52,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         <div className="modal-header">
           <div className="modal-title-row">
             <Sliders size={22} className="text-cyan" />
-            <h2 id="settings-title" className="modal-title">Audio & Visual Settings</h2>
+            <h2 id="settings-title" className="modal-title">{site ? 'Settings' : 'Audio & Visual Settings'}</h2>
           </div>
           <button className="modal-close-btn" onClick={onClose} aria-label="Close Settings">
             <X size={20} />
@@ -53,6 +60,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         </div>
 
         <div className="modal-body">
+          {site && <>
+            <div className="setting-row setting-toggle-row">
+              <label className="setting-info" htmlFor="site-goal"><span className="setting-name">Daily goal</span><span className="setting-desc">How long you want to type every day</span></label>
+              <select id="site-goal" value={goal} onChange={e => { const minutes = +e.target.value; setGoal(minutes); storeProgress({ ...loadProgress(), goal: minutes }); showProgress(); }}>{[5, 10, 15, 30, 60].map(m => <option key={m} value={m}>{m} minutes</option>)}</select>
+            </div>
+            <h3 className="site-settings-part">Cosmic Keys</h3>
+          </>}
           {/* 1. Master Audio Mute */}
           <div className="setting-row setting-toggle-row">
             <div className="setting-info">

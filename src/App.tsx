@@ -40,7 +40,7 @@ import { EventsPopup } from './components/EventsPopup';
 import { ShowcaseColumn } from './components/ShowcaseColumn';
 import { homeIsBehind, isGameEntry, openGameEntry, resetToHomeEntry, startsInGame } from './utils/homePage';
 import { eventsSeenThisVisit, markEventsSeen } from './utils/eventsSeen';
-import { takeMenuAction } from './utils/menuAction';
+import { backToAskingPage, takeMenuAction } from './utils/menuAction';
 import { takeNextGame } from './utils/nextGame';
 import { PlayerLinks } from './components/PlayerLinks';
 import { PlayerPanel } from './components/PlayerPanel';
@@ -56,6 +56,8 @@ import { WelcomeModal } from './components/WelcomeModal';
 import { getSupabaseClient } from './utils/supabaseClient';
 
 const MENU_ACTION = takeMenuAction();
+let askedByPage = MENU_ACTION === 'events' || MENU_ACTION === 'settings';
+const doneForPage = () => { if (askedByPage) { askedByPage = false; backToAskingPage(); } };
 
 /** Desktop: words stay clear of the showcase and the wave meter that float over the edges. */
 const SHOWCASE_WIDTH = 124;
@@ -233,7 +235,8 @@ export const App: React.FC = () => {
   const [records, setRecords] = useState(loadRecords);
 
   // App Navigation & Modal States
-  const [eventsOpen, setEventsOpen] = useState(() => !!activePlayer && MENU_ACTION !== 'logout' && (MENU_ACTION === 'events' || !eventsSeenThisVisit()));
+  const [eventsOpen, setEventsOpen] = useState(() => !!activePlayer && MENU_ACTION !== 'logout' && MENU_ACTION !== 'settings' && (MENU_ACTION === 'events' || !eventsSeenThisVisit()));
+  const [siteSettings, setSiteSettings] = useState(MENU_ACTION === 'settings');
   const [clearedWaves, setClearedWaves] = useState(0);
   const [appState, setAppState] = useState<'menu' | 'gameplay'>('menu');
   const [engineState, setEngineState] = useState<GameEngineState>('idle');
@@ -555,7 +558,7 @@ export const App: React.FC = () => {
 
   const closeEvents = () => {
     markEventsSeen();
-    setEventsOpen(false);
+    setEventsOpen(false); doneForPage();
   };
 
   const openCosmicKeys = (section?: 'leaderboard') => cover('Opening Cosmic Keys…', () => {
@@ -864,6 +867,7 @@ export const App: React.FC = () => {
       {logoutError && <div className="session-error" role="alert">{logoutError}</div>}
       {sessionEnded && <SessionEndedPopup reason={sessionEnded} onClose={() => { clearSessionEnd(); setSessionEnded(null); }} />}
       <EventsPopup open={eventsOpen && !!activePlayer} playerId={activePlayer?.id} onClose={closeEvents} />
+      {showHome && <div className="site-settings"><SettingsModal site isOpen={siteSettings} onClose={() => { setSiteSettings(false); doneForPage(); }} settings={settings} onUpdateSettings={handleUpdateSettings} /></div>}
       {/* Name Entry Welcome & Profile Switching Screen */}
       <WelcomeModal
         isMuted={settings.isMuted}
@@ -880,6 +884,7 @@ export const App: React.FC = () => {
         onOpenCosmicKeys={openCosmicKeys}
         onOpenGame={openGame}
         onOpenEvents={() => setEventsOpen(true)}
+        onOpenSettings={() => setSiteSettings(true)}
         onLogout={handleLogout}
         onSavePlayerAndStart={(profile) => {
           const nextGame = takeNextGame();
