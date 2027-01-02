@@ -7,9 +7,25 @@ a:focus-visible,button:focus-visible,.kb-wrap:focus-visible,select:focus-visible
 .in{width:min(1080px,100% - 40px);margin-inline:auto}
 .sk-strip+main{padding-top:58px}
 .in-lesson .sk-strip,.in-lesson h1,.in-lesson .lead,.in-lesson .under,.in-lesson .faq{display:none}
-.in-lesson .sk-top.sk-tall .sk-in{padding:10px 0}.in-lesson .sk-home{display:none}.in-lesson main{padding-top:16px}.in-lesson .test{margin-top:0;padding:14px 22px 18px}
-.in-lesson .test-text{height:112px;margin:10px 0 4px}.in-lesson .kb-wrap{margin:8px 0 0;padding:10px;border:0;background:none}
-.in-lesson .kb{width:max-content;min-width:0;margin-inline:auto}.in-lesson .key{height:54px;flex-basis:58px}
+.in-lesson .sk-top{display:none}.in-lesson main{padding:14px 0 30px}.in-lesson .test{margin-top:0;padding:10px 22px 12px}
+.in-lesson .test-text{height:108px;margin:8px 0 2px}.in-lesson .test-next{min-height:38px}
+.lesson-tools{display:flex;gap:8px;margin-left:auto}.lesson-tools+.test-nums{margin-left:0}
+.lesson-tools button{min-height:40px;padding:0 14px;border:1px solid #35588a;border-radius:8px;background:#0f2a52;color:#e4effc;font:inherit;font-size:15px;cursor:pointer}.lesson-tools button:hover{background:#1a3d70}
+.coach{display:flex;align-items:center;justify-content:center;gap:28px;height:156px;cursor:text}
+.buddy{flex:none;width:118px;height:118px}
+.say{position:relative;min-width:min(430px,100%);padding:12px 28px 14px;border-radius:16px;background:#f3f8ff;color:#14294a;text-align:center}
+.say:before{content:"";position:absolute;left:-15px;top:50%;border:9px solid transparent;border-left:0;border-right:17px solid #f3f8ff;transform:translateY(-50%)}
+.say p{max-width:none;margin:0}.say p:first-child:first-letter{text-transform:uppercase}
+.say .press{margin:6px 0 9px;font-size:30px;font-weight:800;line-height:1.5}.say .press span{font-size:34px}
+.say kbd{min-width:48px;margin:0 4px;padding:0 12px;border-color:#123a73;border-bottom-width:4px;border-radius:9px;background:#fff;color:#123a73;font:800 27px/44px system-ui,'Segoe UI',sans-serif}
+.dots{display:flex;justify-content:center;gap:8px}.dots i{width:12px;height:12px;border-radius:50%;background:#c6d6ea}.dots .on{background:#1f9d61}
+.board{max-width:860px;margin:2px auto 0;overflow-x:auto}.board svg{display:block;width:100%;min-width:640px;height:auto;max-height:calc(100dvh - 268px);font-family:system-ui,'Segoe UI','Nirmala UI','Noto Sans Devanagari',sans-serif}
+.keys rect{fill:#10264a;stroke:#3b5f92;stroke-width:1.5}.keys .on{fill:#ff9f43;stroke:#ffd3a3}.bump{stroke:#8fb0da;stroke-width:3;stroke-linecap:round}
+.labels{pointer-events:none}.labels text{fill:#fff;font-size:17px;font-weight:600}.labels .c{text-anchor:middle}.labels .e{text-anchor:end}
+.labels .big{font-size:20px;font-weight:700}.labels .w{fill:#b9cdea;font-size:12px;font-weight:500}.labels .up{fill:#ffdc94;font-size:15px}.labels .low{font-size:17px}.labels [lang].up{font-size:17px}.labels [lang].low{font-size:20px}
+.labels .on text{fill:#1a1206}
+.skin{opacity:.66}.f{fill:url(#skin)}.edge{fill:#5d3520;stroke:#5d3520;stroke-width:3.2;stroke-linejoin:round}.line{fill:none;stroke:#a06a48;stroke-width:1.6;stroke-linecap:round}.nail{fill:#f7d9c6}
+.hot{visibility:hidden;opacity:.88}.hot.on{visibility:visible}.no-hands .hands{display:none}
 #lessons{display:grid;grid-template-columns:270px minmax(0,1fr);gap:34px;align-items:start}
 .course-tabs{display:grid;gap:10px}
 .course-tabs a{position:relative;display:grid;gap:1px;padding:13px 16px 17px;overflow:hidden;border:1px solid #294a78;border-radius:10px;background:#0a1e3f;color:#fff;text-decoration:none}
@@ -23,9 +39,6 @@ a:focus-visible,button:focus-visible,.kb-wrap:focus-visible,select:focus-visible
 .go{display:grid;place-items:center;min-height:40px;border-radius:8px;background:#1a3a69;font-weight:700;font-size:15px}.next .go{background:#ff9f43;color:#1a1206}
 .lesson-top{display:flex;align-items:center;gap:10px 24px}.lesson-top h2{margin:0;font-size:22px}.lesson-top p{margin:0;color:#b9cde6;font-size:14px}.lesson-top>a{display:inline-flex;align-items:center;min-height:44px;white-space:nowrap}
 .lesson-bar{height:6px;margin-top:8px;overflow:hidden;border-radius:3px;background:#1d3a66}.lesson-bar i{display:block;width:0;height:100%;background:#ff9f43}
-.in-lesson .key .up{right:auto;left:7px;top:-2px;font-size:17px}.in-lesson .key .low{font-size:21px;bottom:-1px}.in-lesson .plain .key .low{bottom:0;left:0;font-size:20px}
-.key.on{border-color:#ffcf96;background:#ff9f43;color:#1a1206}.key.on small,.key.on span{color:#1a1206}
-.plain .key small{display:none}.plain .key .low{right:0;left:0;bottom:0;top:0;display:grid;place-items:center;text-transform:uppercase;font-weight:600}
 .stars{margin:0 auto;font-size:44px;line-height:1.2}
 .row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}.play.quiet{background:#1f3d6b}.play.quiet:hover{background:#2a5088}
 .progress{display:grid;grid-template-columns:230px minmax(0,1fr);gap:26px;align-items:start;margin-top:22px}
@@ -99,7 +112,7 @@ html{font-size:16px}.in{width:calc(100% - 32px)}main{padding-top:24px}
 .sk-strip+main{padding-top:26px}#lessons,.progress{grid-template-columns:minmax(0,1fr);gap:20px}.course-tabs{grid-template-columns:1fr 1fr}.course-tabs a{padding:10px 12px 15px}
 .lesson-list a{grid-template-columns:22px minmax(0,1fr) auto 66px;gap:8px;padding:6px 8px 6px 10px}.ti{font-size:16px}.st{letter-spacing:0;font-size:14px}
 .side{display:flex;overflow-x:auto;gap:6px;margin-inline:-16px;padding:0 16px 6px}.side a{flex:none;padding:0 14px;border:1px solid #294a78;border-radius:8px;min-height:44px}.panel{min-height:0;padding:18px 16px 20px}.meters{grid-template-columns:1fr}.badges{grid-template-columns:1fr 1fr}
-.lesson-top{flex-wrap:wrap}.in-lesson .test{padding:10px 14px 14px}.in-lesson .key{flex-basis:50px}
+.lesson-top{flex-wrap:wrap}.in-lesson .test{padding:10px 14px 14px}.lesson-tools{margin:0}.coach{height:auto;min-height:150px;gap:14px}.buddy{width:64px;height:64px}.say{min-width:0;flex:1;padding:12px 12px 14px}.say .press{font-size:21px}.say .press span{font-size:25px}.say kbd{min-width:36px;padding:0 8px;font-size:20px;line-height:34px}.board svg{max-height:none}
 .hero{grid-template-columns:1fr;gap:22px}.hero .pic{order:-1}.hero .play{width:100%}
 h2{margin-top:38px;font-size:22px}.lead{font-size:17px}
 .test{margin-inline:-6px;padding:16px}.test-nums{margin-left:0;width:100%;justify-content:space-between}.test-text{height:150px;font-size:22px;line-height:2.2}

@@ -1,7 +1,7 @@
 import { FULL, HALF, INSCRIPT, PHONETIC, SIGN, VOWEL, WHOLE } from '../express/keys';
 
-const ROWS = ['`1234567890-=', 'qwertyuiop[]\\', "asdfghjkl;'", 'zxcvbnm,./'];
-const SHIFTED = ['~!@#$%^&*()_+', 'QWERTYUIOP{}|', 'ASDFGHJKL:"', 'ZXCVBNM<>?'];
+export const ROWS = ['`1234567890-=', 'qwertyuiop[]\\', "asdfghjkl;'", 'zxcvbnm,./'];
+export const SHIFTED = ['~!@#$%^&*()_+', 'QWERTYUIOP{}|', 'ASDFGHJKL:"', 'ZXCVBNM<>?'];
 
 /** Turns "letter -> key" maps into "key -> letter". Only letters typed with one key are kept. */
 function byKey(...maps: Record<string, string>[]): Record<string, string> {

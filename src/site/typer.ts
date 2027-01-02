@@ -9,6 +9,8 @@ export function createTyper(o: { root: HTMLElement; text: HTMLElement; next: HTM
   let words: (Item & { el: HTMLElement })[] = [], at = 0, key = 0, layout: Layout = 'qwerty', guide = false, on = false;
   const t = {
     right: 0, wrong: 0, started: false,
+    /** Which word is being typed, and which key of it. */
+    get place() { return [at, key] as const; },
     /** The key that comes next, or a space. */
     get wants() { const w = words[at]; return w ? w.strokes[key]?.key ?? ' ' : ''; },
     add(items: Item[]) { for (const item of items) { const el = document.createElement('span'); el.className = 'w'; el.textContent = item.parts.join(''); o.text.append(el); words.push({ ...item, el }); } },
