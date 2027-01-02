@@ -47,6 +47,7 @@ export function Home({ save, profile: p, online, muted, onMute, go }: { save: Sa
     <header className="homebar">
       <button type="button" className="chip" onClick={() => { play.click(); go('player'); }}><Portrait look={p.look} /><span><strong>{p.name}</strong><small>Change fighter</small></span></button>
       <span className="live">{online === null ? <><Spinner />Connecting…</> : <><i />{online}<span>online</span></>}</span>
+      <Btn kind="round" label="SkillType home page" onClick={() => window.location.assign('/')}><Icon name="home" /></Btn>
       <Btn kind="round" label={muted ? 'Turn sound on' : 'Mute sound'} onClick={onMute}><Icon name={muted ? 'mute' : 'sound'} /></Btn>
     </header>
     <main className="menu">

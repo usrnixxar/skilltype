@@ -7,13 +7,14 @@ import { referralUrl } from '../utils/referral';
 interface PlayerLinksProps {
   player: PlayerProfile | null;
   onLogout: () => void;
+  onHome: () => void;
   onOpenEvents: () => void;
   /** Phone menu: the name is already in the bar, and Logout goes last. */
   asMenu?: boolean;
 }
 
 /** Name, logout, referral and events as plain links: in the game corner on desktop, in the top bar menu on phones. */
-export function PlayerLinks({ player, onLogout, onOpenEvents, asMenu = false }: PlayerLinksProps) {
+export function PlayerLinks({ player, onLogout, onHome, onOpenEvents, asMenu = false }: PlayerLinksProps) {
   const [copied, setCopied] = useState(false);
   const [opening, setOpening] = useState(false);
   if (!player) return null;
@@ -30,6 +31,7 @@ export function PlayerLinks({ player, onLogout, onOpenEvents, asMenu = false }: 
     <nav className="player-links" aria-label="Player">
       {!asMenu && <span className="player-links-name" title={player.name}>{player.name}</span>}
       {!asMenu && logout}
+      <button type="button" onClick={onHome}>Home</button>
       <button type="button" onClick={() => { setOpening(true); window.location.assign(FIGHTER_PATH); }}>Typing Fighter</button>
       {opening && <LoadingScreen label="Opening Typing Fighter…" />}
       <button type="button" onClick={() => void refer()} title="Copy invitation link" aria-live="polite">{copied ? 'Link copied!' : 'Refer and win'}</button>

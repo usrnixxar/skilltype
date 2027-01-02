@@ -1,4 +1,4 @@
-/* Home page before login: header, three games, footer links and the login popup. */
+/* Home page: header, three games, footer links and the login popup. */
 .skilltype-landing .landing-shell { position: relative; isolation: isolate; min-height: 100%; box-sizing: border-box; display: flex; flex-direction: column; }
 
 /* Header */
@@ -12,6 +12,10 @@
 .skilltype-landing .landing-login-buttons button:hover { border-color: #36d9ff; background: #0d3357; }
 .skilltype-landing .landing-login-buttons .is-primary { border-color: #22b8ff; background: #0569d6; color: #fff; }
 .skilltype-landing .landing-login-buttons .is-primary:hover { background: #0b7cf2; }
+
+.skilltype-landing .landing-player { display: inline-flex; align-items: center; gap: 8px; min-width: 0; max-width: 240px; padding: 0 6px; color: #fff; font-size: 15px; font-weight: 600; }
+.skilltype-landing .landing-player svg { flex: none; color: #7fd6ff; }
+.skilltype-landing .landing-player span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* Games: cards share the free height, and their width follows it. */
 .skilltype-landing .landing-games { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center; gap: clamp(14px, 2.6vh, 26px); padding: clamp(10px, 2vh, 28px) clamp(14px, 2.4vw, 36px); }
@@ -56,6 +60,7 @@
   .skilltype-landing .landing-brand-image, .skilltype-landing .landing-sound-toggle { width: 44px; height: 44px; }
   .skilltype-landing .landing-login-buttons { flex: 1 0 100%; }
   .skilltype-landing .landing-login-buttons button { flex: 1; min-width: 0; padding: 0 8px; }
+  .skilltype-landing .landing-player { flex: 1.6; }
   .skilltype-landing .landing-games { justify-content: flex-start; gap: 12px; padding: 8px 14px 16px; }
   .skilltype-landing .landing-games h2 { font-size: 20px; text-align: left; }
   .skilltype-landing .landing-game-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }

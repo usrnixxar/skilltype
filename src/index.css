@@ -2892,7 +2892,7 @@ kbd {
 .login-choice:focus-visible { outline: 2px solid #00f0ff; outline-offset: 3px; }
 .player-enrollment { display: block; flex-basis: 100%; width: 100%; color: #93b9cf; font: 10px/1.5 ui-monospace, monospace; letter-spacing: .2px; }
 .col-player { flex-wrap: wrap; }
-.session-error { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #431b29; color: white; padding: 14px 20px; z-index: 999; border-radius: 8px; }
+.session-error { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #431b29; color: white; padding: 14px 20px; z-index: 1200; border-radius: 8px; }
 
 
 /* Anti-cheat flagged accounts */
@@ -3585,7 +3585,7 @@ body:has(.admin-image-modal[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .session-ended[open] { animation: none; } }
 
 /* Events: a pile of squares, each about 30% of the screen. */
-.events-backdrop { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: #02040dc7; }
+.events-backdrop { position: fixed; inset: 0; z-index: 1100; display: grid; place-items: center; padding: 16px; background: #02040dc7; }
 .events-pile { display: grid; place-items: center; margin-bottom: 32px; animation: eventsIn .28s ease-out; }
 /* --w is the width the shape would like; --h keeps image and caption inside the screen. */
 .events-popup {
@@ -3612,7 +3612,7 @@ body:has(.admin-image-modal[open]) { overflow: hidden; }
 .winner-stats div { flex: 1 1 0; min-width: 0; padding: 2.400cqw 1cqw; border-radius: 3.500cqw; background: #050c1fb8; }
 .winner-stats dt { font-size: max(12px, 3.700cqw); color: #c3d3ee; }
 .winner-stats dd { margin: 0; font-size: clamp(19px, 7.400cqw, 36px); line-height: 1.250; font-weight: 800; color: #ffd166; font-variant-numeric: tabular-nums; }
-.winner-confetti { position: fixed; inset: 0; z-index: 70; width: 100vw; height: 100vh; pointer-events: none; }
+.winner-confetti { position: fixed; inset: 0; z-index: 1110; width: 100vw; height: 100vh; pointer-events: none; }
 /* A phone held sideways: trophy on the left, words on the right. */
 @media (max-height: 480px) {
   .events-popup:has(.winner-card) { --ratio: 1.9; --w: 560px; --h: calc(100dvh - 90px); }

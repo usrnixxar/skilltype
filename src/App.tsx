@@ -38,8 +38,9 @@ import { WaveTarget } from './components/WaveTarget';
 import { GameStatsBar } from './components/GameStatsBar';
 import { EventsPopup } from './components/EventsPopup';
 import { ShowcaseColumn } from './components/ShowcaseColumn';
+import { isGameEntry, openGameEntry, resetToHomeEntry } from './utils/homePage';
 import { eventsSeenThisVisit, markEventsSeen } from './utils/eventsSeen';
-import { takeNextGame } from './utils/nextGame';
+import { FIGHTER_PATH, takeNextGame } from './utils/nextGame';
 import { PlayerLinks } from './components/PlayerLinks';
 import { PlayerPanel } from './components/PlayerPanel';
 import { MobileInputHelper } from './components/MobileInputHelper';
@@ -77,6 +78,9 @@ export const App: React.FC = () => {
   // Player profile for this page only; a reload requires login
   const [activePlayer, setActivePlayer] = useState<PlayerProfile | null>(loadActivePlayer);
   const [welcomeModalOpen, setWelcomeModalOpen] = useState(false);
+  // Players choose a game on the home page, also after logging in.
+  const [atHome, setAtHome] = useState(() => !isGameEntry());
+  const showHome = atHome || !activePlayer;
 
   const [sessionEnded, setSessionEnded] = useState<SessionEnd | null>(readSessionEnd);
   const [logoutError, setLogoutError] = useState('');
@@ -92,7 +96,8 @@ export const App: React.FC = () => {
       retryPayloadRef.current = null;
       activeSessionIdRef.current = generateUuid();
       setActivePlayer(null); setAppState('menu'); setModalOpen('none');
-      setSaveError(null); setIsSavingRun(false); setWelcomeModalOpen(true);
+      setSaveError(null); setIsSavingRun(false); setWelcomeModalOpen(false);
+      resetToHomeEntry(); setAtHome(true); setEventsOpen(false);
     } catch (error) { setLogoutError(error instanceof Error ? error.message : 'Logout failed. Please retry.'); }
     finally { setLoggingOut(false); }
   };
@@ -115,7 +120,7 @@ export const App: React.FC = () => {
       setIsSavingRun(false);
       setLogoutError('');
       setSessionEnded(sessionEndReason(activePlayer));
-      setWelcomeModalOpen(true);
+      resetToHomeEntry(); setAtHome(true); setEventsOpen(false);
     };
 
     const checkSession = async () => {
@@ -195,7 +200,7 @@ export const App: React.FC = () => {
         setModalOpen('none');
         setSaveError(null);
         setSessionEnded(sessionEndReason(activePlayer));
-        setWelcomeModalOpen(true);
+        resetToHomeEntry(); setAtHome(true); setEventsOpen(false);
         return;
       }
 
@@ -212,7 +217,7 @@ export const App: React.FC = () => {
   const [records, setRecords] = useState(loadRecords);
 
   // App Navigation & Modal States
-  const [eventsOpen, setEventsOpen] = useState<'login' | 'card' | null>(() => (activePlayer && !eventsSeenThisVisit() ? 'card' : null));
+  const [eventsOpen, setEventsOpen] = useState(() => !!activePlayer && !eventsSeenThisVisit());
   const [clearedWaves, setClearedWaves] = useState(0);
   const [appState, setAppState] = useState<'menu' | 'gameplay'>('menu');
   const [engineState, setEngineState] = useState<GameEngineState>('idle');
@@ -484,7 +489,7 @@ export const App: React.FC = () => {
         modalOpen !== 'none' ||
         appState !== 'gameplay' ||
         welcomeModalOpen ||
-        (!activePlayer)
+        showHome
       ) {
         return;
       }
@@ -502,7 +507,7 @@ export const App: React.FC = () => {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [modalOpen, appState, welcomeModalOpen, activePlayer, isMobile, isKeyboardCheckOpen, withKeyboard]);
+  }, [modalOpen, appState, welcomeModalOpen, showHome, isMobile, isKeyboardCheckOpen, withKeyboard]);
 
   // --- Actions ---
 
@@ -535,10 +540,25 @@ export const App: React.FC = () => {
 
   const closeEvents = () => {
     markEventsSeen();
-    const startGame = eventsOpen === 'login' && appState === 'menu';
-    setEventsOpen(null);
-    if (startGame) startArcadeGame();
+    setEventsOpen(false);
   };
+
+  const openCosmicKeys = (section?: 'leaderboard') => {
+    openGameEntry();
+    setAtHome(false);
+    if (section && isMobileLayout) window.setTimeout(() => leaderboardRef.current?.scrollIntoView({ behavior: 'smooth' }), 100);
+  };
+  const openFighter = () => { setOpeningFighter(true); window.location.assign(FIGHTER_PATH); };
+  const goHome = () => { if (isGameEntry()) window.history.back(); else setAtHome(true); };
+  useEffect(() => {
+    const onHistory = () => {
+      const home = !isGameEntry();
+      if (home) { engineRef.current?.reset(); cancelKeyboardCheck(); setAppState('menu'); setModalOpen('none'); }
+      setAtHome(home);
+    };
+    window.addEventListener('popstate', onHistory);
+    return () => window.removeEventListener('popstate', onHistory);
+  }, [cancelKeyboardCheck]);
 
   const startPracticeGame = (practiceConfig: {
     category: WordCategory;
@@ -630,13 +650,13 @@ export const App: React.FC = () => {
   const showWaveTarget = appState === 'gameplay' && currentMode === 'arcade';
 
   return (
-    <div className={`skilltype-app${!activePlayer ? ' login-required' : ''} is-${appState}${showWaveTarget ? ' has-wave-target' : ''}`} id="skilltype-root">
+    <div className={`skilltype-app${showHome ? ' login-required' : ''} is-${appState}${showWaveTarget ? ' has-wave-target' : ''}`} id="skilltype-root">
       {/* Desktop: game on the left, leaderboard on the right */}
-      <div className="skilltype-layout-container" aria-hidden={!activePlayer || undefined}>
+      <div className="skilltype-layout-container" aria-hidden={showHome || undefined}>
         {/* Phones: player strip above the game. Desktop shows it inside the game header. */}
         {isMobileLayout && (
           <aside className="skilltype-side-column skilltype-left-column">
-            <PlayerPanel activePlayer={activePlayer} onChangePlayer={handleLogout} onOpenEvents={() => setEventsOpen('card')} />
+            <PlayerPanel activePlayer={activePlayer} onChangePlayer={handleLogout} onHome={goHome} onOpenEvents={() => setEventsOpen(true)} />
           </aside>
         )}
 
@@ -677,7 +697,7 @@ export const App: React.FC = () => {
                 handleUpdateSettings({ isMuted: next });
               }}
             >
-              {!isMobileLayout && <PlayerLinks player={activePlayer} onLogout={handleLogout} onOpenEvents={() => setEventsOpen('card')} />}
+              {!isMobileLayout && <PlayerLinks player={activePlayer} onLogout={handleLogout} onHome={goHome} onOpenEvents={() => setEventsOpen(true)} />}
             </Header>
             {!isMobileLayout && <ShowcaseColumn />}
 
@@ -818,7 +838,7 @@ export const App: React.FC = () => {
       {openingFighter && <LoadingScreen label="Opening Typing Fighter…" late={false} />}
       {logoutError && <div className="session-error" role="alert">{logoutError}</div>}
       {sessionEnded && <SessionEndedPopup reason={sessionEnded} onClose={() => { clearSessionEnd(); setSessionEnded(null); }} />}
-      <EventsPopup open={eventsOpen !== null && !!activePlayer} playerId={activePlayer?.id} onClose={closeEvents} />
+      <EventsPopup open={eventsOpen && !!activePlayer} playerId={activePlayer?.id} onClose={closeEvents} />
       {/* Name Entry Welcome & Profile Switching Screen */}
       <WelcomeModal
         isMuted={settings.isMuted}
@@ -828,10 +848,12 @@ export const App: React.FC = () => {
           handleUpdateSettings({ isMuted: next });
           if (!next) soundEngine.startMusic();
         }}
-        isOpen={welcomeModalOpen || (!activePlayer)}
+        isOpen={welcomeModalOpen || showHome}
         activePlayer={activePlayer}
-        canClose={activePlayer !== null}
-        onClose={() => setWelcomeModalOpen(false)}
+        onOpenCosmicKeys={openCosmicKeys}
+        onOpenFighter={openFighter}
+        onOpenEvents={() => setEventsOpen(true)}
+        onLogout={handleLogout}
         onSavePlayerAndStart={(profile) => {
           const nextGame = takeNextGame();
           if (nextGame) { saveActivePlayer(profile); setOpeningFighter(true); window.location.assign(nextGame); return; }
@@ -841,8 +863,9 @@ export const App: React.FC = () => {
 
           setModalOpen('none');
           setSaveError(null);
-          // Also shown after a login. The game starts when it closes.
-          setEventsOpen('login');
+          // The player stays on the home page and picks a game there.
+          resetToHomeEntry(); setAtHome(true);
+          setEventsOpen(true);
         }}
       />
     </div>

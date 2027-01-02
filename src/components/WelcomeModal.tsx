@@ -22,23 +22,25 @@ interface WelcomeModalProps {
   isOpen: boolean;
   activePlayer: PlayerProfile | null;
   onSavePlayerAndStart: (profile: PlayerProfile) => void;
-  onClose?: () => void;
-  canClose?: boolean;
+  onOpenCosmicKeys: (section?: 'leaderboard') => void;
+  onOpenFighter: () => void;
+  onOpenEvents: () => void;
+  onLogout: () => void;
   isMuted: boolean;
   onToggleMute: () => void;
 }
-export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer, onSavePlayerAndStart, isMuted, onToggleMute }) => {
+export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer, onSavePlayerAndStart, onOpenCosmicKeys, onOpenFighter, onOpenEvents, onLogout, isMuted, onToggleMute }) => {
   const dialogRef = useRef<HTMLDivElement>(null);
   const visible = isOpen && !activePlayer;
   useEffect(() => {
-    if (!visible) return;
+    if (!isOpen) return;
     const bodyOverflow = document.body.style.overflow;
     const htmlOverflow = document.documentElement.style.overflow;
     document.body.style.overflow = 'hidden';
     document.documentElement.style.overflow = 'hidden';
     dialogRef.current?.querySelector<HTMLButtonElement>('button')?.focus();
     return () => { document.body.style.overflow = bodyOverflow; document.documentElement.style.overflow = htmlOverflow; };
-  }, [visible]);
+  }, [isOpen]);
   const [kind, setKind] = useState<LoginKind>('student');
   const [popup, setPopup] = useState<LoginPopup | null>(null);
   const openerRef = useRef<HTMLElement | null>(null);
@@ -56,7 +58,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
   const [dob, setDob] = useState('');
   const [pendingGuestName, setPendingGuestName] = useState('');
   const [pendingGuestDob, setPendingGuestDob] = useState('');
-  useEffect(() => { if (isOpen) { setPopup(null); setKind('student'); setName(''); setPin('');setShowPin(false); setError(''); setGuestMode('login'); setDob(''); setPendingGuestName(''); setPendingGuestDob('');; } }, [isOpen]);
+  useEffect(() => { if (isOpen) { setPopup(null); setKind('student'); setName(''); setPin('');setShowPin(false); setError(''); setGuestMode('login'); setDob(''); setPendingGuestName(''); setPendingGuestDob('');; } }, [isOpen, activePlayer?.id]);
   useEffect(() => {
     if (!visible) return;
     let cancelled = false;
@@ -102,9 +104,9 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
     (field ?? panelRef.current)?.focus();
     return () => openerRef.current?.focus();
   }, [visible, popupOpen]);
-  if (!isOpen || activePlayer) return null;
-  const openLogin = (loginKind: LoginKind, title?: string, nextGame: string | null = null) => {
-    setNextGame(nextGame);
+  if (!isOpen) return null;
+  const openLogin = (loginKind: LoginKind, title?: string) => {
+    setNextGame(null);
     openerRef.current = document.activeElement as HTMLElement | null;
     setKind(loginKind); setGuestMode('login'); setName(''); setPin(''); setShowPin(false); setDob(''); setError('');
     setPopup({ title });
@@ -198,16 +200,22 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
         <h1 className="landing-name">SkillType</h1>
         <button type="button" className="landing-sound-toggle" onClick={onToggleMute} aria-label={isMuted ? "Unmute sound" : "Mute sound"} aria-pressed={isMuted} title={isMuted ? "Unmute sound" : "Mute sound"}>{isMuted ? <VolumeX size={20}/> : <Volume2 size={20}/>}</button>
         <div className="landing-login-buttons">
+          {activePlayer ? <>
+          <span className="landing-player" title={activePlayer.name}><User size={19} aria-hidden="true"/><span>{activePlayer.name}</span></span>
+          <button type="button" onClick={onOpenEvents} aria-haspopup="dialog">Events</button>
+          <button type="button" onClick={onLogout}>Logout</button>
+          </> : <>
           <button type="button" className="is-primary" onClick={() => openLogin('student')} aria-haspopup="dialog"><GraduationCap size={19} aria-hidden="true"/>Student Login</button>
           <button type="button" onClick={() => openLogin('guest')} aria-haspopup="dialog"><User size={19} aria-hidden="true"/>Guest Login</button>
+          </>}
         </div>
       </header>
       <main className="landing-games">
         <h2>Choose your game</h2>
         <div className="landing-game-grid">
           {GAMES.map((game, index) => (
-            <button key={index} type="button" className="landing-game" disabled={!game.ready} aria-haspopup="dialog"
-              onClick={() => openLogin('student', `Log in to play ${game.name}`, game.path)}>
+            <button key={index} type="button" className="landing-game" disabled={!game.ready} aria-haspopup={activePlayer ? undefined : 'dialog'}
+              onClick={() => { if (!activePlayer) openLogin('student', `Log in to play ${game.name}`); else if (game.path) onOpenFighter(); else onOpenCosmicKeys(); }}>
               <img src={game.image} alt="" draggable={false} />
               <span className="landing-game-text"><strong>{game.name}</strong><small>{game.note}</small></span>
               {game.ready && <span className="landing-game-play">Play<ArrowRight size={17} aria-hidden="true"/></span>}
@@ -219,14 +227,14 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
         <p className="landing-tagline">Type Fast. Play Smart. <em>Win Rewards.</em></p>
         <nav aria-label="SkillType">
           {['Improve WPM', 'Leaderboard', 'Weekly Rewards'].map(link => (
-            <button key={link} type="button" onClick={() => openLogin('student', `Log in to see ${link === 'Improve WPM' ? 'your WPM' : link}`)} aria-haspopup="dialog">{link}</button>
+            <button key={link} type="button" onClick={() => { if (activePlayer) onOpenCosmicKeys(link === 'Improve WPM' ? undefined : 'leaderboard'); else openLogin('student', `Log in to see ${link === 'Improve WPM' ? 'your WPM' : link}`); }} aria-haspopup={activePlayer ? undefined : 'dialog'}>{link}</button>
           ))}
         </nav>
         <p className="landing-description">Improve your typing speed, challenge your friends, climb the leaderboard, and unlock your potential — all while having fun!</p>
         <p className="landing-powered">POWERED BY SKILLENCE ACADEMY</p>
       </footer>
     </div>
-    {popup && <div className="landing-popup-layer" onMouseDown={event => { if (event.target === event.currentTarget) closeLogin(); }}>
+    {popup && !activePlayer && <div className="landing-popup-layer" onMouseDown={event => { if (event.target === event.currentTarget) closeLogin(); }}>
           <div ref={panelRef} className="welcome-modal-content landing-login-panel" role="dialog" aria-modal="true" aria-labelledby="login-popup-title" tabIndex={-1}>
             <div className="landing-popup-head"><h2 id="login-popup-title">{popupTitle}</h2>
               <button type="button" onClick={closeLogin} disabled={busy} aria-label="Close"><X size={22} aria-hidden="true"/></button></div>
@@ -237,7 +245,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
               </div>
               <p className="landing-form-note">This name appears on the leaderboard. You can set it only once.</p>
               {error && <div className="form-error-msg" role="alert">{error}</div>}
-              <button type="submit" className="btn btn-primary btn-welcome-start" disabled={busy}><span>{busy ? <><Spinner />Please wait…</> : 'Save & Play'}</span>{!busy && <ArrowRight size={20}/>}</button>
+              <button type="submit" className="btn btn-primary btn-welcome-start" disabled={busy}><span>{busy ? <><Spinner />Please wait…</> : 'Save & Continue'}</span>{!busy && <ArrowRight size={20}/>}</button>
               <div className="landing-switch"><button type="button" disabled={busy} onClick={() => { setGoogleProfile(null); setName(''); setError(''); }}>Use another login</button></div>
             </form> : <>
             {popup.title && <div className="login-choices" aria-label="Login type">
@@ -258,7 +266,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
               {kind === 'guest' && (guestMode === 'create' || guestMode === 'forgot') && <div className="form-group"><label htmlFor="guest-dob" className="form-label">Date of Birth</label><input id="guest-dob" className="text-input player-name-input" type="date" value={dob} onChange={e=>setDob(e.target.value)} required disabled={busy} autoComplete="bday" /></div>}
               <p className="landing-form-note">{kind === 'guest' ? 'Use your name and 6-digit PIN to access the same account anytime. Keep your PIN private.' : 'Never share your PIN with anyone.'}</p>
               {error && <div className="form-error-msg" role="alert">{error}</div>}
-              <button type="submit" className="btn btn-primary btn-welcome-start" disabled={busy}><span>{busy ? <><Spinner />Please wait…</> : kind === 'guest' && guestMode === 'create' ? 'Create Account' : kind === 'guest' && guestMode === 'forgot' ? 'Change PIN' : 'Login & Play'}</span>{!busy && <ArrowRight size={20}/>}</button>
+              <button type="submit" className="btn btn-primary btn-welcome-start" disabled={busy}><span>{busy ? <><Spinner />Please wait…</> : kind === 'guest' && guestMode === 'create' ? 'Create Account' : kind === 'guest' && guestMode === 'forgot' ? 'Change PIN' : 'Login'}</span>{!busy && <ArrowRight size={20}/>}</button>
             </form>
             {kind === 'student' && <div className="landing-google-separator"><span>OR</span></div>}
             {kind === 'student' && <button type="button" className="landing-google-button" disabled={busy || googleBusy} onClick={async () => {

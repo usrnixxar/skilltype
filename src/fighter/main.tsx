@@ -19,7 +19,8 @@ window.addEventListener('resize', fit);
 const account = loadActivePlayer();
 const toLogin = () => {
   const room = new URLSearchParams(location.search).get('room') ?? '';
-  setNextGame(FIGHTER_PATH + (/^\d{5}$/.test(room) ? `?room=${room}` : ''));
+  // Only a friend's room invite reopens this game after the login.
+  setNextGame(/^\d{5}$/.test(room) ? `${FIGHTER_PATH}?room=${room}` : null);
   location.replace('/?login=fighter');
 };
 if (!account) toLogin();

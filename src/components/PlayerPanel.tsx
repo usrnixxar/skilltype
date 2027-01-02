@@ -10,11 +10,12 @@ import { PlayerProfile } from '../utils/playerProfile';
 interface PlayerPanelProps {
   activePlayer: PlayerProfile | null;
   onChangePlayer: () => void;
+  onHome: () => void;
   onOpenEvents: () => void;
 }
 
 /** Phones: player name, and a full-height drawer from the right with prizes, referral, events, logout and the admin profile. */
-export const PlayerPanel: React.FC<PlayerPanelProps> = ({ activePlayer, onChangePlayer, onOpenEvents }) => {
+export const PlayerPanel: React.FC<PlayerPanelProps> = ({ activePlayer, onChangePlayer, onHome, onOpenEvents }) => {
   const [open, setOpen] = useState(false);
   const openRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -60,6 +61,7 @@ export const PlayerPanel: React.FC<PlayerPanelProps> = ({ activePlayer, onChange
               player={activePlayer}
               asMenu
               onLogout={() => { setOpen(false); onChangePlayer(); }}
+              onHome={() => { setOpen(false); onHome(); }}
               onOpenEvents={() => { setOpen(false); onOpenEvents(); }}
             />
             <AdminProfile variant="card" />
