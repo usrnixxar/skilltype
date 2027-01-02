@@ -3,7 +3,7 @@
 
 /* The header itself is in site/header.css. Here are only the buttons of this page. */
 .skilltype-landing .landing-top, .skilltype-landing .landing-top + div { flex: none; }
-.skilltype-landing .landing-top .sk-in { padding: 12px 0 46px; }
+.skilltype-landing .landing-top .sk-in { padding: 13px 0 45px; }
 .skilltype-landing .sk-login button { display: inline-flex; align-items: center; min-height: 44px; padding: 0 13px; border: 0; border-radius: 8px; background: none; color: #e9f2fd; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; }
 .skilltype-landing .sk-login button:hover { background: #ffffff1c; color: #fff; }
 .skilltype-landing .sk-login button.sk-join { min-height: 42px; padding: 0 20px; background: #ff9f43; color: #1a1206; } .skilltype-landing .sk-login button.sk-join:hover { background: #ffb46b; }

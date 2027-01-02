@@ -185,8 +185,11 @@ function folded(body: string, open: boolean): string {
     const html = box(`<h2>${m[1]}</h2>`, m[2], first); first = false; return html;
   }).join('');
 }
-/** `scripts` are the addresses of the header script and the page's own script. */
-export function renderPage(p: Page, css: string, scripts: string[] = []): string {
+/**
+ * `inline` is the code of the header, which runs before the page is drawn. `scripts` are the page's own script and the
+ * files that it needs: the browser waits for them too, so nothing jumps after the page has appeared.
+ */
+export function renderPage(p: Page, css: string, scripts: string[] = [], inline = ''): string {
   const url = SITE + p.path, hi = p.lang === 'hi';
   const crumbs = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'SkillType', item: SITE + '/' }, { '@type': 'ListItem', position: 2, name: p.h1, item: url }] };
   const game = p.game && { '@context': 'https://schema.org', '@type': ['VideoGame', 'WebApplication'], name: p.game.name, url, description: p.description, image: SITE + p.game.image, inLanguage: p.game.languages, applicationCategory: 'GameApplication', operatingSystem: 'Any', gamePlatform: 'Web browser', offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' } };
@@ -199,13 +202,13 @@ export function renderPage(p: Page, css: string, scripts: string[] = []): string
 <title>${esc(p.title)}</title><meta name="description" content="${esc(p.description)}">
 ${p.hidden ? '<meta name="robots" content="noindex">' : ''}${shareTags(p.path, p.title, p.description)}
 ${json(crumbs)}${game ? json(game) : ''}${article ? json(article) : ''}
-<style>${css}</style></head>
-<body>${header(p.path, p.strip)}<main><div class="in">
+<style>${css}</style>${scripts.slice(1).map(x => `<link rel="modulepreload" href="${x}">`).join('')}${scripts.slice(0, 1).map(x => `<script type="module" src="${x}" blocking="render"></script>`).join('')}</head>
+<body>${header(p.path, p.strip)}${inline && `<script>${inline}</script>`}<main><div class="in">
 ${p.play ? `<div class="hero"><div>${top}<a class="play" href="${p.play.href}">${p.play.label}</a><p class="note">${p.play.note}</p></div><div class="pic"><img src="${p.play.image}" alt="${esc(p.play.alt)}" width="1280" height="800"></div></div>` : top}
 ${p.path === '/typing-lessons/' ? p.body.replace(/<div class="under">([\s\S]*)<\/div>$/, (_, under: string) => `<div class="under">${folded(under, false)}</div>`) : p.article ? p.body : folded(p.body, !p.script)}
 ${p.faq ? `<section class="faq"><h2>${hi ? 'सवाल और जवाब' : 'Questions and answers'}</h2>${p.faq.map(([q, a]) => box(`<h3>${esc(q)}</h3>`, `<p>${esc(a)}</p>`)).join('')}</section>` : ''}
 ${p.after ?? ''}
-</div></main>${FOOTER}${scripts.map(x => `<script type="module" src="${x}"></script>`).join('')}</body></html>
+</div></main>${FOOTER}</body></html>
 `;
 }
 export const notFound = (css: string) => `<!doctype html>

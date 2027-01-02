@@ -5,7 +5,7 @@
 .sk-top{position:relative;overflow:hidden;background:linear-gradient(#0d2f63,#1c5fb4)}
 .sk-sky{position:absolute;inset:0;width:100%;height:100%}
 .sk-top .sk-in{position:relative;display:flex;align-items:center;gap:12px 40px;padding:13px 0}
-.sk-top.sk-tall .sk-in{padding:14px 0 70px}
+.sk-top.sk-tall .sk-in{align-items:flex-start;padding:13px 0 68px}
 .sk-brand{margin-right:auto;line-height:1.2}
 .sk-logo{display:flex;align-items:center;gap:11px;color:#fff;font-size:26px;font-weight:800;line-height:1.1;letter-spacing:-.01em;text-decoration:none}
 .sk-logo img{display:block;flex:none;border-radius:50%;box-shadow:0 0 0 2px #ffffff40}

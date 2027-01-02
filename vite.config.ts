@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { defineConfig, Plugin } from 'vite';
+import { build, defineConfig, Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { HOME, notFound, PAGES, renderPage, shareTags, sitemap } from './src/site/pages';
 // @ts-ignore
@@ -41,9 +41,16 @@ function sitePlugin(): Plugin {
     transformIndexHtml: (html, ctx) => ctx.path !== '/index.html' ? html : html
       .replace('<!--site-head-->', () => `<title>${HOME.title}</title>\n<meta name="description" content="${HOME.description}">\n${shareTags('/', HOME.title, HOME.description)}\n${HOME.data}`)
       .replace('<!--site-plain-->', () => HOME.plain),
-    generateBundle(_, bundle) {
-      const file = (name: string) => `/${Object.values(bundle).find(f => f.type === 'chunk' && f.isEntry && f.name === name)!.fileName}`;
-      for (const p of PAGES) this.emitFile({ type: 'asset', fileName: `${p.path.slice(1)}index.html`, source: renderPage(p, css(), [file(p.script ?? 'header')]) });
+    async generateBundle(_, bundle) {
+      // The header as one small piece of code for the HTML itself.
+      const built = await build({ configFile: false, logLevel: 'silent', publicDir: false, build: { write: false, lib: { entry: 'src/site/header.ts', formats: ['iife'], name: 'skHeader' } } });
+      const inline = (Array.isArray(built) ? built[0] : built as any).output[0].code.trim().replace(/<\/script/g, '<\\/script');
+      const needs = (fileName: string, seen = new Set<string>()): string[] => {
+        const f = bundle[fileName]; if (seen.has(fileName) || f?.type !== 'chunk') return []; seen.add(fileName);
+        return [`/${fileName}`, ...f.imports.flatMap(x => needs(x, seen))];
+      };
+      const files = (name?: string) => name ? needs(Object.values(bundle).find(f => f.type === 'chunk' && f.isEntry && f.name === name)!.fileName) : [];
+      for (const p of PAGES) this.emitFile({ type: 'asset', fileName: `${p.path.slice(1)}index.html`, source: renderPage(p, css(), files(p.script), inline) });
       this.emitFile({ type: 'asset', fileName: '404.html', source: notFound(css()) });
       this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: sitemap() });
     },
@@ -62,7 +69,7 @@ function sitePlugin(): Plugin {
 export default defineConfig({
   plugins: [react(), sitePlugin(), loaderPlugin(), leaderboardApiPlugin()],
   // Three apps: the site with Cosmic Keys, Typing Fighter at /fighter/, and Word Express at /express/. The others are the scripts of the reading pages.
-  build: { rollupOptions: { input: { main: 'index.html', fighter: 'fighter/index.html', express: 'express/index.html', header: 'src/site/header.ts', speedTest: 'src/site/speedTest.ts', lessonPage: 'src/site/lessonPage.ts', progressPage: 'src/site/progressPage.ts' } } },
+  build: { rollupOptions: { input: { main: 'index.html', fighter: 'fighter/index.html', express: 'express/index.html', speedTest: 'src/site/speedTest.ts', lessonPage: 'src/site/lessonPage.ts', progressPage: 'src/site/progressPage.ts' } } },
   server: {
     port: 5173,
     host: true,
