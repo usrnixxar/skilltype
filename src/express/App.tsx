@@ -9,7 +9,7 @@ import { Scene } from './Scene';
 import { LAST_STATION, STATIONS, TEXT, type Lang } from './words';
 
 const LANGS: { id: Lang; letter: string; name: string; note: string }[] = [
-  { id: 'en', letter: 'A', name: 'English', note: 'Left to right' }, { id: 'hi', letter: 'अ', name: 'हिन्दी', note: 'Hindi, left to right' }, { id: 'ur', letter: 'ب', name: 'اردو', note: 'Urdu, right to left' },
+  { id: 'en', letter: 'A', name: 'English', note: '' }, { id: 'hi', letter: 'अ', name: 'हिन्दी', note: 'Hindi' }, { id: 'ur', letter: 'ب', name: 'اردو', note: 'Urdu' },
 ];
 const touch = () => matchMedia('(pointer: coarse)').matches;
 const dir = (l: Lang) => (l === 'ur' ? 'rtl' : undefined);
@@ -45,21 +45,17 @@ export default function App({ account }: { account: PlayerProfile }) {
 function Pick({ save, set, onStart, onHome }: { save: Save; set: Set; onStart(station: number): void; onHome(): void }) {
   const l = save.lang, reached = save.reached[l], [at, setAt] = useState(reached), pad = touch() && save.pad, [settings, setSettings] = useState(false);
   useEffect(() => setAt(save.reached[l]), [l, save.reached]);
-  return <div className="pick">
-    <section className="pick-list">
-      <div className="pick-top"><button type="button" className="square" onClick={onHome} aria-label="SkillType home page"><Icon d={BACK} /></button><strong>Word Express</strong><button type="button" className="square plain" onClick={() => setSettings(true)} aria-label="Settings"><Icon d={GEAR} width={2.6} /></button></div>
-      <h1>Choose your language</h1>
-      <p className="pick-sub"><span lang="hi">भाषा चुनें</span><span lang="ur" dir="rtl">زبان منتخب کریں</span></p>
-      <div className="langs" role="group" aria-label="Language">{LANGS.map(x => <button key={x.id} type="button" className={`lang ${x.id}`} aria-pressed={x.id === l} onClick={() => { play.click(); set({ lang: x.id }); }}>
-        <span className="tile" lang={x.id} aria-hidden="true"><span>{x.letter}</span></span><span className="names"><strong lang={x.id}>{x.name}</strong><small>{x.note}</small></span><span className="dot" aria-hidden="true" /></button>)}</div>
-    </section>
-    <section className="pick-side"><Scene key={l} lang={l} />
+  return <div className="pick"><Scene key={l} lang={l} /><div className="pick-shade" />
+      <header className="pick-top"><button type="button" className="square" onClick={onHome} aria-label="SkillType home page"><Icon d={BACK} /></button><strong>Word Express</strong><button type="button" className="square" onClick={() => setSettings(true)} aria-label="Settings"><Icon d={GEAR} width={2.6} /></button></header>
+      <section className="pick-card" aria-labelledby="pick-title"><h1 id="pick-title">Choose your language</h1>
+        <div className="langs" role="group" aria-label="Language">{LANGS.map(x => <button key={x.id} type="button" className={`lang ${x.id}`} aria-pressed={x.id === l} onClick={() => { play.click(); set({ lang: x.id }); }}>
+          <span className="tile" lang={x.id} aria-hidden="true"><span>{x.letter}</span></span><strong lang={x.id}>{x.name}</strong>{x.note && <small>{x.note}</small>}<span className="dot" aria-hidden="true" /></button>)}</div>
+      </section>
       <div className="pick-bar">
         <div><span className="tag" id="station-label">Station</span><div className="stepper" role="group" aria-labelledby="station-label"><button type="button" aria-label="Earlier station" disabled={at <= 1} onClick={() => setAt(at - 1)}><Icon d={BACK} /></button><span><b>{at}</b><small lang={l} dir={dir(l)}>{STATIONS[l][at - 1]}</small></span><button type="button" aria-label="Later station" disabled={at >= reached} onClick={() => setAt(at + 1)}><Icon d="M9 5l7 7-7 7" /></button></div></div>
         {!pad && <div><span className="tag">Keyboard</span><Choices label="Keyboard" items={layoutChoices(l)} value={l === 'hi' ? save.hindi : LAYOUTS[l][0][0]} onPick={v => { if (l === 'hi') set({ hindi: v }); }} /></div>}
         <button type="button" className="go" lang={l} dir={dir(l)} onClick={() => onStart(at)}>{TEXT[l].start}</button>
       </div>
-    </section>
     {settings && <Settings save={save} set={set} onClose={() => setSettings(false)} />}
   </div>;
 }
