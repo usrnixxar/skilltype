@@ -169,6 +169,17 @@ const FOOTER = `<footer><div class="in"><nav aria-label="Footer"><a href="/">Hom
 const HEAD = `<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#071429">
 <link rel="icon" href="/favicon.ico?v=3" sizes="16x16 32x32 48x48"><link rel="icon" type="image/png" href="/favicon.png?v=3" sizes="512x512"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">`;
 
+/** A closed box with a title that opens when it is pressed. Search engines read the text inside as well. */
+const box = (title: string, inside: string, open = false) => `<details class="fold"${open ? ' open' : ''}><summary>${title}</summary><div class="text">${inside}</div></details>`;
+/** Turns each part of a page that is only for reading into such a box. Charts and games stay in view. */
+function folded(body: string, open: boolean): string {
+  let first = open;
+  return body.split(/(?=<h2>)/).map(part => {
+    const m = part.match(/^<h2>(.*?)<\/h2>([\s\S]*)$/);
+    if (!m || /class="(kb-wrap|letters|games)"/.test(part)) return part;
+    const html = box(`<h2>${m[1]}</h2>`, m[2], first); first = false; return html;
+  }).join('');
+}
 /** `scripts` are the addresses of the header script and the page's own script. */
 export function renderPage(p: Page, css: string, scripts: string[] = []): string {
   const url = SITE + p.path, hi = p.lang === 'hi';
@@ -183,8 +194,8 @@ ${json(crumbs)}${game ? json(game) : ''}
 <style>${css}</style></head>
 <body>${header(p.path, p.strip)}<main><div class="in">
 ${p.play ? `<div class="hero"><div>${top}<a class="play" href="${p.play.href}">${p.play.label}</a><p class="note">${p.play.note}</p></div><div class="pic"><img src="${p.play.image}" alt="${esc(p.play.alt)}" width="1280" height="800"></div></div>` : top}
-${p.body}
-${p.faq ? `<section class="faq"><h2>${hi ? 'सवाल और जवाब' : 'Questions and answers'}</h2>${p.faq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('')}</section>` : ''}
+${p.path === '/typing-lessons/' ? p.body.replace(/<div class="under">([\s\S]*)<\/div>$/, (_, under: string) => `<div class="under">${folded(under, false)}</div>`) : folded(p.body, !p.script)}
+${p.faq ? `<section class="faq"><h2>${hi ? 'सवाल और जवाब' : 'Questions and answers'}</h2>${p.faq.map(([q, a]) => box(`<h3>${esc(q)}</h3>`, `<p>${esc(a)}</p>`)).join('')}</section>` : ''}
 </div></main>${FOOTER}${scripts.map(x => `<script type="module" src="${x}"></script>`).join('')}</body></html>
 `;
 }
