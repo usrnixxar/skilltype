@@ -256,6 +256,10 @@ export class GameEngine {
     return this.state;
   }
 
+  public getConfig(): GameConfiguration {
+    return this.config;
+  }
+
   public getStats(): GameStats {
     return { ...this.stats };
   }

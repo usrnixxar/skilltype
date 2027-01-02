@@ -34,7 +34,9 @@ import { RecordsModal } from './components/RecordsModal';
 import { SettingsModal } from './components/SettingsModal';
 import { useKeyboardGate } from './hooks/useKeyboardGate';
 import { useMobileLayout } from './hooks/useMobileLayout';
-import { WaveTarget } from './components/WaveTarget';
+import { TARGET_WAVES, WaveTarget } from './components/WaveTarget';
+import { WavePrizePopup } from './components/WavePrizePopup';
+import { keepWavePrize, loadWavePrize, WavePrize } from './utils/wavePrize';
 import { GameStatsBar } from './components/GameStatsBar';
 import { EventsPopup } from './components/EventsPopup';
 import { ShowcaseColumn } from './components/ShowcaseColumn';
@@ -238,6 +240,12 @@ export const App: React.FC = () => {
   const [eventsOpen, setEventsOpen] = useState(() => !!activePlayer && MENU_ACTION !== 'logout' && MENU_ACTION !== 'settings' && (MENU_ACTION === 'events' || !eventsSeenThisVisit()));
   const [siteSettings, setSiteSettings] = useState(MENU_ACTION === 'settings');
   const [clearedWaves, setClearedWaves] = useState(0);
+  // The headphone for 20 waves: kept until it is claimed, also for a later game.
+  const [wavePrize, setWavePrize] = useState<WavePrize | null>(() => loadWavePrize(activePlayer?.id));
+  const [prizeOpen, setPrizeOpen] = useState(false);
+  const posterDue = useRef(false);
+  const afterEvents = useRef<(() => void) | null>(null);
+  useEffect(() => { setWavePrize(loadWavePrize(activePlayer?.id)); setPrizeOpen(false); posterDue.current = false; }, [activePlayer?.id]);
   const [appState, setAppState] = useState<'menu' | 'gameplay'>('menu');
   const [engineState, setEngineState] = useState<GameEngineState>('idle');
   const [modalOpen, setModalOpen] = useState<
@@ -332,6 +340,12 @@ export const App: React.FC = () => {
       },
       onWaveComplete: (wave) => {
         setClearedWaves(wave);
+        if (activePlayer && wave === TARGET_WAVES && engineRef.current?.getConfig().mode === 'arcade') {
+          const s = engineRef.current.getStats(), keys = s.correctKeystrokes + s.incorrectKeystrokes, minutes = s.activePlayTimeMs / 60000;
+          const prize: WavePrize = { gameSessionId: activeSessionIdRef.current, wave, score: s.score, seconds: Math.round(s.activePlayTimeMs / 1000),
+            wpm: minutes > 0 ? Math.min(400, Math.round(s.correctKeystrokes / 5 / minutes)) : 0, accuracy: keys ? Math.round((100 * s.correctKeystrokes) / keys) : 0, difficulty: engineRef.current.getConfig().difficulty };
+          keepWavePrize(activePlayer.id, prize); setWavePrize(prize);
+        }
         if (!activePlayer && wave >= DEMO_WAVES) { engineRef.current?.pause(); const s = engineRef.current?.getStats(); if (s) record('game', { right: s.correctKeystrokes, wrong: s.incorrectKeystrokes, ms: s.activePlayTimeMs }); setDemoOver(true); }
       },
       onGameOver: async (finalStats) => {
@@ -498,10 +512,10 @@ export const App: React.FC = () => {
     if (isMobileGameplay && engineState === 'countdown') document.getElementById('skilltype-root')?.scrollTo({ top: 0 });
   }, [isMobileGameplay, engineState]);
 
-  // The game never runs behind the events popup.
+  // The game never runs behind the events popup or the prize.
   useEffect(() => {
-    if (eventsOpen && (engineState === 'playing' || engineState === 'wave_transition')) engineRef.current?.pause();
-  }, [eventsOpen, engineState]);
+    if ((eventsOpen || prizeOpen) && (engineState === 'playing' || engineState === 'wave_transition')) engineRef.current?.pause();
+  }, [eventsOpen, prizeOpen, engineState]);
 
   // Keyboard listener for gameplay
   useEffect(() => {
@@ -509,6 +523,8 @@ export const App: React.FC = () => {
       // If any modal is open or on main menu, allow normal keyboard navigation
       if (
         isKeyboardCheckOpen ||
+        prizeOpen ||
+        eventsOpen ||
         modalOpen !== 'none' ||
         appState !== 'gameplay' ||
         welcomeModalOpen ||
@@ -530,11 +546,17 @@ export const App: React.FC = () => {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [modalOpen, appState, welcomeModalOpen, showHome, isMobile, isKeyboardCheckOpen, withKeyboard]);
+  }, [prizeOpen, eventsOpen, modalOpen, appState, welcomeModalOpen, showHome, isMobile, isKeyboardCheckOpen, withKeyboard]);
 
   // --- Actions ---
 
-  const startArcadeGame = () => withKeyboard(() => {
+  /** The first game after a claim: the poster of the winner comes first, then the game starts. */
+  const posterFirst = (start: () => void) => () => {
+    if (!posterDue.current) { start(); return; }
+    posterDue.current = false; afterEvents.current = start; setModalOpen('none'); setEventsOpen(true);
+  };
+  const startArcadeGame = () => posterFirst(beginArcadeGame)();
+  const beginArcadeGame = () => withKeyboard(() => {
     activeSessionIdRef.current = generateUuid();
     setSaveError(null);
     setIsSavingRun(false);
@@ -559,6 +581,7 @@ export const App: React.FC = () => {
   const closeEvents = () => {
     markEventsSeen();
     setEventsOpen(false); doneForPage();
+    const next = afterEvents.current; afterEvents.current = null; next?.();
   };
 
   const openCosmicKeys = (section?: 'leaderboard') => cover('Opening Cosmic Keys…', () => {
@@ -642,7 +665,8 @@ export const App: React.FC = () => {
     }
   };
 
-  const handleRestart = () => withKeyboard(() => {
+  const handleRestart = () => posterFirst(beginAgain)();
+  const beginAgain = () => withKeyboard(() => {
     activeSessionIdRef.current = generateUuid();
     setSaveError(null);
     setIsSavingRun(false);
@@ -731,7 +755,7 @@ export const App: React.FC = () => {
             </Header>
             {!isMobileLayout && <ShowcaseColumn />}
 
-            {showWaveTarget && <WaveTarget clearedWaves={clearedWaves} />}
+            {showWaveTarget && <WaveTarget clearedWaves={clearedWaves} onOpenPrize={wavePrize && activePlayer ? () => setPrizeOpen(true) : undefined} />}
 
             {appState === 'gameplay' && (
               <GameStatsBar
@@ -784,7 +808,7 @@ export const App: React.FC = () => {
             <PauseOverlay
               isOpen={
                 appState === 'gameplay' &&
-                engineState === 'paused' &&
+                engineState === 'paused' && !prizeOpen && !eventsOpen &&
                 modalOpen === 'none'
               }
               onResume={() => withKeyboard(() => engineRef.current?.resume())}
@@ -866,7 +890,10 @@ export const App: React.FC = () => {
       {openingGame && <LoadingScreen label={`Opening ${openingGame}…`} show="page" />}
       {logoutError && <div className="session-error" role="alert">{logoutError}</div>}
       {sessionEnded && <SessionEndedPopup reason={sessionEnded} onClose={() => { clearSessionEnd(); setSessionEnded(null); }} />}
-      <EventsPopup open={eventsOpen && !!activePlayer} playerId={activePlayer?.id} onClose={closeEvents} />
+      {prizeOpen && wavePrize && activePlayer?.sessionToken && <WavePrizePopup prize={wavePrize} name={activePlayer.name} sessionToken={activePlayer.sessionToken}
+        onClaimed={() => { keepWavePrize(activePlayer.id, null); posterDue.current = true; }}
+        onClose={() => { setPrizeOpen(false); setWavePrize(loadWavePrize(activePlayer.id)); }} />}
+      <EventsPopup open={eventsOpen && !!activePlayer} playerId={activePlayer?.id} sessionToken={activePlayer?.sessionToken} onClose={closeEvents} />
       {showHome && <div className="site-settings"><SettingsModal site isOpen={siteSettings} onClose={() => { setSiteSettings(false); doneForPage(); }} settings={settings} onUpdateSettings={handleUpdateSettings} /></div>}
       {/* Name Entry Welcome & Profile Switching Screen */}
       <WelcomeModal

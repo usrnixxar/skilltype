@@ -11,7 +11,7 @@ const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 interface Piece { x: number; y: number; vx: number; vy: number; size: number; color: string; spin: number; angle: number; life: number; max: number; kind: 'paper' | 'spark' }
 
 /** Paper cannons from both lower corners, then fireworks and a light paper rain for a few seconds. */
-function Confetti() {
+export function Confetti() {
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const el = canvas.current, ctx = el?.getContext('2d');

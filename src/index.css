@@ -3830,3 +3830,36 @@ body:has(.admin-image-modal[open]) { overflow: hidden; }
 .player-drawer .admin-name { font-size: 14px; }
 .player-drawer .admin-profile-subline { font-size: 10px; }
 @media (prefers-reduced-motion: reduce) { .player-drawer-layer, .player-drawer { transition: none; } }
+
+/* 20 waves: the headphone glows in a circle, opens the prize, and the winner gets a poster in Events. */
+.wave-target-prize.is-ready { position: relative; left: -9px; margin: 6px 0 8px; padding: 0; border: 0; pointer-events: auto; cursor: pointer; background: radial-gradient(circle, #fff3cf 0%, #ffc24a 48%, #ff9d2f 72%); box-shadow: 0 0 0 2px #ffe08a, 0 0 18px 6px #ffb52fb8; animation: prizeGlow 1.3s ease-in-out infinite; }
+.wave-target-prize.is-ready::before, .wave-target-prize.is-ready::after { content: ''; position: absolute; inset: -2px; border: 2px solid #ffd75e; border-radius: 50%; pointer-events: none; animation: prizeRing 1.9s ease-out infinite; }
+.wave-target-prize.is-ready::after { animation-delay: .95s; }
+.wave-target-prize.is-ready:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+@keyframes prizeGlow { 50% { box-shadow: 0 0 0 3px #fff0b8, 0 0 28px 12px #ffc13cd9; } }
+@keyframes prizeRing { from { transform: scale(1); opacity: .95; } to { transform: scale(1.75); opacity: 0; } }
+.wave-prize { position: fixed; inset: 0; z-index: 1100; display: grid; place-items: center; overflow-y: auto; padding: 16px; background: #02040dc7; color: #fff; text-align: center; }
+.wave-prize h2, .wave-prize p { margin: 0; }
+.wave-prize-card { position: relative; display: grid; justify-items: center; gap: 12px; width: min(400px, 100%); box-sizing: border-box; overflow: hidden; padding: 30px 24px 28px; border: 1px solid #c98a35; border-radius: 18px; background: radial-gradient(circle at 50% 38%, #23509b, #0d2250 62%, #0a1838); box-shadow: 0 18px 50px #000c; animation: eventsIn .3s ease-out; }
+.wave-prize-card > * { position: relative; } .wave-prize-card > .events-close { position: absolute; }
+.wave-prize-card .winner-rays { position: absolute; left: 50%; top: 42%; width: 900px; height: 900px; margin: -450px; background: repeating-conic-gradient(#ffd1663d 0 9deg, transparent 9deg 20deg); mask-image: radial-gradient(circle, #000 8%, transparent 46%); animation: winnerSpin 40s linear infinite; }
+.wave-prize-kicker { color: #ffe3a1; font-size: 19px; font-weight: 700; }
+.wave-prize-card img { width: min(210px, 56vw, 34dvh); filter: drop-shadow(0 0 26px #ffc65a8c) drop-shadow(0 12px 12px #0009); animation: wavePrizeFloat 2.6s ease-in-out infinite; }
+.wave-prize-card h2 { font-size: 24px; line-height: 1.2; font-weight: 750; text-wrap: balance; }
+.wave-prize-error { padding: 9px 12px; border-radius: 8px; background: #4a1320; color: #ffd5da; font-size: 14px; line-height: 1.4; }
+.wave-gold { position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-width: 210px; min-height: 54px; margin-top: 4px; padding: 0 28px; border: 0; border-radius: 12px; background: linear-gradient(#ffeaa0, #ffc93f 45%, #ef9a17); box-shadow: 0 4px 0 #a8620a, 0 10px 26px #ffb52f59; color: #3b2300; font: 800 20px/1 inherit; font-family: inherit; font-size: 20px; font-weight: 800; cursor: pointer; }
+.wave-gold::after { content: ''; position: absolute; top: 0; bottom: 0; left: -60px; width: 34px; background: #ffffff70; transform: skewX(-20deg); animation: goldShine 2.6s ease-in-out infinite; }
+.wave-gold:hover { filter: brightness(1.06); } .wave-gold:active { transform: translateY(3px); box-shadow: 0 1px 0 #a8620a; } .wave-gold:disabled { cursor: progress; filter: saturate(.6); } .wave-gold:disabled::after { display: none; }
+.wave-gold:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+@keyframes goldShine { 0%, 45% { left: -60px; } 85%, 100% { left: 110%; } }
+/* After the claim: only the words, without a box. */
+.wave-congrats { display: grid; justify-items: center; gap: 10px; width: min(820px, 100%); text-shadow: 0 2px 14px #000, 0 0 3px #000; }
+.wave-congrats > p:first-child { font-size: clamp(26px, 5vw, 46px); font-weight: 700; color: #ffe9b8; animation: winnerRise .45s ease-out both; }
+.wave-congrats h2 { max-width: 100%; padding: 0 .08em .06em; font-size: clamp(42px, 10vw, 104px); line-height: 1.05; font-weight: 850; overflow-wrap: anywhere; text-wrap: balance; text-shadow: none; background: linear-gradient(#fff3c4, #ffd04a 48%, #f09a1c); background-clip: text; -webkit-background-clip: text; color: transparent; filter: drop-shadow(0 4px 12px #000c); animation: winnerPop .6s cubic-bezier(.2, 1.6, .4, 1) .15s both; }
+.wave-congrats-line { font-size: clamp(18px, 2.6vw, 26px); font-weight: 600; line-height: 1.35; } .wave-congrats-note { max-width: 46ch; color: #d5e2f6; font-size: 16px; line-height: 1.5; } .wave-congrats .wave-gold { margin-top: 14px; text-shadow: none; }
+.wave-poster .winner-trophy-wrap { width: 56cqw; } .events-stage .wave-poster img { width: 100%; height: auto; filter: drop-shadow(0 0 5cqw #ffc65a80) drop-shadow(0 3cqw 4cqw #0008); animation: winnerFloat 2.6s ease-in-out .8s infinite; }
+.wave-poster-line { margin: 0; color: #ffd166; font-size: clamp(18px, 6.2cqw, 30px); font-weight: 750; } .wave-poster-note { margin: 2cqw 0 0; padding: 7px 13px; border-radius: 8px; background: #050c1fb8; color: #d5e2f6; font-size: 14px; }
+@media (max-height: 520px) { .wave-prize-card { gap: 7px; padding: 16px 20px 18px; } .wave-prize-card h2 { font-size: 20px; } .wave-poster .winner-trophy-wrap { width: 100%; } }
+@media (prefers-reduced-motion: reduce) { .wave-target-prize.is-ready, .wave-target-prize.is-ready::before, .wave-target-prize.is-ready::after, .wave-prize *, .wave-gold::after { animation: none; } }
+/* Above the pause menu, so the prize can be opened again from there. */
+.wave-target:has(.is-ready) { z-index: 101; }

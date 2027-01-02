@@ -3,3 +3,6 @@ verify_jwt = true
 
 [functions.player-session]
 verify_jwt = true
+
+[functions.wave-prize]
+verify_jwt = true

@@ -3,6 +3,8 @@ import { X } from 'lucide-react';
 import { useCompetition } from '../context/CompetitionContext';
 import { LoadingScreen, PAGE_CHANGE_MS } from './Loading';
 import { LastWeekWinner, WinnerCelebration } from './WinnerCelebration';
+import { WavePoster } from './WavePrizePopup';
+import { fetchWaveWinners, WaveWinner } from '../utils/wavePrize';
 import { EventShape, fetchGiftSlides, giftImageUrl } from '../utils/adminApi';
 
 interface EventCard {
@@ -10,14 +12,15 @@ interface EventCard {
   title: string;
   image?: string;
   winner?: LastWeekWinner;
+  wave?: WaveWinner;
   shape?: EventShape;
 }
 
 const COMING_SOON: EventCard = { id: 'coming-soon', title: 'New events', image: '/events-coming-soon.png' };
 const LOAD_TIMEOUT_MS = 4000;
 
-/** Last week's winner first, then event images in the shape chosen by the admin, newest on top. Closing one reveals the next. */
-export function EventsPopup({ open, playerId, onClose }: { open: boolean; playerId?: string; onClose: () => void }) {
+/** Last week's winner first, then the winners of the headphone, then event images in the shape chosen by the admin, newest on top. Closing one reveals the next. */
+export function EventsPopup({ open, playerId, sessionToken, onClose }: { open: boolean; playerId?: string; sessionToken?: string; onClose: () => void }) {
   const { winner, loading } = useCompetition();
   const [champion, setChampion] = useState<LastWeekWinner | null>(null);
   const [ready, setReady] = useState(false);
@@ -37,9 +40,12 @@ export function EventsPopup({ open, playerId, onClose }: { open: boolean; player
     // A slow connection shows the events without the winner instead of showing nothing.
     const latest = window.setTimeout(() => setReady(true), LOAD_TIMEOUT_MS);
     const timeout = new Promise<never>((_, reject) => { window.setTimeout(() => reject(new Error('Timed out')), LOAD_TIMEOUT_MS); });
-    Promise.race([fetchGiftSlides('event'), timeout])
+    const waves = Promise.race([fetchWaveWinners(sessionToken), timeout]).catch(() => [] as WaveWinner[])
+      .then(rows => rows.map((wave): EventCard => ({ id: wave.id, title: '20 waves winner', wave, shape: 'portrait' })));
+    const slides = Promise.race([fetchGiftSlides('event'), timeout])
       .then(rows => rows.map(row => ({ id: row.id, title: row.title, image: giftImageUrl(row.image_path), shape: row.shape })).reverse())
-      .catch(() => [] as EventCard[])
+      .catch(() => [] as EventCard[]);
+    Promise.all([waves, slides]).then(parts => parts.flat())
       .then(cards => { if (!stopped) setEvents(cards.length ? cards : [COMING_SOON]); });
     return () => { stopped = true; window.clearTimeout(latest); window.clearTimeout(shortest); };
   }, [open]);
@@ -74,6 +80,7 @@ export function EventsPopup({ open, playerId, onClose }: { open: boolean; player
             <div className="events-stage">
               {card.image
                 ? <img src={card.image} alt={card.title} className={card === COMING_SOON ? 'is-cover' : undefined} draggable={false} />
+                : card.wave ? <WavePoster winner={card.wave} active={depth === 0} />
                 : card.winner && <WinnerCelebration winner={card.winner} isMe={card.winner.playerId === playerId} />}
             </div>
             <div className="events-caption">
