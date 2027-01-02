@@ -1,5 +1,5 @@
 /** The pictures and the progress strip of the header, shared by the home page and the reading pages. */
-export const NAV: [string, string][] = [['/typing-lessons/', 'Lessons'], ['/typing-speed-test/', 'Tests'], ['/typing-games/', 'Games'], ['/progress/', 'Progress']];
+export const NAV: [string, string][] = [['/typing-lessons/', 'Lessons'], ['/typing-speed-test/', 'Tests'], ['/typing-games/', 'Games'], ['/progress/', 'Progress'], ['/blog/', 'Blog']];
 const STARS = Array.from({ length: 34 }, (_, i) => `<circle cx="${(i * 173 + 31) % 1200}" cy="${(i * 67 + 11) % 190}" r="${i % 4 ? 1.1 : 1.9}"/>`).join('');
 export const SKY = `<svg class="sk-sky" viewBox="0 0 1200 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g fill="#fff" opacity=".65">${STARS}</g><path d="M0 200V168q120-46 260-18t270 4 260-22 220 18 190-12v62z" fill="#0b2b59"/><circle cx="465" cy="56" r="24" fill="#f6a04a"/><ellipse cx="465" cy="58" rx="42" ry="8" fill="none" stroke="#ffd9a8" stroke-width="3" transform="rotate(-16 465 58)"/></svg>`;
 /** The rocket climbs with the level: from the ground to the planet. */

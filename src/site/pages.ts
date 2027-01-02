@@ -1,4 +1,5 @@
 import { NAV, SAVE_BAR, SKY, STRIP } from './headerHtml';
+import { BLOG_PAGES } from './blog';
 import { COURSES } from './lessons';
 import { halfTable, INSCRIPT_KEYS, keyboard, KRUTI_KEYS, krutiTable, URDU_KEYS, urduTable } from './keyboard';
 
@@ -13,12 +14,14 @@ export interface Page {
   body: string; faq?: [string, string][]; game?: { name: string; image: string; languages: string[] }; 
   /** The script of this page, `strip` for the level and goal under the header, `hidden` for pages that search engines skip. */
   script?: 'speedTest' | 'lessonPage' | 'progressPage'; strip?: boolean; hidden?: boolean;
+  /** An article of the blog: its parts stay open, and `after` follows the questions. */
+  article?: { date?: string }; after?: string;
 }
 const COSMIC = '/?play=cosmic', FIGHTER = '/fighter/', EXPRESS = '/express/';
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const LINKS: [string, string][] = [
   ['/typing-lessons/', 'Typing lessons'], ['/typing-games/', 'All typing games'], ['/typing-speed-test/', 'Typing speed test'], ['/hindi-typing-game/', 'Hindi typing game'], ['/kruti-dev-keyboard/', 'Kruti Dev keyboard chart'],
-  ['/urdu-typing-game/', 'Urdu typing game'], ['/typing-games-for-kids/', 'Typing games for kids'], ['/games/cosmic-keys/', 'Cosmic Keys'], ['/games/typing-fighter/', 'Typing Fighter'], ['/games/word-express/', 'Word Express'],
+  ['/urdu-typing-game/', 'Urdu typing game'], ['/typing-games-for-kids/', 'Typing games for kids'], ['/blog/', 'Blog'], ['/games/cosmic-keys/', 'Cosmic Keys'], ['/games/typing-fighter/', 'Typing Fighter'], ['/games/word-express/', 'Word Express'],
 ];
 const card = (href: string, image: string, name: string, text: string) => `<li><a href="${href}"><img src="${image}" alt="" width="1280" height="800" loading="lazy"><h3>${name}</h3><p>${text}</p></a></li>`;
 const CARDS = {
@@ -27,7 +30,7 @@ const CARDS = {
   express: card('/games/word-express/', '/game-word-express.webp', 'Word Express', 'Break the rocks on the track in English, Hindi or Urdu.'),
 };
 
-export const PAGES: Page[] = [
+const MAIN: Page[] = [
   {
     path: '/typing-games/', lang: 'en', strip: true, title: 'Free Typing Games Online: English, Hindi, Urdu | SkillType',
     description: 'Play free typing games online to improve speed and accuracy. Shoot ships, fight ghosts or drive a train in English, Hindi (Kruti Dev) and Urdu. Try without login.',
@@ -155,6 +158,8 @@ ${SAVE_BAR}
   },
 ];
 
+/** Every page that the build writes. */
+export const PAGES: Page[] = [...MAIN, ...BLOG_PAGES];
 const json = (o: unknown) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
 /** The tags that WhatsApp, Facebook and X show when somebody shares a link. */
 export const shareTags = (path: string, title: string, description: string) => `<link rel="canonical" href="${SITE}${path}">
@@ -164,7 +169,7 @@ export const shareTags = (path: string, title: string, description: string) => `
 <meta name="twitter:card" content="summary_large_image">`;
 
 const header = (path: string, strip = false) => `<header class="sk-top${strip ? ' sk-tall' : ''}">${SKY}<div class="sk-in"><div class="sk-brand"><a class="sk-logo" href="/"><img src="/skillence-academy-logo.png" alt="Skillence Academy" width="54" height="54"><span>skilltype<b>.in</b></span></a><a class="sk-home" href="/">« SkillType home</a></div>
-<div class="sk-bar"><nav aria-label="Main">${NAV.map(([h, n]) => `<a href="${h}"${h === path || (h === '/typing-games/' && path.startsWith('/games/')) ? ' aria-current="page"' : ''}>${n}</a>`).join('')}</nav><div class="sk-login" id="h-login"><a class="sk-join" href="/?login=guest">Sign up free</a><a href="/?login=home">Log in</a></div></div></div></header>${strip ? STRIP + SAVE_BAR : ''}`;
+<div class="sk-bar"><nav aria-label="Main">${NAV.map(([h, n]) => `<a href="${h}"${h === path || (h === '/typing-games/' && path.startsWith('/games/')) || (h === '/blog/' && path.startsWith('/blog/')) ? ' aria-current="page"' : ''}>${n}</a>`).join('')}</nav><div class="sk-login" id="h-login"><a class="sk-join" href="/?login=guest">Sign up free</a><a href="/?login=home">Log in</a></div></div></div></header>${strip ? STRIP + SAVE_BAR : ''}`;
 const FOOTER = `<footer><div class="in"><nav aria-label="Footer"><a href="/">Home</a>${LINKS.map(([h, n]) => `<a href="${h}">${n}</a>`).join('')}</nav><span>SkillType by <a href="https://skillence.in">Skillence Academy</a></span></div></footer>`;
 const HEAD = `<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#071429">
 <link rel="icon" href="/favicon.ico?v=3" sizes="16x16 32x32 48x48"><link rel="icon" type="image/png" href="/favicon.png?v=3" sizes="512x512"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">`;
@@ -185,17 +190,21 @@ export function renderPage(p: Page, css: string, scripts: string[] = []): string
   const url = SITE + p.path, hi = p.lang === 'hi';
   const crumbs = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'SkillType', item: SITE + '/' }, { '@type': 'ListItem', position: 2, name: p.h1, item: url }] };
   const game = p.game && { '@context': 'https://schema.org', '@type': ['VideoGame', 'WebApplication'], name: p.game.name, url, description: p.description, image: SITE + p.game.image, inLanguage: p.game.languages, applicationCategory: 'GameApplication', operatingSystem: 'Any', gamePlatform: 'Web browser', offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' } };
-  const top = `<h1>${p.h1}</h1><p class="lead">${p.lead}</p>`;
+  const top = `<h1>${p.h1}</h1>${p.lead ? `<p class="lead">${p.lead}</p>` : ''}`;
+  const crumb = p.article?.date ? [{ '@type': 'ListItem', position: 2, name: 'Blog', item: SITE + '/blog/' }] : [];
+  const article = p.article?.date && { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.h1, description: p.description, url, mainEntityOfPage: url, datePublished: p.article.date, dateModified: p.article.date, inLanguage: p.lang, image: SITE + '/share.jpg', author: { '@type': 'Organization', name: 'Skillence Academy', url: 'https://skillence.in' }, publisher: { '@type': 'Organization', name: 'Skillence Academy', url: 'https://skillence.in' } };
+  crumbs.itemListElement.splice(1, 0, ...crumb); crumbs.itemListElement.forEach((c, i) => { c.position = i + 1; });
   return `<!doctype html>
 <html lang="${p.lang}"><head>${HEAD}
 <title>${esc(p.title)}</title><meta name="description" content="${esc(p.description)}">
 ${p.hidden ? '<meta name="robots" content="noindex">' : ''}${shareTags(p.path, p.title, p.description)}
-${json(crumbs)}${game ? json(game) : ''}
+${json(crumbs)}${game ? json(game) : ''}${article ? json(article) : ''}
 <style>${css}</style></head>
 <body>${header(p.path, p.strip)}<main><div class="in">
 ${p.play ? `<div class="hero"><div>${top}<a class="play" href="${p.play.href}">${p.play.label}</a><p class="note">${p.play.note}</p></div><div class="pic"><img src="${p.play.image}" alt="${esc(p.play.alt)}" width="1280" height="800"></div></div>` : top}
-${p.path === '/typing-lessons/' ? p.body.replace(/<div class="under">([\s\S]*)<\/div>$/, (_, under: string) => `<div class="under">${folded(under, false)}</div>`) : folded(p.body, !p.script)}
+${p.path === '/typing-lessons/' ? p.body.replace(/<div class="under">([\s\S]*)<\/div>$/, (_, under: string) => `<div class="under">${folded(under, false)}</div>`) : p.article ? p.body : folded(p.body, !p.script)}
 ${p.faq ? `<section class="faq"><h2>${hi ? 'सवाल और जवाब' : 'Questions and answers'}</h2>${p.faq.map(([q, a]) => box(`<h3>${esc(q)}</h3>`, `<p>${esc(a)}</p>`)).join('')}</section>` : ''}
+${p.after ?? ''}
 </div></main>${FOOTER}${scripts.map(x => `<script type="module" src="${x}"></script>`).join('')}</body></html>
 `;
 }

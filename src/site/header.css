@@ -57,5 +57,6 @@
 }
 @media(min-width:761px) and (max-width:1060px){.sk-save{width:min(790px,100% - 40px);margin-top:36px}}
 @media(min-width:761px) and (max-width:920px){.sk-logo{font-size:21px}.sk-top .sk-in{gap:12px}.sk-bar a{padding:0 8px}.sk-login .sk-join{padding:0 12px}}
-@media(max-width:760px){.sk-login a{padding:0 7px}.sk-login .sk-join{padding:0 12px}}
+@media(max-width:760px){.sk-bar nav a{padding:0 7px}.sk-login a{padding:0 7px}.sk-login .sk-join{padding:0 12px}}
 @media(max-width:374px){.sk-login a,.sk-login .sk-join{padding:0 7px;font-size:14px}.sk-logo{gap:7px;font-size:17px}.sk-logo img{width:36px;height:36px}.sk-strip dl svg{display:none}.sk-strip dl div{display:block}}
+@media(max-width:374px){.sk-bar nav a{padding:0 5px;font-size:14px}}

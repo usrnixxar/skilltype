@@ -55,3 +55,10 @@ describe('reading pages', () => {
     for (const [lang, layout] of [['hi', 'kruti'], ['hi', 'inscript'], ['ur', 'phonetic']] as const) { const w = wordsFor(lang, layout); expect(w.length).toBe(50); for (const x of w) expect(typing(x, lang, layout), x).not.toBeNull(); }
   });
 });
+describe('blog', () => {
+  it('names the right keys for its Hindi examples', () => {
+    const keys = (w: string, l: 'kruti' | 'inscript') => typing(w, 'hi', l)!.strokes.map(s => s.key).join('');
+    expect(['कि', 'को', 'भारत', 'क्ष'].map(w => keys(w, 'kruti'))).toEqual(['fd', 'dks', 'Hkkjr', '{k']);
+    expect(['कि', 'को', 'भारत', 'क्ष'].map(w => keys(w, 'inscript'))).toEqual(['kf', 'ka', 'Yejl', 'kd<']);
+  });
+});

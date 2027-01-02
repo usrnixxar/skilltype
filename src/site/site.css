@@ -126,3 +126,9 @@ h2{margin-top:38px;font-size:22px}.lead{font-size:17px}
 }
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 .hero+.fold,.games+.fold,.sk-save+.fold{margin-top:28px}
+.answer{max-width:78ch;padding:16px 20px;border-radius:12px;background:#0f2c57;color:#fff;font-size:18px}
+.formula{display:inline-block;padding:10px 18px;border:1px solid #31527f;border-radius:8px;background:#081a38;color:#fff;font-weight:600}
+.scroll{overflow-x:auto}.scroll th{white-space:nowrap}
+.posts{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin:12px 0 0;padding:0;list-style:none}
+.posts a{display:block;height:100%;padding:16px 18px;border:1px solid #28497a;border-radius:12px;background:#081a38;color:#c6d8ee;text-decoration:none}.posts a:hover{border-color:#7ab5f2;background:#0e2750}.posts a:hover h3{text-decoration:underline}
+.posts p{margin:4px 0 0;font-size:16px}.blog h2{margin:34px 0 0}
