@@ -61,7 +61,7 @@ function marks() {
   for (const c of COURSES) {
     const all = c.units.flatMap(u => u.lessons), n = all.filter(l => done[l.id]).length, first = all.find(l => !done[l.id]);
     $(`n-${c.id}`).textContent = `${n} of ${all.length} done`; $(`b-${c.id}`).style.width = `${(100 * n) / all.length}%`;
-    for (const l of all) { const a = document.querySelector<HTMLElement>(`#lessons a[href="#${l.id}"]`)!; a.classList.toggle('next', l === first); a.querySelector('.st')!.textContent = done[l.id] ? star(done[l.id]) : ''; a.querySelector('.go')!.textContent = done[l.id] ? 'Again' : 'Start'; }
+    for (const l of all) { const a = document.querySelector<HTMLElement>(`#lessons a[href="#${l.id}"]`)!; a.classList.toggle('next', l === first); a.classList.toggle('done', !!done[l.id]); a.querySelector('.st')!.textContent = done[l.id] ? star(done[l.id]) : ''; a.querySelector('.go')!.textContent = done[l.id] ? 'Again' : 'Start'; }
   }
 }
 function tab(id: string) {

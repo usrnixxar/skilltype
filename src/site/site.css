@@ -37,7 +37,10 @@ a:focus-visible,button:focus-visible,.kb-wrap:focus-visible,select:focus-visible
 .lesson-list a{display:grid;grid-template-columns:34px minmax(0,1fr) auto 84px;gap:14px;align-items:center;min-height:60px;margin-bottom:8px;padding:6px 10px 6px 14px;border:1px solid #203d68;border-radius:10px;background:#09193a;color:#fff;text-decoration:none}
 .lesson-list a:hover{border-color:#6aa8ea}
 .no{color:#a9c2e2;font-variant-numeric:tabular-nums}.ti{font-size:18px;font-weight:600}.ti[lang]{font-size:21px}.st,.stars{color:#ffc24d;letter-spacing:.1em;white-space:nowrap}
-.go{display:grid;place-items:center;min-height:40px;border-radius:8px;background:#1a3a69;font-weight:700;font-size:15px}.next .go{background:#ff9f43;color:#1a1206}
+.go{display:flex;align-items:center;justify-content:center;gap:9px;min-height:40px;border-radius:8px;background:#1a3a69;font-weight:700;font-size:15px;opacity:.55}
+.go:before{content:"";width:10px;height:13px;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}
+.done .go,.next .go{background:#ffcd45;color:#3a2a05;opacity:1}.next .go{box-shadow:0 0 0 4px #ffcd4540}
+.lesson-list a:hover .go,.lesson-list a:focus-visible .go{opacity:1}
 .lesson-top{display:flex;align-items:center;gap:10px 24px}.lesson-top h2{margin:0;font-size:22px}.lesson-top p{margin:0;color:#b9cde6;font-size:14px}.lesson-top>a{display:inline-flex;align-items:center;min-height:44px;white-space:nowrap}
 .lesson-bar{height:6px;margin-top:8px;overflow:hidden;border-radius:3px;background:#1d3a66}.lesson-bar i{display:block;width:0;height:100%;background:#ff9f43}
 .stars{margin:0 auto;font-size:44px;line-height:1.2}
