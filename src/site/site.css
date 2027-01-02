@@ -21,11 +21,12 @@ a:focus-visible,button:focus-visible,.kb-wrap:focus-visible,select:focus-visible
 .dots{display:flex;justify-content:center;gap:8px}.dots i{width:12px;height:12px;border-radius:50%;background:#c6d6ea}.dots .on{background:#1f9d61}
 .board{max-width:860px;margin:2px auto 0;overflow-x:auto}.board svg{display:block;width:100%;min-width:640px;height:auto;max-height:calc(100dvh - 268px);font-family:system-ui,'Segoe UI','Nirmala UI','Noto Sans Devanagari',sans-serif}
 .keys rect{fill:#10264a;stroke:#3b5f92;stroke-width:1.5}.keys .on{fill:#ff9f43;stroke:#ffd3a3}.bump{stroke:#8fb0da;stroke-width:3;stroke-linecap:round}
-.labels{pointer-events:none}.labels text{fill:#fff;font-size:17px;font-weight:600}.labels .c{text-anchor:middle}.labels .e{text-anchor:end}
+.labels{pointer-events:none}.labels text{fill:#fff;font-size:17px;font-weight:600;paint-order:stroke;stroke:#10264a;stroke-width:5;stroke-linejoin:round}.labels .c{text-anchor:middle}.labels .e{text-anchor:end}
 .labels .big{font-size:20px;font-weight:700}.labels .w{fill:#b9cdea;font-size:12px;font-weight:500}.labels .up{fill:#ffdc94;font-size:15px}.labels .low{font-size:17px}.labels [lang].up{font-size:17px}.labels [lang].low{font-size:20px}
-.labels .on text{fill:#1a1206}
-.skin{opacity:.66}.f{fill:url(#skin)}.edge{fill:#5d3520;stroke:#5d3520;stroke-width:3.2;stroke-linejoin:round}.line{fill:none;stroke:#a06a48;stroke-width:1.6;stroke-linecap:round}.nail{fill:#f7d9c6}
-.hot{visibility:hidden;opacity:.88}.hot.on{visibility:visible}.no-hands .hands{display:none}
+.labels .on text{fill:#1a1206;stroke:#ff9f43}
+.edge{fill:none;stroke:#fff;stroke-width:6.4;stroke-linejoin:round}.cut{fill:#000}
+.hot{visibility:hidden;fill-opacity:.3;stroke-width:3.6;stroke-linejoin:round}.hot.on{visibility:visible}.ring{fill:none;stroke:#4dd0ff;stroke-width:3}
+.no-hands .hands{display:none}
 #lessons{display:grid;grid-template-columns:270px minmax(0,1fr);gap:34px;align-items:start}
 .course-tabs{display:grid;gap:10px}
 .course-tabs a{position:relative;display:grid;gap:1px;padding:13px 16px 17px;overflow:hidden;border:1px solid #294a78;border-radius:10px;background:#0a1e3f;color:#fff;text-decoration:none}
