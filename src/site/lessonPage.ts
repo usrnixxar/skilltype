@@ -78,4 +78,17 @@ $('l-redo').addEventListener('click', () => begin(open));
 $('l-hands').addEventListener('click', () => { showHands = !showHands; try { localStorage.setItem('skilltype_hands', showHands ? 'on' : 'off'); } catch { /* this visit only */ } board?.hands(showHands); $('l-hands').textContent = showHands ? 'Hide hands' : 'Show hands'; typer.focus(); });
 $('l-back').addEventListener('click', e => { e.preventDefault(); const c = findLesson(open)?.course.id ?? ''; location.hash = c; });
 $('l-coach').addEventListener('click', typer.focus);
+/** A lesson further down than the current one: ask first. */
+const ask = document.createElement('dialog'); ask.className = 'ask'; ask.setAttribute('aria-labelledby', 'ask-t'); ask.setAttribute('aria-describedby', 'ask-p');
+ask.innerHTML = `<button type="button" class="ask-x" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button><span class="ask-i"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7v.1"/></svg></span><h2 id="ask-t">Skip ahead?</h2><p id="ask-p"></p><div class="row"><button type="button" class="ask-skip" id="ask-go">Skip ahead</button><button type="button" class="ask-back" data-close autofocus>Go back</button></div>`;
+document.body.append(ask); let wanted = '';
+list.addEventListener('click', e => {
+  const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('.lesson-list a'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || a.matches('.done,.next')) return;
+  const now = a.closest('.course')!.querySelector('a.next'); if (!now) return;
+  e.preventDefault(); wanted = a.hash;
+  $('ask-p').textContent = `Each lesson builds on the one before it. You are on lesson ${now.querySelector('.no')!.textContent}, and this is lesson ${a.querySelector('.no')!.textContent}.`;
+  ask.showModal();
+});
+ask.addEventListener('click', e => { if (e.target === ask || (e.target as HTMLElement).closest('[data-close]')) ask.close(); });
+$('ask-go').addEventListener('click', () => { ask.close(); location.hash = wanted; });
 window.addEventListener('hashchange', go); marks(); go();
