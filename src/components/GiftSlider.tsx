@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Gift } from 'lucide-react';
+import { Spinner } from './Loading';
 import { fetchGiftSlides, GiftSlide, giftImageUrl } from '../utils/adminApi';
 
 export function GiftSlider() {
   const [gifts, setGifts] = useState<GiftSlide[]>([]);
   const [index, setIndex] = useState(0);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let stopped = false;
@@ -24,6 +26,7 @@ export function GiftSlider() {
           return shuffled;
         });
       } catch { /* Preserve the last successful slides on temporary errors. */ }
+      finally { if (!stopped) setLoading(false); }
     };
     void refresh();
     const timer = window.setInterval(refresh, 30000);
@@ -48,7 +51,7 @@ export function GiftSlider() {
           <img src={giftImageUrl(gift.image_path)} alt={gift.title} loading="lazy" draggable={false} onContextMenu={(event) => event.preventDefault()} />
         </div>
         <strong className="gift-caption">{gift.title}</strong>
-      </> : <div className="gift-empty"><Gift size={36} aria-hidden="true" /><strong>COMING SOON</strong></div>}
+      </> : <div className="gift-empty"><Gift size={36} aria-hidden="true" /><strong>{loading ? <><Spinner />LOADING</> : 'COMING SOON'}</strong></div>}
     </section>
   );
 }

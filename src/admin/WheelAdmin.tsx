@@ -1,3 +1,4 @@
+import { Spinner } from '../components/Loading';
 import { useEffect, useState } from 'react';
 import { adminRequest, giftImageUrl, imageAsBase64 } from '../utils/adminApi';
 
@@ -23,7 +24,7 @@ function SlotEditor({ prize, token, onSaved }: {prize:Prize;token:string;onSaved
   <label>Chance (%)<input type="number" min="0" max="100" step="0.01" required value={chance} onChange={e=>setChance(e.target.value)}/></label>
   <label>Product image (JPG, PNG, WebP; max 2 MB)<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setFile(e.target.files?.[0]||null)}/></label>
   {error&&<p className="admin-alert" role="alert">{error}</p>}
-  <button type="submit" className="admin-primary" disabled={busy}>{busy?'Saving…':'Save prize'}</button>
+  <button type="submit" className="admin-primary" disabled={busy}>{busy?<><Spinner/>Saving…</>:'Save prize'}</button>
  </form>;
 }
 export function WheelAdmin({token}:{token:string}) {

@@ -1,3 +1,4 @@
+import { Spinner } from './Loading';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { X, Gift, RotateCw } from 'lucide-react';
 import { PlayerProfile } from '../utils/playerProfile';
@@ -81,10 +82,11 @@ export function SpinWheel({ open, onClose, activePlayer, claimRun, onClaimed }: 
         <div className="spin-wheel-hub"><Gift size={20}/></div>
       </div>
     </div>
+    {!status&&!error&&<p role="status" className="spin-note"><Spinner/>Loading prizes…</p>}
     {error&&<p role="alert" className="spin-error">{error}</p>}
     {result&&<p role="status" className="spin-result">{result==='Try Again'?'Try Again — Better luck next time!':`🎉 You won: ${result}`}</p>}
-    {claimRun&&<button className="spin-primary" disabled={busy||spinning||!status||status.remainingEarnable<=0} onClick={()=>void claim()}>{busy?'Processing…':'Claim Spin for 10+ Waves'}</button>}
-    <button className="spin-primary" disabled={busy||spinning||(!status?.available&&!isAdminTest)} onClick={()=>void spin()}><RotateCw size={16}/>{spinning?'Spinning…':'SPIN NOW'}</button>
+    {claimRun&&<button className="spin-primary" disabled={busy||spinning||!status||status.remainingEarnable<=0} onClick={()=>void claim()}>{busy&&!spinning?<><Spinner/>Processing…</>:'Claim Spin for 10+ Waves'}</button>}
+    <button className="spin-primary" disabled={busy||spinning||(!status?.available&&!isAdminTest)} onClick={()=>void spin()}>{busy&&!spinning?<Spinner/>:<RotateCw size={16}/>}{spinning?'Spinning…':'SPIN NOW'}</button>
     <p className="spin-disclaimer">Results are selected by the server. Spin animation is for display only.</p>
    </section>
   </div>;

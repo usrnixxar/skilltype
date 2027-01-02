@@ -1,3 +1,4 @@
+import { Spinner } from '../components/Loading';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { setVolumes, wakeAudio } from './audio';
 import { botWpm } from './game/duel';
@@ -94,9 +95,9 @@ function Waiting({ room, me, quick, onBack, onRetry, onSearch, onNote }: { room:
     {!quick && <div className="roomid"><span>Room ID</span><strong className="code">{[...room.code].map((c, i) => <b key={i}>{c}</b>)}</strong>
       {room.host && <div className="row"><Btn onClick={() => copy(room.code, 'Room ID copied')}><Icon name="copy" />Copy ID</Btn><Btn onClick={() => copy(`${location.origin}${location.pathname}?room=${room.code}`, 'Invite link copied')}><Icon name="copy" />Copy invite link</Btn></div>}</div>}
     <div className="seats"><div className="seat"><Portrait look={me.look} /><strong>{me.name}</strong><small>You</small></div><b>VS</b>
-      {room.foe ? <div className="seat"><Portrait look={room.foe.look} /><strong>{room.foe.name}</strong><small>Opponent</small></div> : <div className="seat empty"><Icon name="person" /><strong>{s === 'waiting' ? 'Waiting…' : s === 'connecting' ? 'Connecting…' : 'Empty'}</strong><small>{s === 'waiting' ? 'Share the room ID' : ' '}</small></div>}</div>
+      {room.foe ? <div className="seat"><Portrait look={room.foe.look} /><strong>{room.foe.name}</strong><small>Opponent</small></div> : <div className="seat empty"><Icon name="person" /><strong>{s === 'waiting' ? 'Waiting…' : s === 'connecting' ? <><Spinner />Connecting…</> : 'Empty'}</strong><small>{s === 'waiting' ? 'Share the room ID' : ' '}</small></div>}</div>
     {bad ? <><p className="error" role="alert">{bad}</p>{quick ? <Btn kind="main" onClick={onSearch}>Find another opponent</Btn> : room.host && s === 'left' ? <Btn kind="main" onClick={() => room.reopen()}>Wait for another player</Btn> : <Btn kind="main" onClick={onRetry}>Try again</Btn>}</>
       : s === 'joined' ? (quick ? <p className="lead" role="status">The fight is about to start.</p> : room.host ? <Btn kind="main" autoFocus onClick={() => room.start()}>Start fight</Btn> : <p className="lead" role="status">Waiting for {room.foe?.name} to start the fight.</p>)
-        : <p className="lead" role="status">{s === 'waiting' ? 'The fight can start when your friend joins.' : 'Connecting to the room.'}</p>}
+        : <p className="lead" role="status">{s === 'waiting' ? 'The fight can start when your friend joins.' : <><Spinner />Connecting to the room.</>}</p>}
   </div>;
 }

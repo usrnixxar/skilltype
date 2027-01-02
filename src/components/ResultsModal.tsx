@@ -1,3 +1,4 @@
+import { Spinner } from './Loading';
 import { useCompetition } from '../context/CompetitionContext';
 import { RotateCcw, Home, Sparkles, AlertCircle } from 'lucide-react';
 import { GameStats } from '../game/types';
@@ -80,7 +81,7 @@ export const ResultsModal: React.FC<ResultsModalProps> = ({
           <div className="results-score-number">{stats.score.toLocaleString()}</div>
         </div>
 
-        {isSavingRun && !practiceOnly && <p role="status">Saving your leaderboard score…</p>}
+        {isSavingRun && !practiceOnly && <p role="status"><Spinner />Saving your leaderboard score…</p>}
         {practiceOnly && <p className="sunday-practice-note">Sunday practice — no competition points awarded.</p>}
         {saveError && (
           <div role="alert">

@@ -44,6 +44,7 @@ import { PlayerLinks } from './components/PlayerLinks';
 import { PlayerPanel } from './components/PlayerPanel';
 import { MobileInputHelper } from './components/MobileInputHelper';
 import { WeeklyLeaderboard } from './components/WeeklyLeaderboard';
+import { LoadingScreen } from './components/Loading';
 import { SessionEndedPopup } from './components/SessionEndedPopup';
 import { clearSessionEnd, readSessionEnd, sessionEndReason, SessionEnd } from './utils/sessionEnd';
 import { logoutPlayer, validatePlayerSession } from './utils/playerSession';
@@ -80,6 +81,7 @@ export const App: React.FC = () => {
   const [sessionEnded, setSessionEnded] = useState<SessionEnd | null>(readSessionEnd);
   const [logoutError, setLogoutError] = useState('');
   const [loggingOut, setLoggingOut] = useState(false);
+  const [openingFighter, setOpeningFighter] = useState(false);
   const handleLogout = async () => {
     if (!activePlayer || loggingOut) return;
     engineRef.current?.pause();
@@ -812,6 +814,8 @@ export const App: React.FC = () => {
       </div>
 
       {keyboardGate}
+      {loggingOut && <LoadingScreen label="Logging out…" />}
+      {openingFighter && <LoadingScreen label="Opening Typing Fighter…" late={false} />}
       {logoutError && <div className="session-error" role="alert">{logoutError}</div>}
       {sessionEnded && <SessionEndedPopup reason={sessionEnded} onClose={() => { clearSessionEnd(); setSessionEnded(null); }} />}
       <EventsPopup open={eventsOpen !== null && !!activePlayer} playerId={activePlayer?.id} onClose={closeEvents} />
@@ -830,7 +834,7 @@ export const App: React.FC = () => {
         onClose={() => setWelcomeModalOpen(false)}
         onSavePlayerAndStart={(profile) => {
           const nextGame = takeNextGame();
-          if (nextGame) { saveActivePlayer(profile); window.location.assign(nextGame); return; }
+          if (nextGame) { saveActivePlayer(profile); setOpeningFighter(true); window.location.assign(nextGame); return; }
           setActivePlayer(profile);
           saveActivePlayer(profile);
           setWelcomeModalOpen(false);

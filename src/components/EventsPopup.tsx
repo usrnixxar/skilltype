@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { useCompetition } from '../context/CompetitionContext';
+import { LoadingScreen } from './Loading';
 import { LastWeekWinner, WinnerCelebration } from './WinnerCelebration';
 import { EventShape, fetchGiftSlides, giftImageUrl } from '../utils/adminApi';
 
@@ -48,7 +49,8 @@ export function EventsPopup({ open, playerId, onClose }: { open: boolean; player
 
   useEffect(() => { closeButton.current?.focus(); }, [events, ready, closed]);
 
-  if (!open || !events || !ready) return null;
+  if (!open) return null;
+  if (!events || !ready) return <LoadingScreen label="Loading events…" clear />;
   const pile: EventCard[] = champion ? [{ id: 'winner', title: 'Last week winner', winner: champion, shape: 'portrait' }, ...events] : events;
   const remaining = pile.slice(closed);
   const closeTop = () => { if (remaining.length > 1) setClosed(count => count + 1); else onClose(); };

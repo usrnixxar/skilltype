@@ -1,3 +1,4 @@
+import { Spinner } from './Loading';
 import { useCompetition } from '../context/CompetitionContext';
 
 /** Phones: last week's winner above the rankings. */
@@ -9,7 +10,7 @@ export function LeaderboardRewards() {
         <span className="stat-card-label">LAST WEEK WINNER</span>
         <div className="last-week-winner-title">
           <span className="last-week-winner-trophy" aria-hidden="true">🏆</span>
-          <strong className="last-week-winner-name">{winner?.name ?? (loading ? 'Loading…' : unavailable ? 'Temporarily unavailable' : 'No winner yet')}</strong>
+          <strong className="last-week-winner-name">{winner?.name ?? (loading ? <><Spinner />Loading…</> : unavailable ? 'Temporarily unavailable' : 'No winner yet')}</strong>
           <span className="last-week-winner-trophy" aria-hidden="true">🏆</span>
         </div>
         <small>Highest points at Saturday close • IST</small>

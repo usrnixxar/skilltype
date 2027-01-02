@@ -3,7 +3,11 @@ import { PlayerProfile, validatePlayerName } from '../utils/playerProfile';
 import { loginPlayer, registerGuest, resetGuestPin, SessionConflictError, signInWithGoogle, completeGoogleLogin, setGooglePlayerName } from '../utils/playerSession';
 import { GraduationCap, User, Eye, EyeOff, ShieldCheck, ArrowRight, Volume2, VolumeX, X } from 'lucide-react';
 import { FIGHTER_PATH, setNextGame } from '../utils/nextGame';
+import { LoadingScreen, Spinner } from './Loading';
 import '../landing.css';
+
+// Read before the login library removes it from the address.
+let backFromGoogle = typeof window !== 'undefined' && /[#&?](access_token|code|error)=/.test(window.location.hash + window.location.search);
 
 type LoginKind = 'student' | 'guest';
 /** `title` is set when a game or footer link opened the popup: the player then picks the login type inside it. */
@@ -45,6 +49,8 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [googleBusy, setGoogleBusy] = useState(false);
+  // Coming back from Google: the player waits on a loading screen, not on a home page that changes after a moment.
+  const [finishing, setFinishing] = useState(backFromGoogle);
   const [googleProfile, setGoogleProfile] = useState<PlayerProfile | null>(null);
   const [guestMode, setGuestMode] = useState<'login'|'create'|'forgot'>('login');
   const [dob, setDob] = useState('');
@@ -60,7 +66,14 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
         const result = await completeGoogleLogin(() => !cancelled && window.confirm(
           'This Google account is already logged in on another device.\n\nPress OK to log out that device and continue on this device.'
         ));
-        if (!result || cancelled) return;
+        if (cancelled) return;
+        if (!result) {
+          if (backFromGoogle) {
+            window.history.replaceState(null, '', window.location.pathname);
+            showProblem('Google login was not completed. Please try again.');
+          }
+          return;
+        }
         if (result.needsName) { setName(result.profile.name); setGoogleProfile(result.profile); setPopup({}); }
         else onSavePlayerAndStart(result.profile);
       } catch (err) {
@@ -68,6 +81,8 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
         if (err instanceof SessionConflictError) {
           showProblem('Login cancelled. Your other device is still logged in.');
         } else showProblem(err instanceof Error ? err.message : 'Google login failed');
+      } finally {
+        if (!cancelled) { backFromGoogle = false; setFinishing(false); }
       }
     };
     void finishGoogle();
@@ -165,6 +180,8 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
   };
   const popupTitle = googleProfile ? 'Welcome to SkillType' : popup?.title && guestMode === 'login' ? popup.title
     : kind === 'student' ? 'Student Login' : guestMode === 'create' ? 'Create Guest Account' : guestMode === 'forgot' ? 'Change Guest PIN' : 'Guest Login';
+  const waiting = finishing ? 'Signing you in…' : googleBusy ? 'Opening Google…' : !busy ? ''
+    : googleProfile ? 'Saving your name…' : kind === 'guest' && guestMode === 'create' ? 'Creating your account…' : kind === 'guest' && guestMode === 'forgot' ? 'Changing your PIN…' : 'Logging in…';
   return <div ref={dialogRef} className="modal-backdrop welcome-screen skilltype-landing" onKeyDown={event => {
     if (event.key === 'Escape' && popup) { event.stopPropagation(); closeLogin(); return; }
     if (event.key !== 'Tab') return;
@@ -173,6 +190,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
     if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
     else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
   }}>
+    {waiting && <LoadingScreen key={waiting} label={waiting} late={!finishing} />}
     <div className="landing-stars" aria-hidden="true" />
     <div className="landing-shell" aria-hidden={popup ? true : undefined}>
       <header className="landing-navbar">
@@ -219,7 +237,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
               </div>
               <p className="landing-form-note">This name appears on the leaderboard. You can set it only once.</p>
               {error && <div className="form-error-msg" role="alert">{error}</div>}
-              <button type="submit" className="btn btn-primary btn-welcome-start" disabled={busy}><span>{busy ? 'Please wait…' : 'Save & Play'}</span><ArrowRight size={20}/></button>
+              <button type="submit" className="btn btn-primary btn-welcome-start" disabled={busy}><span>{busy ? <><Spinner />Please wait…</> : 'Save & Play'}</span>{!busy && <ArrowRight size={20}/>}</button>
               <div className="landing-switch"><button type="button" disabled={busy} onClick={() => { setGoogleProfile(null); setName(''); setError(''); }}>Use another login</button></div>
             </form> : <>
             {popup.title && <div className="login-choices" aria-label="Login type">
@@ -240,7 +258,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
               {kind === 'guest' && (guestMode === 'create' || guestMode === 'forgot') && <div className="form-group"><label htmlFor="guest-dob" className="form-label">Date of Birth</label><input id="guest-dob" className="text-input player-name-input" type="date" value={dob} onChange={e=>setDob(e.target.value)} required disabled={busy} autoComplete="bday" /></div>}
               <p className="landing-form-note">{kind === 'guest' ? 'Use your name and 6-digit PIN to access the same account anytime. Keep your PIN private.' : 'Never share your PIN with anyone.'}</p>
               {error && <div className="form-error-msg" role="alert">{error}</div>}
-              <button type="submit" className="btn btn-primary btn-welcome-start" disabled={busy}><span>{busy ? 'Please wait…' : kind === 'guest' && guestMode === 'create' ? 'Create Account' : kind === 'guest' && guestMode === 'forgot' ? 'Change PIN' : 'Login & Play'}</span><ArrowRight size={20}/></button>
+              <button type="submit" className="btn btn-primary btn-welcome-start" disabled={busy}><span>{busy ? <><Spinner />Please wait…</> : kind === 'guest' && guestMode === 'create' ? 'Create Account' : kind === 'guest' && guestMode === 'forgot' ? 'Change PIN' : 'Login & Play'}</span>{!busy && <ArrowRight size={20}/>}</button>
             </form>
             {kind === 'student' && <div className="landing-google-separator"><span>OR</span></div>}
             {kind === 'student' && <button type="button" className="landing-google-button" disabled={busy || googleBusy} onClick={async () => {

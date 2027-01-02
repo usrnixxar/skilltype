@@ -1,3 +1,4 @@
+import { LoadingScreen, Spinner } from '../../components/Loading';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { FIGHTERS, type Look } from '../art/fighter';
 import type { GhostView } from '../art/stage';
@@ -45,7 +46,7 @@ export function Home({ save, profile: p, online, muted, onMute, go }: { save: Sa
     <canvas ref={canvas} className="stage" /><div className="shade" />
     <header className="homebar">
       <button type="button" className="chip" onClick={() => { play.click(); go('player'); }}><Portrait look={p.look} /><span><strong>{p.name}</strong><small>Change fighter</small></span></button>
-      <span className="live">{online === null ? 'Connecting…' : <><i />{online}<span>online</span></>}</span>
+      <span className="live">{online === null ? <><Spinner />Connecting…</> : <><i />{online}<span>online</span></>}</span>
       <Btn kind="round" label={muted ? 'Turn sound on' : 'Mute sound'} onClick={onMute}><Icon name={muted ? 'mute' : 'sound'} /></Btn>
     </header>
     <main className="menu">
@@ -90,10 +91,10 @@ export function Online({ people, me, connected, asking, onAsk, onBot, onBack }: 
   useEffect(() => { const t = window.setInterval(() => setS(x => x + 1), 1000); return () => window.clearInterval(t); }, []);
   const free = people.filter(p => p.status !== 'busy');
   return <div className="page"><Top title="Multiplayer" onBack={onBack} />
-    <div className="search card"><div className="radar"><Portrait look={me.look} /></div><div><strong>{connected ? 'Finding an opponent' : 'Connecting'}</strong><p role="status">{connected ? `Searching for ${s} seconds. The fight starts as soon as someone joins.` : 'Checking your connection.'}</p></div>
+    <div className="search card"><div className="radar"><Portrait look={me.look} /></div><div><strong>{connected ? 'Finding an opponent' : 'Connecting'}</strong><p role="status">{connected ? `Searching for ${s} seconds. The fight starts as soon as someone joins.` : <><Spinner />Checking your connection.</>}</p></div>
       {s >= 12 && <Btn onClick={onBot}>Play a bot instead</Btn>}</div>
     <h3>Online now ({people.length})</h3>
-    {free.length ? <ul className="people">{free.slice(0, 40).map(p => <li key={p.id}><Portrait look={p.look} /><span><strong>{p.name}</strong>{p.status === 'searching' && <small>Searching</small>}</span><Btn disabled={!!asking} onClick={() => onAsk(p)}>{asking === p.id ? 'Waiting…' : 'Challenge'}</Btn></li>)}</ul>
+    {free.length ? <ul className="people">{free.slice(0, 40).map(p => <li key={p.id}><Portrait look={p.look} /><span><strong>{p.name}</strong>{p.status === 'searching' && <small>Searching</small>}</span><Btn disabled={!!asking} onClick={() => onAsk(p)}>{asking === p.id ? <><Spinner />Waiting…</> : 'Challenge'}</Btn></li>)}</ul>
       : <p className="lead">No one else is free right now. Share the game with a friend, or keep searching.</p>}
   </div>;
 }
@@ -112,7 +113,8 @@ export function Settings({ save, set, onClose, onLogout }: { save: Save; set(s: 
     <label className="slide">Sound effects <output>{save.sfx}</output><input type="range" min={0} max={100} step={5} value={save.sfx} onChange={e => set({ sfx: +e.target.value })} onPointerUp={() => play.shot()} /></label>
     <label className="slide">Music <output>{save.music}</output><input type="range" min={0} max={100} step={5} value={save.music} onChange={e => set({ music: +e.target.value })} /></label>
     <label className="check"><input type="checkbox" checked={save.shake} onChange={e => set({ shake: e.target.checked })} />Screen shake</label>
-    <Btn disabled={out === 'busy'} onClick={() => { setOut('busy'); onLogout().catch(() => setOut('failed')); }}>{out === 'busy' ? 'Logging out…' : 'Log out'}</Btn>
+    <Btn disabled={out === 'busy'} onClick={() => { setOut('busy'); onLogout().catch(() => setOut('failed')); }}>{out === 'busy' ? <><Spinner />Logging out…</> : 'Log out'}</Btn>
+    {out === 'busy' && <LoadingScreen label="Logging out…" />}
     {out === 'failed' && <p className="error" role="alert">Logout failed. Check your internet and try again.</p>}
   </Modal>;
 }
@@ -128,7 +130,7 @@ export function Board({ playerId, onClose }: { playerId: string; onClose(): void
   return <Modal title="Leaderboard" onClose={onClose}>
     <div className="row tabs"><Btn kind={type === 'weekly' ? 'on' : ''} onClick={() => setType('weekly')}>This week</Btn><Btn kind={type === 'daily' ? 'on' : ''} onClick={() => setType('daily')}>Today</Btn></div>
     <p className="lead">Points from Cosmic Keys</p>
-    {failed ? <><p className="error" role="alert">The leaderboard did not load.</p><Btn onClick={() => setRun(x => x + 1)}>Try again</Btn></> : !data ? <p className="lead" role="status">Loading…</p> : !top.length ? <p className="lead">No scores yet.</p>
+    {failed ? <><p className="error" role="alert">The leaderboard did not load.</p><Btn onClick={() => setRun(x => x + 1)}>Try again</Btn></> : !data ? <p className="lead" role="status"><Spinner />Loading…</p> : !top.length ? <p className="lead">No scores yet.</p>
       : <ol className="board">{top.map(row)}{mine && !top.some(e => e.playerId === playerId) && row(mine)}</ol>}
   </Modal>;
 }

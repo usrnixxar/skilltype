@@ -1,3 +1,4 @@
+import { Spinner } from './Loading';
 import { LeaderboardRewards } from './LeaderboardRewards';
 import { SpinWheel } from './SpinWheel';
 import React, { useEffect, useState, useCallback } from 'react';
@@ -14,7 +15,6 @@ import {
   RotateCw,
   AlertCircle,
   Sparkles,
-  Zap,
   Calendar,
   Clock,
 } from 'lucide-react';
@@ -198,7 +198,7 @@ export const WeeklyLeaderboard: React.FC<WeeklyLeaderboardProps> = ({
       {/* Saving Banner */}
       {isSavingRun && (
         <div className="leaderboard-saving-bar">
-          <Zap size={14} className="saving-icon pulse" />
+          <Spinner />
           <span>Updating your leaderboard rank...</span>
         </div>
       )}
@@ -211,7 +211,7 @@ export const WeeklyLeaderboard: React.FC<WeeklyLeaderboardProps> = ({
             <div className="leaderboard-skeleton-row" />
             <div className="leaderboard-skeleton-row" />
             <div className="leaderboard-skeleton-row" />
-            <div className="leaderboard-loading-text">Loading leaderboard...</div>
+            <div className="leaderboard-loading-text"><Spinner />Loading leaderboard…</div>
           </div>
         ) : error ? (
           <div className="leaderboard-error-state">
