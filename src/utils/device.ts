@@ -4,6 +4,6 @@
  */
 export function isHandheld(): boolean {
   if (!matchMedia('(pointer: coarse)').matches) return false;
-  if (Math.min(screen.width, screen.height) < 600) return true;
-  return !/Windows NT|CrOS|X11/.test(navigator.userAgent) && !matchMedia('(any-pointer: fine)').matches;
+  if (/Windows NT|CrOS/.test(navigator.userAgent)) return false;
+  return Math.min(screen.width, screen.height) < 600 || !matchMedia('(any-pointer: fine)').matches;
 }
