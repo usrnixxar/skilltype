@@ -7,6 +7,8 @@ export interface PlayerProfile {
   kind?: 'student' | 'guest';
   pin?: string | null;
   sessionToken?: string;
+  /** When this login was saved here. */
+  loginAt?: number;
 }
 
 export const STORAGE_KEY_PLAYER_ID = 'skilltype_player_id';
@@ -139,9 +141,10 @@ export function maskPlayerName(name: string): string {
 export function saveActivePlayer(profile: PlayerProfile): void {
   if (activeProfile && activeProfile.sessionToken !== profile.sessionToken) throw new Error('Log out before changing profile.');
   const validation = validatePlayerName(profile.name);
+  const loginAt = activeProfile?.loginAt ?? profile.loginAt ?? Date.now();
   activeProfile = {
     id: profile.id, name: validation.trimmedName || profile.name.trim(),
-    createdAt: profile.createdAt, kind: profile.kind, sessionToken: profile.sessionToken,
+    createdAt: profile.createdAt, kind: profile.kind, sessionToken: profile.sessionToken, loginAt,
   };
   try { if (typeof window !== 'undefined') window.localStorage.setItem(STORAGE_KEY_ACTIVE_PLAYER, JSON.stringify(activeProfile)); } catch { /* memory session remains available */ }
 }

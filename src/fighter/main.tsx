@@ -6,6 +6,7 @@ import './style.css';
 import App from './App';
 import { clearActivePlayer, loadActivePlayer, STORAGE_KEY_ACTIVE_PLAYER } from '../utils/playerProfile';
 import { validatePlayerSession } from '../utils/playerSession';
+import { leaveSessionEnd, sessionEndReason } from '../utils/sessionEnd';
 import { FIGHTER_PATH, setNextGame } from '../utils/nextGame';
 
 // Keeps the page exactly as tall as the space above a phone keyboard.
@@ -24,7 +25,7 @@ const toLogin = () => {
 if (!account) toLogin();
 else {
   const check = async () => {
-    try { if (!(await validatePlayerSession(account))) { clearActivePlayer(); toLogin(); } } catch { /* a network problem must not log the player out */ }
+    try { if (!(await validatePlayerSession(account))) { leaveSessionEnd(sessionEndReason(account)); clearActivePlayer(); toLogin(); } } catch { /* a network problem must not log the player out */ }
   };
   void check();
   window.setInterval(check, 30000);

@@ -3572,6 +3572,18 @@ body:has(.admin-image-modal[open]) { overflow: hidden; }
 .showcase-admin .admin-profile-subline { font-size: 9px; color: #9fb0c8; }
 .showcase-column .admin-image-modal { pointer-events: auto; }
 
+.session-ended { width: min(340px, calc(100vw - 32px)); max-height: calc(100dvh - 24px); box-sizing: border-box; overflow-y: auto; margin: auto; padding: 24px; border: 1px solid #ff5d6c; border-radius: 16px; background: #0b1430; color: #fff; text-align: center; box-shadow: 0 16px 44px #000c; }
+.session-ended[open] { animation: eventsIn .2s ease-out; }
+.session-ended::backdrop { background: #02040dd9; }
+.session-ended svg { display: block; margin: 0 auto 12px; color: #ff7a86; }
+.session-ended h2 { margin: 0; font-size: 21px; line-height: 1.25; font-weight: 700; }
+.session-ended p { margin: 8px 0 14px; font-size: 15px; line-height: 1.45; color: #d5deee; }
+.session-ended code { display: inline-block; padding: 5px 10px; border-radius: 6px; background: #050a1a; color: #ff9aa3; font-family: var(--font-mono); font-size: 12px; }
+.session-ended button { display: block; width: 100%; min-height: 46px; margin-top: 20px; border: 0; border-radius: 10px; background: #1473e6; color: #fff; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.session-ended button:hover { background: #2a84f0; }
+.session-ended button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .session-ended[open] { animation: none; } }
+
 /* Events: a pile of squares, each about 30% of the screen. */
 .events-backdrop { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: #02040dc7; }
 .events-pile { display: grid; place-items: center; margin-bottom: 32px; animation: eventsIn .28s ease-out; }

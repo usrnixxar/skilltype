@@ -44,6 +44,8 @@ import { PlayerLinks } from './components/PlayerLinks';
 import { PlayerPanel } from './components/PlayerPanel';
 import { MobileInputHelper } from './components/MobileInputHelper';
 import { WeeklyLeaderboard } from './components/WeeklyLeaderboard';
+import { SessionEndedPopup } from './components/SessionEndedPopup';
+import { clearSessionEnd, readSessionEnd, sessionEndReason, SessionEnd } from './utils/sessionEnd';
 import { logoutPlayer, validatePlayerSession } from './utils/playerSession';
 import { WelcomeModal } from './components/WelcomeModal';
 import { getSupabaseClient } from './utils/supabaseClient';
@@ -75,6 +77,7 @@ export const App: React.FC = () => {
   const [activePlayer, setActivePlayer] = useState<PlayerProfile | null>(loadActivePlayer);
   const [welcomeModalOpen, setWelcomeModalOpen] = useState(false);
 
+  const [sessionEnded, setSessionEnded] = useState<SessionEnd | null>(readSessionEnd);
   const [logoutError, setLogoutError] = useState('');
   const [loggingOut, setLoggingOut] = useState(false);
   const handleLogout = async () => {
@@ -108,7 +111,8 @@ export const App: React.FC = () => {
       setModalOpen('none');
       setSaveError(null);
       setIsSavingRun(false);
-      setLogoutError('This account was logged in on another device. You have been logged out here.');
+      setLogoutError('');
+      setSessionEnded(sessionEndReason(activePlayer));
       setWelcomeModalOpen(true);
     };
 
@@ -187,7 +191,8 @@ export const App: React.FC = () => {
         setActivePlayer(null);
         setAppState('menu');
         setModalOpen('none');
-        setSaveError('Session expired. Please log in again to continue saving leaderboard points.');
+        setSaveError(null);
+        setSessionEnded(sessionEndReason(activePlayer));
         setWelcomeModalOpen(true);
         return;
       }
@@ -808,6 +813,7 @@ export const App: React.FC = () => {
 
       {keyboardGate}
       {logoutError && <div className="session-error" role="alert">{logoutError}</div>}
+      {sessionEnded && <SessionEndedPopup reason={sessionEnded} onClose={() => { clearSessionEnd(); setSessionEnded(null); }} />}
       <EventsPopup open={eventsOpen !== null && !!activePlayer} playerId={activePlayer?.id} onClose={closeEvents} />
       {/* Name Entry Welcome & Profile Switching Screen */}
       <WelcomeModal
