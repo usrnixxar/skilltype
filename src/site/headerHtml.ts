@@ -14,10 +14,10 @@ const ICON = {
 /** `id`s are filled by header.ts. */
 export const STRIP = `<section class="sk-strip" aria-label="Your progress"><div class="sk-in"><a class="sk-avatar" href="/progress/#levels" aria-label="Levels">${AVATAR}</a>
 <div class="sk-level"><i id="h-bar"></i><strong id="h-level">Trainee (1/5)</strong><span id="h-left">400 XP to go</span></div>
-<dl><div>${ICON.speed}<dt>Avg. speed</dt><dd><span id="h-wpm">--</span> <small>WPM</small></dd></div><div>${ICON.accuracy}<dt>Avg. accuracy</dt><dd id="h-acc">--</dd></div><div>${ICON.time}<dt>Typing time</dt><dd id="h-time">--</dd></div></dl>
+<dl><div>${ICON.speed}<dt><span class="sk-long">Avg. </span>speed</dt><dd><span id="h-wpm">--</span> <small>WPM</small></dd></div><div>${ICON.accuracy}<dt><span class="sk-long">Avg. </span>accuracy</dt><dd id="h-acc">--</dd></div><div>${ICON.time}<dt><span class="sk-long">Typing </span>time</dt><dd id="h-time">--</dd></div></dl>
 <div class="sk-goal" id="h-ring"><div><span>Daily goal</span><strong id="h-today">00:00</strong><label><span class="sk-sr">Minutes a day</span><select id="h-goal" autocomplete="off">${[5, 10, 15, 30, 60].map(m => `<option value="${m}"${m === 15 ? ' selected' : ''}>of ${m} min</option>`).join('')}</select></label></div></div></div></section>`;
 /** For players without a login. header.ts shows it. */
-export const SAVE_BAR = `<div class="sk-save" data-guest hidden><p>Create a free account to save your progress and get a free typing certificate!</p><a href="/?login=home" data-login="home">Log in</a><a class="sk-create" href="/?login=guest" data-login="guest">Create free account</a></div>`;
+export const SAVE_BAR = `<div class="sk-save" data-guest hidden><p><span class="sk-long">Create a free account to save your progress and get a free typing certificate!</span><span class="sk-short">Save progress, get a free certificate</span></p><a href="/?login=home" data-login="home">Log in</a><a class="sk-create" href="/?login=guest" data-login="guest"><span class="sk-long">Create free account</span><span class="sk-short">Create account</span></a></div>`;
 /** The inside of `<header class="sk-top sk-tall">`. On phones the links are behind the button with three lines. */
 export function headerHtml(path = '/', name = ''): string {
   const here = (h: string) => h === path || (h === '/typing-games/' && path.startsWith('/games/')) || (h === '/blog/' && path.startsWith('/blog/'));
