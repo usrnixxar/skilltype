@@ -18,6 +18,7 @@ export function Logo({ shown = 13, as: Tag = 'h1' }: { shown?: number; as?: 'h1'
 }
 
 const PATHS: Record<string, string> = {
+  keyboard: 'M3 6.5h18v11H3zM7 10.2v.1M10.300 10.200v.1M13.700 10.200v.1M17 10.200v.1M8 14h8', nokeyboard: 'M3 6.500h18v11H3zM7 10.200v.1M17 10.200v.1M8 14h8M4 21L20 3',
   back: 'M15 5l-7 7 7 7', home: 'M4 11.5L12 4.5l8 7M6.5 10v9.500h11V10', gear: 'M12 8.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7zM12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M18.700 5.300l-2.100 2.100M7.400 16.600l-2.100 2.100',
   sound: 'M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11', mute: 'M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5',
   help: 'M9 9.200a3 3 0 1 1 4.200 2.700c-.8.400-1.200 1-1.200 2M12 17.500v.1', pause: 'M8.500 5.500v13M15.500 5.500v13', lock: 'M7 11V8a5 5 0 0 1 10 0v3M5.500 11h13v9h-13z', copy: 'M9 9h10v11H9zM5 15V4h10', cup: 'M8 4h8v6a4 4 0 0 1-8 0zM8 5.500H4.500V7A3.500 3.500 0 0 0 8 10.500M16 5.500h3.500V7a3.500 3.500 0 0 1-3.500 3.500M12 14v3.500M8.500 20h7', person: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.500 20.500c.8-4 3.700-6 7.500-6s6.700 2 7.500 6',
@@ -43,8 +44,8 @@ export function useStage(canvas: RefObject<HTMLCanvasElement>, mood: Mood, setup
 }
 
 export const isTouch = () => matchMedia('(pointer: coarse)').matches;
-/** Letters from a real keyboard, or from the phone keyboard through a hidden box. */
-export function useTyping(onLetter: (c: string) => void, active: boolean, onEscape: () => void, onSpace?: () => void) {
+/** Letters from a real keyboard, or from the phone keyboard through a hidden box. `soft` off keeps the phone keyboard closed. */
+export function useTyping(onLetter: (c: string) => void, active: boolean, soft: boolean, onEscape: () => void, onSpace?: () => void) {
   const box = useRef<HTMLInputElement>(null), cb = useRef(onLetter), esc = useRef(onEscape), space = useRef(onSpace), was = useRef('');
   cb.current = onLetter; esc.current = onEscape; space.current = onSpace;
   useEffect(() => {
@@ -54,16 +55,23 @@ export function useTyping(onLetter: (c: string) => void, active: boolean, onEsca
       if (/^[a-z]$/i.test(e.key)) { e.preventDefault(); cb.current(e.key.toLowerCase()); } else if (e.key === ' ') { e.preventDefault(); space.current?.(); } else if (e.key === "'" || e.key === '/') e.preventDefault();
     };
     window.addEventListener('keydown', down);
-    if (active && isTouch()) box.current?.focus({ preventScroll: true });
     return () => window.removeEventListener('keydown', down);
   }, [active]);
+  useEffect(() => {
+    if (!soft) box.current?.blur(); else if (active && isTouch()) box.current?.focus({ preventScroll: true });
+  }, [active, soft]);
   const input = <input ref={box} className="ghost-input" aria-label="Type here" autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false} enterKeyHint="done"
     onInput={e => {
       const el = e.currentTarget, now = el.value;
-      let same = 0; while (same < was.current.length && same < now.length && was.current[same] === now[same]) same++;
-      if (active) for (const c of now.slice(same).toLowerCase()) if (/[a-z]/.test(c)) cb.current(c); else if (c === ' ') space.current?.();
-      was.current = now;
-      if (now.length > 60) { el.value = ''; was.current = ''; }
+      // The box is emptied after every letter, so the phone keyboard never joins the words into one long suggestion.
+      // A keyboard that has not noticed yet sends the earlier letters again: only what follows them is new.
+      const fresh = was.current && now.length > was.current.length && now.startsWith(was.current) ? now.slice(was.current.length) : now;
+      was.current = now; el.value = '';
+      if (active) for (const c of fresh.toLowerCase()) if (/[a-z]/.test(c)) cb.current(c); else if (c === ' ') space.current?.();
     }} />;
-  return { input, focus: () => { if (isTouch()) box.current?.focus({ preventScroll: true }); } };
+  return { input, focus: () => { if (soft && isTouch()) box.current?.focus({ preventScroll: true }); } };
 }
+
+/** Phones: closes the on-screen keyboard for players with a real one, and opens it again. */
+export const KeysButton = ({ on, set }: { on: boolean; set(on: boolean): void }) => !isTouch() ? null
+  : <button type="button" className="keysbtn" aria-pressed={on} aria-label="On-screen keyboard" title="On-screen keyboard" onPointerDown={e => e.preventDefault()} onPointerUp={e => e.stopPropagation()} onClick={() => set(!on)}><Icon name={on ? 'keyboard' : 'nokeyboard'} /></button>;

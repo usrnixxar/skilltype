@@ -24,6 +24,8 @@ export interface GhostView { id: number; x: number; y: number; kind: number; siz
 
 export class Stage {
   W = 1280; H = 720; ground = 600;
+  /** World units per screen pixel on a very low screen, otherwise 0. */
+  private strip = 0;
   t = 0; actors: Actor[] = []; ghosts: GhostView[] = [];
   shakeOn = true;
   private ctx: CanvasRenderingContext2D; private k = 1; private bits: Bit[] = []; private shots: Shot[] = [];
@@ -37,6 +39,8 @@ export class Stage {
     // Always show at least 860x480 world units, so a phone sees both sides of the fight.
     const s = Math.min(w / 860, h / 480, Math.max(w / 1500, h / 760));
     this.W = w / s; this.H = h / s; this.k = s * dpr;
+    // A phone held sideways with its keyboard open leaves a strip: words keep a readable size and stay below the top bar.
+    this.strip = h < 260 ? 1 / s : 0;
     this.ground = this.H - Math.min(96, this.H * 0.14);
     const cw = Math.round(w * dpr), ch = Math.round(h * dpr);
     if (this.canvas.width !== cw || this.canvas.height !== ch || !this.back) { this.canvas.width = cw; this.canvas.height = ch; this.paintBack(); }
@@ -54,10 +58,10 @@ export class Stage {
   /** Where a ghost stands: 0 is the right edge, 1 is the player's gun. */
   ghostSpot(pos: number, lane: number, id: number) {
     const from = this.W + 70, to = this.W * 0.045 + FRAME.w * (this.actors[0]?.scale ?? 0.8) + 20;
-    const top = this.H * 0.36, span = Math.max(90, this.ground - 70 - top);
+    const top = this.strip ? 100 * this.strip : this.H * 0.36, span = this.strip ? Math.max(0, this.H - 12 * this.strip - top) : Math.max(90, this.ground - 70 - top);
     // A quick entrance, then a steady drift, so new ghosts are fought in view and not at the edge.
     pos += 0.2 * Math.min(1, pos / 0.045) * (1 - pos);
-    const e = Math.max(0, (pos - 0.7) / 0.3), y = top + (span * lane) / 2;
+    const e = this.strip ? 0 : Math.max(0, (pos - 0.7) / 0.3), y = top + (span * lane) / 2;
     return { x: from + (to - from) * pos, y: y + (this.chest(this.actors[0]).y - y) * e * e + Math.sin(this.t * 2 + id) * 7 };
   }
 
@@ -182,7 +186,7 @@ export class Stage {
   }
 
   private label(g: GhostView) {
-    const c = this.ctx, word = g.word!, typed = g.typed ?? 0, size = g.active ? 34 : 28;
+    const c = this.ctx, word = g.word!, typed = g.typed ?? 0, size = this.strip ? (g.active ? 17 : 15) * this.strip : g.active ? 34 : 28;
     c.font = `700 ${size}px "Chakra Petch", sans-serif`; c.textBaseline = 'middle'; c.textAlign = 'left';
     const w = c.measureText(word).width, bw = w + 30, bh = size + 18;
     const x = Math.min(Math.max(g.x - bw / 2, 8), this.W - bw - 8), y = g.y - g.size - bh - 8;

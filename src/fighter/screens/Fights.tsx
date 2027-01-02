@@ -6,7 +6,7 @@ import { BOT_LEVELS, BotPlayer, DUEL_HP, DuelGame, botName, botWpm, type Side, t
 import { LEVELS, SOLO_CLEARS, SOLO_HITS, SoloGame, levelWpm } from '../game/solo';
 import type { Player, Room } from '../net/online';
 import type { Profile, Save } from '../profile';
-import { Btn, Fighter, Icon, Portrait, useStage, useTyping } from '../ui';
+import { Btn, Fighter, Icon, KeysButton, Portrait, useStage, useTyping } from '../ui';
 
 const RED = '#ff5a4d', YELLOW = '#ffd45e';
 function useCount(key: unknown, on = true) {
@@ -42,7 +42,7 @@ function Result({ title, tone, stats, children }: { title: string; tone: 'win' |
   return <div className="veil result"><div className={`card modal ${tone}`} role="dialog" aria-modal="true" aria-label={title}><h2>{title}</h2><dl className="stats">{stats.map(([a, b]) => <div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}</dl>{children}</div></div>;
 }
 
-export function Solo({ profile, save, level, onEnd, onExit }: { profile: Profile; save: Save; level: number; onEnd(level: number, score: number): void; onExit(): void }) {
+export function Solo({ profile, save, level, onKeys, onEnd, onExit }: { profile: Profile; save: Save; level: number; onKeys(on: boolean): void; onEnd(level: number, score: number): void; onExit(): void }) {
   const canvas = useRef<HTMLCanvasElement>(null), [run, setRun] = useState(0), n = useCount(run), [, draw] = useState(0), [pause, setPause] = useState(false);
   const [banner, setBanner] = useState(0), [wave, setWave] = useState(0), game = useRef<SoloGame>(null!), stageRef = useRef<Stage | null>(null), me = useRef<Actor>(null!), views = useRef(new Map<number, GhostView>()), hud = useRef(0), best = useRef(save.soloBest);
   const make = () => {
@@ -74,10 +74,10 @@ export function Solo({ profile, save, level, onEnd, onExit }: { profile: Profile
   });
   useEffect(() => { if (!banner) return; const t = window.setTimeout(() => setBanner(0), 1500); return () => window.clearTimeout(t); }, [banner]);
   useEffect(() => { const h = () => { if (document.hidden && !game.current.over) setPause(true); }; document.addEventListener('visibilitychange', h); return () => document.removeEventListener('visibilitychange', h); }, []);
-  const typing = useTyping(c => game.current.key(c), live, () => { if (!game.current.over) setPause(p => !p); }, () => game.current.clear());
+  const typing = useTyping(c => game.current.key(c), live, save.softKeys, () => { if (!game.current.over) setPause(p => !p); }, () => game.current.clear());
   const g = game.current;
   const again = () => { me.current.down = 0; me.current.hurt = 0; best.current = Math.max(best.current, g.score); game.current = make(); setBanner(0); setPause(false); setRun(r => r + 1); };
-  return <div className="fight" onPointerUp={typing.focus}><canvas ref={canvas} className="stage" />{typing.input}
+  return <div className="fight" onPointerUp={typing.focus}><canvas ref={canvas} className="stage" />{typing.input}<KeysButton on={save.softKeys} set={onKeys} />
     <div className="hud solo"><div className="bar left"><Portrait look={profile.look} /><div className="barbody"><div className="barname"><strong>{profile.name}</strong></div><div className="hearts" role="img" aria-label={`${Math.max(0, g.hits)} of ${SOLO_HITS} hits left`}>{Array.from({ length: SOLO_HITS }, (_, i) => <Heart key={i} on={i < g.hits} />)}</div></div></div>
       <div className="lvl"><strong>Level {g.level}</strong><small>{levelWpm(g.level)} WPM · {g.remaining} left</small></div>
       <div className="score"><strong>{g.score.toLocaleString('en-IN')}</strong><small>{g.wpm} WPM · {g.accuracy}%</small></div>
@@ -95,7 +95,7 @@ export function Solo({ profile, save, level, onEnd, onExit }: { profile: Profile
 export interface Wire { foe(round: number, s: Side): void; end(round: number, w: 'host' | 'guest' | 'draw'): void }
 export type Rival = { kind: 'bot'; level: number } | { kind: 'room'; room: Room; foe: Player; seed: number; round: number; wire: MutableRefObject<Wire | null>; foeAgain: boolean; foeLeft: boolean };
 /** 1v1 against a bot or a person. The same screen and rules for both. */
-export function Duel({ profile, save, rival, onEnd, onNext, onAgain, onExit }: { profile: Profile; save: Save; rival: Rival; onEnd(w: Winner): void; onNext?(): void; onAgain(): void; onExit(): void }) {
+export function Duel({ profile, save, rival, onKeys, onEnd, onNext, onAgain, onExit }: { profile: Profile; save: Save; rival: Rival; onKeys(on: boolean): void; onEnd(w: Winner): void; onNext?(): void; onAgain(): void; onExit(): void }) {
   const canvas = useRef<HTMLCanvasElement>(null), bot = rival.kind === 'bot', ready = useLater(true, 2100), n = useCount(0, ready), [, draw] = useState(0), [leave, setLeave] = useState(false), [asked, setAsked] = useState(false), [shakeWord, setShakeWord] = useState(0);
   const foeLook: Look = rival.kind === 'bot' ? (profile.look === 'male' ? 'female' : 'male') : rival.foe.look, foeName = rival.kind === 'bot' ? botName(rival.level) : rival.foe.name;
   const stageRef = useRef<Stage | null>(null), me = useRef<Actor>(null!), foe = useRef<Actor>(null!), streak = useRef({ me: 0, foe: 0, foeBad: 0 }), sent = useRef(0), dirty = useRef(false), hud = useRef(0);
@@ -152,9 +152,9 @@ export function Duel({ profile, save, rival, onEnd, onNext, onAgain, onExit }: {
   }, []);
   const left = rival.kind === 'room' && rival.foeLeft;
   useEffect(() => { if (left && !g.over) g.finish('me'); }, [left, g]);
-  const typing = useTyping(c => g.key(c), live && !leave, () => { if (!g.over) setLeave(v => !v); });
+  const typing = useTyping(c => g.key(c), live && !leave, save.softKeys, () => { if (!g.over) setLeave(v => !v); });
   const showResult = useLater(!!g.over, 1300), word = g.word, last = bot && rival.level === BOT_LEVELS;
-  return <div className="fight" onPointerUp={typing.focus}><canvas ref={canvas} className="stage" />{typing.input}
+  return <div className="fight" onPointerUp={typing.focus}><canvas ref={canvas} className="stage" />{typing.input}<KeysButton on={save.softKeys} set={onKeys} />
     <div className="hud duel"><Bar name={profile.name} sub={`${g.speed(g.me)} WPM`} look={profile.look} hp={g.myHp} max={DUEL_HP} side="left" />
       <div className={g.left < 11 ? 'clock hurry' : 'clock'} role="timer">{Math.ceil(g.left)}</div>
       <Bar name={foeName} sub={bot ? `Level ${rival.level} · ${botWpm(rival.level)} WPM` : `${g.speed(g.foe)} WPM`} look={foeLook} hp={g.foeHp} max={DUEL_HP} side="right" robot={bot} /></div>

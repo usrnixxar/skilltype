@@ -2,8 +2,8 @@ import type { Look } from './art/fighter';
 
 /** The fighter is chosen here; the name comes from the SkillType account. */
 export interface Profile { look: Look; name: string }
-export interface Save { look: Look | null; soloBest: number; soloLevel: number; botLevel: number; wins: number; losses: number; sfx: number; music: number; shake: boolean }
-const EMPTY: Save = { look: null, soloBest: 0, soloLevel: 0, botLevel: 1, wins: 0, losses: 0, sfx: 70, music: 35, shake: true };
+export interface Save { look: Look | null; soloBest: number; soloLevel: number; botLevel: number; wins: number; losses: number; sfx: number; music: number; shake: boolean; softKeys: boolean }
+const EMPTY: Save = { look: null, soloBest: 0, soloLevel: 0, botLevel: 1, wins: 0, losses: 0, sfx: 70, music: 35, shake: true, softKeys: true };
 // Progress is kept per account, so two students on one computer do not share it.
 const key = (playerId: string) => `typing-fighter:${playerId}`;
 

@@ -6,6 +6,7 @@ import './style.css';
 import App from './App';
 import { clearActivePlayer, loadActivePlayer, STORAGE_KEY_ACTIVE_PLAYER } from '../utils/playerProfile';
 import { validatePlayerSession } from '../utils/playerSession';
+import { fullscreenWhenSideways } from './fullscreen';
 import { leaveSessionEnd, sessionEndReason } from '../utils/sessionEnd';
 import { FIGHTER_PATH, setNextGame } from '../utils/nextGame';
 
@@ -34,5 +35,6 @@ else {
   // Logged out or switched player in another tab.
   window.addEventListener('storage', e => { if (e.key === STORAGE_KEY_ACTIVE_PLAYER || e.key === null) location.reload(); });
   window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
+  fullscreenWhenSideways();
   createRoot(document.getElementById('root')!).render(<App account={account} />);
 }

@@ -215,3 +215,29 @@ input[aria-invalid=true] { border-color: var(--red) !important; }
   .hud.solo .lvl strong, .hud.solo .score strong { font-size: 16px; } .hud.solo .lvl small, .hud.solo .score small { font-size: 14px; color: var(--cream); }
 }
 @media (max-width: 379px) { .hud.solo .lvl, .hud.solo .score { gap: 4px; } .hud.solo .lvl strong, .hud.solo .score strong { font-size: 15px; } .hud.solo .lvl small, .hud.solo .score small { font-size: 13px; letter-spacing: -.1px; } }
+
+.keysbtn { position: absolute; z-index: 2; left: max(10px, env(safe-area-inset-left)); bottom: 10px; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; background: rgba(11, 23, 28, .78); border: 0; border-radius: 50%; cursor: pointer; }
+.keysbtn[aria-pressed=false] { color: var(--moon); }
+.check span { display: grid; gap: 2px; } .check small { color: var(--soft); }
+.hud { padding-left: max(18px, env(safe-area-inset-left)); padding-right: max(18px, env(safe-area-inset-right)); }
+@media (max-width: 620px) { .hud { padding-left: 8px; padding-right: 8px; } .fight:has(.keysbtn) .clear { left: calc(50% + 20px); } }
+
+/* A phone held sideways, with or without its keyboard: everything a player reads is in the top 150 pixels. */
+@media (max-height: 520px) and (min-width: 480px) and (pointer: coarse) {
+  .hud { gap: 12px; padding-top: 7px; padding-bottom: 0; align-items: center; }
+  .bar { gap: 8px; } .bar .portrait { width: 44px; height: 44px; border-width: 3px; border-radius: 11px; }
+  .barname { margin-bottom: 1px; } .barname strong { font-size: 15px; } .barname small { font-size: 13px; }
+  .hp { height: 23px; border-width: 3px; } .hp span { line-height: 17px; font-size: 14px; }
+  .clock { width: 48px; height: 48px; font-size: 19px; border-width: 4px; }
+  .heart { width: 24px; height: 23px; }
+  .lvl, .score { min-height: 0; padding: 4px 12px; } .lvl strong, .score strong { font-size: 16px; } .lvl small, .score small { font-size: 13px; } .score { min-width: 104px; }
+  .hud .btn.round { width: 44px; min-height: 44px; }
+  .wordbox { top: 60px; gap: 5px; } .word { font-size: 34px; padding: 0 20px 4px; border-width: 4px; border-radius: 14px; } .race { height: 9px; }
+  .quit { top: auto; bottom: 10px; left: auto; right: max(10px, env(safe-area-inset-right)); transform: none; }
+  .clear { bottom: 8px; min-height: 42px; }
+  .toast { bottom: auto; top: 62px; }
+}
+@media (max-height: 260px) and (min-width: 480px) and (pointer: coarse) {
+  .fight:has(.keysbtn) .clear { bottom: auto; top: 8px; left: 27%; transform: none; min-height: 40px; padding: 3px 10px; gap: 8px; font-size: 0; } .clear kbd { font-size: 14px; } .clear i { width: 10px; height: 10px; }
+  .hud.solo .lvl { margin-right: 0; }
+}

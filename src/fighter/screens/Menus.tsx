@@ -6,7 +6,7 @@ import { play } from '../audio';
 import type { Profile, Save } from '../profile';
 import { fetchWeeklyLeaderboard, type LeaderboardEntry, type LeaderboardResponse } from '../../utils/leaderboardApi';
 import type { Person } from '../net/online';
-import { Btn, Fighter, Icon, Logo, Portrait, useStage } from '../ui';
+import { Btn, Fighter, Icon, Logo, Portrait, useStage, isTouch } from '../ui';
 
 /** The fighter is chosen before the first fight. The name is the SkillType account name. */
 export function ChooseFighter({ old, name, onSave, onBack }: { old: Look | null; name: string; onSave(l: Look): void; onBack?(): void }) {
@@ -116,6 +116,7 @@ export function Settings({ save, set, onClose, onLogout }: { save: Save; set(s: 
     <label className="slide">Sound effects <output>{save.sfx}</output><input type="range" min={0} max={100} step={5} value={save.sfx} onChange={e => set({ sfx: +e.target.value })} onPointerUp={() => play.shot()} /></label>
     <label className="slide">Music <output>{save.music}</output><input type="range" min={0} max={100} step={5} value={save.music} onChange={e => set({ music: +e.target.value })} /></label>
     <label className="check"><input type="checkbox" checked={save.shake} onChange={e => set({ shake: e.target.checked })} />Screen shake</label>
+    {isTouch() && <label className="check"><input type="checkbox" checked={save.softKeys} onChange={e => set({ softKeys: e.target.checked })} /><span>On-screen keyboard<small>Turn off when a real keyboard is connected.</small></span></label>}
     <Btn disabled={out === 'busy'} onClick={() => { setOut('busy'); onLogout().catch(() => setOut('failed')); }}>{out === 'busy' ? <><Spinner />Logging out…</> : 'Log out'}</Btn>
     {out === 'busy' && <LoadingScreen label="Logging out…" show="page" />}
     {out === 'failed' && <p className="error" role="alert">Logout failed. Check your internet and try again.</p>}
