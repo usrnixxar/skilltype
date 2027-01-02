@@ -57,14 +57,16 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
     const showProblem = (message: string) => { setKind('student'); setPopup({}); setError(message); };
     const finishGoogle = async () => {
       try {
-        const result = await completeGoogleLogin();
+        const result = await completeGoogleLogin(() => !cancelled && window.confirm(
+          'This Google account is already logged in on another device.\n\nPress OK to log out that device and continue on this device.'
+        ));
         if (!result || cancelled) return;
         if (result.needsName) { setName(result.profile.name); setGoogleProfile(result.profile); setPopup({}); }
         else onSavePlayerAndStart(result.profile);
       } catch (err) {
         if (cancelled) return;
         if (err instanceof SessionConflictError) {
-          showProblem('Google account active on another device. Sign out there before trying again.');
+          showProblem('Login cancelled. Your other device is still logged in.');
         } else showProblem(err instanceof Error ? err.message : 'Google login failed');
       }
     };

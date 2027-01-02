@@ -62,14 +62,21 @@ export interface GoogleLoginResult {
   needsName: boolean;
 }
 
-export async function completeGoogleLogin(forceLogoutOther = false): Promise<GoogleLoginResult | null> {
+/** `replaceOther` is asked when the account is active on another device; true logs that device out. */
+export async function completeGoogleLogin(replaceOther: () => boolean): Promise<GoogleLoginResult | null> {
   const client = getSupabaseClient();
   if (!client) return null;
   const { data: { session }, error } = await client.auth.getSession();
   if (error) throw error;
   if (!session) return null;
   try {
-    const data = await sessionRequest({action:'google-login', accessToken:session.access_token, deviceId:getOrCreateDeviceId(),forceLogoutOther});
+    const login = (forceLogoutOther: boolean) =>
+      sessionRequest({ action: 'google-login', accessToken: session.access_token, deviceId: getOrCreateDeviceId(), forceLogoutOther });
+    // Asked here, while the Google sign-in is still usable, so the player does not have to sign in twice.
+    const data = await login(false).catch(error => {
+      if (error instanceof SessionConflictError && replaceOther()) return login(true);
+      throw error;
+    });
     // Not saved until the name is chosen, so a page reload cannot skip that step.
     if (data.needsName === true) return { profile: data.profile, needsName: true };
     saveActivePlayer(data.profile);
