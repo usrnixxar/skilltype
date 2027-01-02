@@ -42,7 +42,8 @@ function Result({ title, tone, stats, children }: { title: string; tone: 'win' |
   return <div className="veil result"><div className={`card modal ${tone}`} role="dialog" aria-modal="true" aria-label={title}><h2>{title}</h2><dl className="stats">{stats.map(([a, b]) => <div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}</dl>{children}</div></div>;
 }
 
-export function Solo({ profile, save, level, onKeys, onEnd, onExit }: { profile: Profile; save: Save; level: number; onKeys(on: boolean): void; onEnd(level: number, score: number): void; onExit(): void }) {
+export function Solo({ profile, save, level, onKeys, onDemoOver, onEnd, onExit }: { profile: Profile; save: Save; level: number; onKeys(on: boolean): void; onDemoOver?(): void; onEnd(level: number, score: number): void; onExit(): void }) {
+  const [ended, setEnded] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null), [run, setRun] = useState(0), n = useCount(run), [, draw] = useState(0), [pause, setPause] = useState(false);
   const [banner, setBanner] = useState(0), [wave, setWave] = useState(0), game = useRef<SoloGame>(null!), stageRef = useRef<Stage | null>(null), me = useRef<Actor>(null!), views = useRef(new Map<number, GhostView>()), hud = useRef(0), best = useRef(save.soloBest);
   const make = () => {
@@ -74,6 +75,8 @@ export function Solo({ profile, save, level, onKeys, onEnd, onExit }: { profile:
   });
   useEffect(() => { if (!banner) return; const t = window.setTimeout(() => setBanner(0), 1500); return () => window.clearTimeout(t); }, [banner]);
   useEffect(() => { const h = () => { if (document.hidden && !game.current.over) setPause(true); }; document.addEventListener('visibilitychange', h); return () => document.removeEventListener('visibilitychange', h); }, []);
+  // The demo ends when the second level starts.
+  useEffect(() => { if (banner > 1 && onDemoOver) { setPause(true); setEnded(true); onDemoOver(); } }, [banner, onDemoOver]);
   const typing = useTyping(c => game.current.key(c), live, save.softKeys, () => { if (!game.current.over) setPause(p => !p); }, () => game.current.clear());
   const g = game.current;
   const again = () => { me.current.down = 0; me.current.hurt = 0; best.current = Math.max(best.current, g.score); game.current = make(); setBanner(0); setPause(false); setRun(r => r + 1); };
@@ -85,8 +88,8 @@ export function Solo({ profile, save, level, onKeys, onEnd, onExit }: { profile:
     {n > 0 && <Count n={n} />}
     {wave > 0 && <div className="wave" key={`w${wave}`} />}
     {n <= 0 && !g.over && <button type="button" className="clear" disabled={!g.clears} onPointerDown={e => e.preventDefault()} onClick={() => { if (live) g.clear(); }} aria-label={`Clear all ghosts, ${g.clears} left`}><kbd>Space</kbd>Clear ghosts<span aria-hidden="true">{Array.from({ length: SOLO_CLEARS }, (_, i) => <i key={i} className={i < g.clears ? 'on' : ''} />)}</span></button>}
-    {banner > 0 && !g.over && <div className="banner"><strong>Level {banner}</strong><span>{levelWpm(banner)} WPM</span></div>}
-    {pause && !g.over && <div className="veil"><div className="card modal" role="dialog" aria-modal="true" aria-label="Paused"><h2>Paused</h2><Btn kind="main" autoFocus onClick={() => { setPause(false); typing.focus(); }}>Resume</Btn><Btn onClick={again}>Start again</Btn><Btn onClick={onExit}>Leave game</Btn></div></div>}
+    {banner > 0 && !ended && !g.over && <div className="banner"><strong>Level {banner}</strong><span>{levelWpm(banner)} WPM</span></div>}
+    {pause && !ended && !g.over && <div className="veil"><div className="card modal" role="dialog" aria-modal="true" aria-label="Paused"><h2>Paused</h2><Btn kind="main" autoFocus onClick={() => { setPause(false); typing.focus(); }}>Resume</Btn><Btn onClick={again}>Start again</Btn><Btn onClick={onExit}>Leave game</Btn></div></div>}
     {g.over && <Result title={g.over === 'won' ? 'All 20 levels cleared!' : 'The ghosts got you'} tone={g.over === 'won' ? 'win' : 'lose'} stats={[['Score', g.score.toLocaleString('en-IN')], ['Level', g.level], ['Ghosts', g.kills], ['Speed', `${g.wpm} WPM`], ['Accuracy', `${g.accuracy}%`], ['Best combo', g.bestCombo]]}>
       {g.score > best.current && <p className="lead">New best score!</p>}<Btn kind="main" autoFocus onClick={again}>Play again</Btn><Btn onClick={onExit}>Back to menu</Btn></Result>}
   </div>;

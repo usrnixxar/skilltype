@@ -3580,7 +3580,8 @@ body:has(.admin-image-modal[open]) { overflow: hidden; }
 .session-ended p { margin: 8px 0 14px; font-size: 15px; line-height: 1.45; color: #d5deee; }
 .session-ended code { display: inline-block; padding: 5px 10px; border-radius: 6px; background: #050a1a; color: #ff9aa3; font-family: var(--font-mono); font-size: 12px; }
 .session-ended button { display: block; width: 100%; min-height: 46px; margin-top: 20px; border: 0; border-radius: 10px; background: #1473e6; color: #fff; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
-.session-ended button:hover { background: #2a84f0; }
+.demo-over { border-color: #2f9be0; } .demo-over svg { color: #ffd166; } .session-ended button.quiet { margin-top: 8px; background: #1a2c4f; }
+.session-ended button:hover { background: #2a84f0; } .session-ended button.quiet:hover { background: #24406f; }
 .session-ended button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .session-ended[open] { animation: none; } }
 

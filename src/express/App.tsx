@@ -25,20 +25,25 @@ function Choices<T extends string | boolean>({ label, items, value, onPick }: { 
 }
 const layoutChoices = (l: Lang) => LAYOUTS[l].map(([id, name]): [Layout, string] => [id, name]);
 
-export default function App({ account }: { account: PlayerProfile }) {
-  const [save, setSave] = useState<Save>(() => loadSave(account.id)), [station, setStation] = useState<number | null>(null), [leaving, setLeaving] = useState(false);
+/** `?lang=hi` from our own pages opens that language. */
+const asked = LANGS.find(x => x.id === new URLSearchParams(location.search).get('lang'))?.id;
+
+/** `demo` is a visitor without a login: the first station in every language. */
+export default function App({ account, demo = false }: { account: PlayerProfile; demo?: boolean }) {
+  const [save, setSave] = useState<Save>(() => ({ ...loadSave(account.id), ...(asked && { lang: asked }) })), [station, setStation] = useState<number | null>(null), [leaving, setLeaving] = useState(false);
   const set: Set = useCallback(s => setSave(o => { const n = { ...o, ...s }; storeSave(account.id, n); return n; }), [account.id]);
   useEffect(() => setVolumes(save.sfx, save.music), [save.sfx, save.music]);
   useEffect(() => { const wake = () => wakeAudio(); window.addEventListener('pointerdown', wake); window.addEventListener('keydown', wake); return () => { window.removeEventListener('pointerdown', wake); window.removeEventListener('keydown', wake); }; }, []);
   const ended = useCallback((lang: Lang, at: number, arrived: boolean, score: number) => setSave(o => {
-    const n = { ...o, reached: { ...o.reached, [lang]: Math.max(o.reached[lang], arrived ? Math.min(LAST_STATION, at + 1) : at) }, best: { ...o.best, [lang]: Math.max(o.best[lang], score) } };
+    const n = demo ? o : { ...o, reached: { ...o.reached, [lang]: Math.max(o.reached[lang], arrived ? Math.min(LAST_STATION, at + 1) : at) }, best: { ...o.best, [lang]: Math.max(o.best[lang], score) } };
     storeSave(account.id, n); return n;
-  }), [account.id]);
+  }), [account.id, demo]);
+  const toLogin = () => { setLeaving(true); leaveFor('/?login=express'); };
   return <div className="app">
     {station === null
       ? <Pick save={save} set={set} onStart={n => { play.start(); setStation(n); }} onHome={() => { setLeaving(true); leaveFor('/'); }} />
-      : <Play save={save} set={set} first={station} onEnd={ended} onMenu={() => setStation(null)} />}
-    {leaving && <LoadingScreen label="Opening home page…" show="page" />}
+      : <Play save={save} set={set} first={station} onLogin={demo ? toLogin : undefined} onEnd={ended} onMenu={() => setStation(null)} />}
+    {leaving && <LoadingScreen label="Opening SkillType…" show="page" />}
   </div>;
 }
 
@@ -61,7 +66,7 @@ function Pick({ save, set, onStart, onHome }: { save: Save; set: Set; onStart(st
   </div>;
 }
 
-function Play({ save, set, first, onEnd, onMenu }: { save: Save; set: Set; first: number; onEnd(l: Lang, station: number, arrived: boolean, score: number): void; onMenu(): void }) {
+function Play({ save, set, first, onLogin, onEnd, onMenu }: { save: Save; set: Set; first: number; onLogin?(): void; onEnd(l: Lang, station: number, arrived: boolean, score: number): void; onMenu(): void }) {
   const l = save.lang, pad = touch() && save.pad, layout: Layout = pad ? 'pad' : l === 'hi' ? save.hindi : LAYOUTS[l][0][0], t = TEXT[l];
   const [station, setStation] = useState(first), [run, setRun] = useState(0), [pause, setPause] = useState(false), [, draw] = useState(0), [shake, setShake] = useState(0), best = useRef(save.best[l]), record = useRef(false);
   const end = useRef(onEnd); end.current = onEnd;
@@ -108,8 +113,8 @@ function Play({ save, set, first, onEnd, onMenu }: { save: Save; set: Set; first
     {result && <Panel label={arrived ? t.arrived : t.stopped} dir={dir(l)}>
       <h2>{arrived ? (station === LAST_STATION ? t.all : t.arrived) : t.stopped}</h2><p className="place-line">{t.station} {station}: {STATIONS[l][station - 1]}</p>
       <dl className="figures"><div><dt>{t.score}</dt><dd>{game.score.toLocaleString('en-IN')}</dd></div><div><dt>{t.speed}</dt><dd dir="ltr">{game.wpm} WPM</dd></div><div><dt>{t.accuracy}</dt><dd dir="ltr">{game.accuracy}%</dd></div></dl>
-      {record.current && <p className="record">{t.best}</p>}
-      <div className="panel-row">{arrived && station < LAST_STATION ? <button type="button" className="go" autoFocus onClick={() => setStation(station + 1)}>{t.next}</button> : <button type="button" className="go" autoFocus onClick={again}>{t.again}</button>}<button type="button" className="go plain" onClick={onMenu}>{t.menu}</button></div>
+      {record.current && !onLogin && <p className="record">{t.best}</p>}
+      <div className="panel-row">{arrived && onLogin ? <button type="button" className="go" autoFocus onClick={onLogin}>{t.login}</button> : arrived && station < LAST_STATION ? <button type="button" className="go" autoFocus onClick={() => setStation(station + 1)}>{t.next}</button> : <button type="button" className="go" autoFocus onClick={again}>{t.again}</button>}<button type="button" className="go plain" onClick={onMenu}>{t.menu}</button></div>
     </Panel>}
   </div>;
 }

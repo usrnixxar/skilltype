@@ -15,7 +15,9 @@ import { Btn, Icon, Portrait } from './ui';
 type Screen = 'intro' | 'player' | 'home' | 'modes' | 'solo-levels' | 'bot-levels' | 'solo' | 'bot' | 'online' | 'door' | 'room' | 'duel';
 const invited = (new URLSearchParams(location.search).get('room') ?? '').replace(/\D/g, '').slice(0, 5);
 
-export default function App({ account }: { account: PlayerProfile }) {
+/** `demo` is a visitor without a login: the first solo level and the first bot. */
+export default function App({ account, demo = false }: { account: PlayerProfile; demo?: boolean }) {
+  const [login, setLogin] = useState(''), needLogin = (why: string) => { setLogin(why); };
   const [save, setSave] = useState<Save>(() => loadSave(account.id)), [screen, setScreen] = useState<Screen>('intro'), [modal, setModal] = useState<'settings' | 'help' | 'board' | null>(null);
   const [level, setLevel] = useState(1), [run, setRun] = useState(0), [, draw] = useState(0), [note, setNote] = useState('');
   const [ask, setAsk] = useState<{ from: Player; room: string } | null>(null), [asking, setAsking] = useState('');
@@ -46,7 +48,7 @@ export default function App({ account }: { account: PlayerProfile }) {
   // One live lobby for as long as the player has an ID.
   const key = p ? `${p.name}|${p.look}` : '';
   useEffect(() => {
-    if (!p) return;
+    if (!p || demo) return;
     const player = { id: MY_ID, ...p };
     const l = new Lobby(player, {
       change: () => draw(x => x + 1),
@@ -68,12 +70,12 @@ export default function App({ account }: { account: PlayerProfile }) {
   let view;
   if (screen === 'intro') view = <Intro look={p?.look ?? 'male'} onDone={afterIntro} />;
   else if (screen === 'player' || !p) view = <ChooseFighter old={save.look} name={account.name} onBack={p ? () => setScreen('home') : undefined} onSave={look => { update({ look }); if (!p && invited.length === 5) openRoom(invited, false, false, { id: MY_ID, look, name: publicName(account.name) }); else setScreen('home'); }} />;
-  else if (screen === 'home') view = <Home save={save} profile={p} online={lobby.current?.online ? people.length + 1 : null} muted={muted} onMute={() => update(muted ? { sfx: 70, music: 35 } : { sfx: 0, music: 0 })} go={t => (t === 'play' ? setScreen('modes') : t === 'player' ? setScreen('player') : setModal(t))} />;
-  else if (screen === 'modes') view = <Modes look={p.look} onBack={home} onPick={m => { if (m === 'solo') setScreen('solo-levels'); if (m === 'bot') setScreen('bot-levels'); if (m === 'room') setScreen('door'); if (m === 'multi') { lobby.current?.set('searching'); setScreen('online'); } }} />;
-  else if (screen === 'solo-levels') view = <LevelPicker title="Solo" note="Pick where to start. Reach a level once to unlock it." unlocked={Math.max(1, save.soloLevel)} wpm={levelWpm} onPick={l => { setLevel(l); begin('solo'); }} onBack={() => setScreen('modes')} />;
-  else if (screen === 'bot-levels') view = <LevelPicker title="Bot 1v1" note="Beat a bot to unlock the next, faster one." unlocked={save.botLevel} wpm={botWpm} onPick={l => { setLevel(l); begin('bot'); }} onBack={() => setScreen('modes')} />;
-  else if (screen === 'solo') view = <Solo key={run} profile={p} save={save} onKeys={setKeys} level={level} onExit={home} onEnd={(l, s) => change(o => ({ soloBest: Math.max(o.soloBest, s), soloLevel: Math.max(o.soloLevel, l) }))} />;
-  else if (screen === 'bot') view = <Duel key={run} profile={p} save={save} onKeys={setKeys} rival={{ kind: 'bot', level }} onExit={home} onAgain={() => setRun(x => x + 1)} onNext={() => { setLevel(l => l + 1); setRun(x => x + 1); }} onEnd={w => { if (w === 'me') change(o => ({ botLevel: Math.min(LEVELS, Math.max(o.botLevel, level + 1)) })); }} />;
+  else if (screen === 'home') view = <Home save={save} profile={p} demo={demo} online={lobby.current?.online ? people.length + 1 : null} muted={muted} onMute={() => update(muted ? { sfx: 70, music: 35 } : { sfx: 0, music: 0 })} go={t => (t === 'play' ? setScreen('modes') : t === 'player' ? setScreen('player') : setModal(t))} />;
+  else if (screen === 'modes') view = <Modes look={p.look} onBack={home} onPick={m => { if (demo && (m === 'room' || m === 'multi')) { needLogin('Log in to fight real players online.'); return; } if (m === 'solo') setScreen('solo-levels'); if (m === 'bot') setScreen('bot-levels'); if (m === 'room') setScreen('door'); if (m === 'multi') { lobby.current?.set('searching'); setScreen('online'); } }} />;
+  else if (screen === 'solo-levels') view = <LevelPicker title="Solo" note={demo ? 'Level 1 is free. Log in to play the others.' : 'Pick where to start. Reach a level once to unlock it.'} unlocked={demo ? 1 : Math.max(1, save.soloLevel)} wpm={levelWpm} onPick={l => { setLevel(l); begin('solo'); }} onBack={() => setScreen('modes')} />;
+  else if (screen === 'bot-levels') view = <LevelPicker title="Bot 1v1" note={demo ? 'The first bot is free. Log in to fight the others.' : 'Beat a bot to unlock the next, faster one.'} unlocked={demo ? 1 : save.botLevel} wpm={botWpm} onPick={l => { setLevel(l); begin('bot'); }} onBack={() => setScreen('modes')} />;
+  else if (screen === 'solo') view = <Solo key={run} onDemoOver={demo ? () => needLogin('You cleared the free level. Log in to play all 20 levels and save your best score.') : undefined} profile={p} save={save} onKeys={setKeys} level={level} onExit={home} onEnd={(l, s) => change(o => ({ soloBest: Math.max(o.soloBest, s), soloLevel: Math.max(o.soloLevel, l) }))} />;
+  else if (screen === 'bot') view = <Duel key={run} profile={p} save={save} onKeys={setKeys} rival={{ kind: 'bot', level }} onExit={home} onAgain={() => setRun(x => x + 1)} onNext={demo ? () => needLogin('You beat the first bot. Log in to fight the faster ones.') : () => { setLevel(l => l + 1); setRun(x => x + 1); }} onEnd={w => { if (w === 'me') change(o => ({ botLevel: Math.min(LEVELS, Math.max(o.botLevel, level + 1)) })); }} />;
   else if (screen === 'online') view = <Online people={people} me={p} connected={!!lobby.current?.online} asking={asking} onAsk={x => { setAsking(x.id); lobby.current?.ask(x.id); }} onBot={() => { lobby.current?.set('home'); setScreen('bot-levels'); }} onBack={() => { lobby.current?.set('home'); setAsking(''); setScreen('modes'); }} />;
   else if (screen === 'door') view = <RoomDoor onCreate={() => openRoom(newCode(), true, false, me())} onJoin={c => openRoom(c, false, false, me())} onBack={() => setScreen('modes')} />;
   else if (screen === 'duel' && r && start && foe.current) view = <Duel key={`${r.code}-${start.round}`} profile={p} save={save} onKeys={setKeys} rival={{ kind: 'room', room: r, foe: foe.current, seed: start.seed, round: start.round, wire, foeAgain: again.foe, foeLeft: r.state === 'left' || r.state === 'offline' }} onExit={home} onAgain={() => { r.sendAgain(); setAgain(a => ({ ...a, me: true })); }} onEnd={w => change(o => ({ wins: o.wins + Number(w === 'me'), losses: o.losses + Number(w === 'foe') }))} />;
@@ -81,10 +83,11 @@ export default function App({ account }: { account: PlayerProfile }) {
   else view = null;
 
   return <div className="app">{view}
-    {modal === 'settings' && <Settings save={save} set={update} onClose={() => setModal(null)} onLogout={async () => { await logoutPlayer(account); leaveFor('/'); }} />}
+    {modal === 'settings' && <Settings save={save} set={update} onClose={() => setModal(null)} demo={demo} onLogout={async () => { if (demo) { leaveFor('/?login=fighter'); return; } await logoutPlayer(account); leaveFor('/'); }} />}
     {modal === 'help' && <Help onClose={() => setModal(null)} />}
     {modal === 'board' && <Board playerId={account.id} onClose={() => setModal(null)} />}
     {ask && p && screen !== 'intro' && <Modal close="Not now" title={`${ask.from.name} challenges you`} onClose={() => { lobby.current?.answer(ask.from.id, ask.room, false); setAsk(null); }}><div className="versus"><Portrait look={p.look} /><b>VS</b><Portrait look={ask.from.look} /></div><Btn kind="main" onClick={() => lobby.current?.answer(ask.from.id, ask.room, true)}>Accept fight</Btn></Modal>}
+    {login && <Modal close="Not now" title="Log in free" onClose={() => { setLogin(''); setScreen('home'); }}><p>{login}</p><Btn kind="main" onClick={() => leaveFor('/?login=fighter')}>Log in</Btn></Modal>}
     {note && <div className="toast" role="status">{note}</div>}
   </div>;
 }

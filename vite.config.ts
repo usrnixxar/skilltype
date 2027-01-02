@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { defineConfig, Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
+import { HOME, notFound, PAGES, renderPage, shareTags, sitemap } from './src/site/pages';
 // @ts-ignore
 import { handleApiRequest } from './server/api.js';
 
@@ -32,11 +33,36 @@ function loaderPlugin(): Plugin {
   };
 }
 
+/** Writes the reading pages (src/site/pages.ts), the sitemap and the page for wrong addresses, and fills the head of the home page. */
+function sitePlugin(): Plugin {
+  const css = () => readFileSync('src/site/site.css', 'utf8').replace(/\s*\n\s*/g, '');
+  return {
+    name: 'skilltype-site',
+    transformIndexHtml: (html, ctx) => ctx.path !== '/index.html' ? html : html
+      .replace('<!--site-head-->', () => `<title>${HOME.title}</title>\n<meta name="description" content="${HOME.description}">\n${shareTags('/', HOME.title, HOME.description)}\n${HOME.data}`)
+      .replace('<!--site-plain-->', () => HOME.plain),
+    generateBundle(_, bundle) {
+      const test = Object.values(bundle).find(f => f.type === 'chunk' && f.name === 'speedTest');
+      for (const p of PAGES) this.emitFile({ type: 'asset', fileName: `${p.path.slice(1)}index.html`, source: renderPage(p, css(), p.script && test ? `/${test.fileName}` : '') });
+      this.emitFile({ type: 'asset', fileName: '404.html', source: notFound(css()) });
+      this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: sitemap() });
+    },
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const path = (req.url ?? '').split('?')[0], page = PAGES.find(p => p.path === path || p.path === `${path}/`);
+        if (!page && path !== '/sitemap.xml') return next();
+        res.setHeader('Content-Type', page ? 'text/html; charset=utf-8' : 'application/xml');
+        res.end(page ? renderPage(page, css(), page.script ? '/src/site/speedTest.ts' : '') : sitemap());
+      });
+    },
+  };
+}
+
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [react(), loaderPlugin(), leaderboardApiPlugin()],
-  // Three pages: the site with Cosmic Keys, Typing Fighter at /fighter/, and Word Express at /express/.
-  build: { rollupOptions: { input: { main: 'index.html', fighter: 'fighter/index.html', express: 'express/index.html' } } },
+  plugins: [react(), sitePlugin(), loaderPlugin(), leaderboardApiPlugin()],
+  // Three apps: the site with Cosmic Keys, Typing Fighter at /fighter/, and Word Express at /express/. speedTest is the script of /typing-speed-test/.
+  build: { rollupOptions: { input: { main: 'index.html', fighter: 'fighter/index.html', express: 'express/index.html', speedTest: 'src/site/speedTest.ts' } } },
   server: {
     port: 5173,
     host: true,

@@ -28,7 +28,7 @@ export const Top = ({ title, onBack, children }: { title: string; onBack?(): voi
   {onBack ? <Btn kind="round" label="Back" onClick={onBack}><Icon name="back" /></Btn> : <span className="round-gap" />}<h2>{title}</h2>{children ?? <span className="round-gap" />}
 </header>;
 
-export function Home({ save, profile: p, online, muted, onMute, go }: { save: Save; profile: Profile; online: number | null; muted: boolean; onMute(): void; go(to: 'play' | 'settings' | 'help' | 'board' | 'player'): void }) {
+export function Home({ save, profile: p, online, demo, muted, onMute, go }: { save: Save; profile: Profile; demo: boolean; online: number | null; muted: boolean; onMute(): void; go(to: 'play' | 'settings' | 'help' | 'board' | 'player'): void }) {
   const canvas = useRef<HTMLCanvasElement>(null), wait = useRef(1), n = useRef(0);
   useStage(canvas, 'night', s => { s.actor(p.look, 'left', 0.98); }, (s, dt) => {
     // A quiet demo fight behind the menu.
@@ -48,7 +48,7 @@ export function Home({ save, profile: p, online, muted, onMute, go }: { save: Sa
     <canvas ref={canvas} className="stage" /><div className="shade" />
     <header className="homebar">
       <button type="button" className="chip" onClick={() => { play.click(); go('player'); }}><Portrait look={p.look} /><span><strong>{p.name}</strong><small>Change fighter</small></span></button>
-      <span className="live">{online === null ? <><Spinner />Connecting…</> : <><i />{online}<span>online</span></>}</span>
+      {demo ? <span className="live">Free demo</span> : <span className="live">{online === null ? <><Spinner />Connecting…</> : <><i />{online}<span>online</span></>}</span>}
       <Btn kind="round" label="SkillType home page" onClick={() => { setLeaving(true); leaveFor('/'); }}><Icon name="home" /></Btn>
       <Btn kind="round" label={muted ? 'Turn sound on' : 'Mute sound'} onClick={onMute}><Icon name={muted ? 'mute' : 'sound'} /></Btn>
     </header>
@@ -110,15 +110,15 @@ export function RoomDoor({ onCreate, onJoin, onBack, start = '' }: { onCreate():
   </div>;
 }
 
-export function Settings({ save, set, onClose, onLogout }: { save: Save; set(s: Partial<Save>): void; onClose(): void; onLogout(): Promise<void> }) {
+export function Settings({ save, set, onClose, onLogout, demo }: { demo: boolean; save: Save; set(s: Partial<Save>): void; onClose(): void; onLogout(): Promise<void> }) {
   const [out, setOut] = useState<'' | 'busy' | 'failed'>('');
   return <Modal title="Settings" onClose={onClose}>
     <label className="slide">Sound effects <output>{save.sfx}</output><input type="range" min={0} max={100} step={5} value={save.sfx} onChange={e => set({ sfx: +e.target.value })} onPointerUp={() => play.shot()} /></label>
     <label className="slide">Music <output>{save.music}</output><input type="range" min={0} max={100} step={5} value={save.music} onChange={e => set({ music: +e.target.value })} /></label>
     <label className="check"><input type="checkbox" checked={save.shake} onChange={e => set({ shake: e.target.checked })} />Screen shake</label>
     {isTouch() && <label className="check"><input type="checkbox" checked={save.softKeys} onChange={e => set({ softKeys: e.target.checked })} /><span>On-screen keyboard<small>Turn off when a real keyboard is connected.</small></span></label>}
-    <Btn disabled={out === 'busy'} onClick={() => { setOut('busy'); onLogout().catch(() => setOut('failed')); }}>{out === 'busy' ? <><Spinner />Logging out…</> : 'Log out'}</Btn>
-    {out === 'busy' && <LoadingScreen label="Logging out…" show="page" />}
+    <Btn disabled={out === 'busy'} onClick={() => { setOut('busy'); onLogout().catch(() => setOut('failed')); }}>{out === 'busy' ? <><Spinner />Logging out…</> : demo ? 'Log in' : 'Log out'}</Btn>
+    {out === 'busy' && <LoadingScreen label={demo ? 'Opening login…' : 'Logging out…'} show="page" />}
     {out === 'failed' && <p className="error" role="alert">Logout failed. Check your internet and try again.</p>}
   </Modal>;
 }

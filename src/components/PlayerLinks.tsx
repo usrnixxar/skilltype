@@ -6,6 +6,7 @@ import { referralUrl } from '../utils/referral';
 
 interface PlayerLinksProps {
   player: PlayerProfile | null;
+  onLogin: () => void;
   onLogout: () => void;
   onHome: () => void;
   onOpenEvents: () => void;
@@ -14,10 +15,10 @@ interface PlayerLinksProps {
 }
 
 /** Name, logout, referral and events as plain links: in the game corner on desktop, in the top bar menu on phones. */
-export function PlayerLinks({ player, onLogout, onHome, onOpenEvents, asMenu = false }: PlayerLinksProps) {
+export function PlayerLinks({ player, onLogin, onLogout, onHome, onOpenEvents, asMenu = false }: PlayerLinksProps) {
   const [copied, setCopied] = useState(false);
   const [opening, setOpening] = useState(false);
-  if (!player) return null;
+  if (!player) return <nav className="player-links" aria-label="Player"><span className="player-links-name">Free demo</span><button type="button" onClick={onHome}>Home</button><button type="button" onClick={onLogin}>Log in</button></nav>;
   const refer = async () => {
     const url = referralUrl(player);
     try {

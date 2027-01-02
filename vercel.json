@@ -23,7 +23,7 @@
       "destination": "/express/index.html"
     },
     {
-      "source": "/((?!api/).*)",
+      "source": "/admin",
       "destination": "/index.html"
     }
   ],

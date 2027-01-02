@@ -82,7 +82,8 @@ export function SpinWheel({ open, onClose, activePlayer, claimRun, onClaimed }: 
         <div className="spin-wheel-hub"><Gift size={20}/></div>
       </div>
     </div>
-    {!status&&!error&&<p role="status" className="spin-note"><Spinner/>Loading prizes…</p>}
+    {!activePlayer&&<p className="spin-note">Log in to collect spin tokens.</p>}
+      {activePlayer&&!status&&!error&&<p role="status" className="spin-note"><Spinner/>Loading prizes…</p>}
     {error&&<p role="alert" className="spin-error">{error}</p>}
     {result&&<p role="status" className="spin-result">{result==='Try Again'?'Try Again — Better luck next time!':`🎉 You won: ${result}`}</p>}
     {claimRun&&<button className="spin-primary" disabled={busy||spinning||!status||status.remainingEarnable<=0} onClick={()=>void claim()}>{busy&&!spinning?<><Spinner/>Processing…</>:'Claim Spin for 10+ Waves'}</button>}

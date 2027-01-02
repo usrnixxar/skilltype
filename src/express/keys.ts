@@ -8,16 +8,16 @@ export interface Typed { parts: string[]; strokes: Stroke[] }
 const pairs = (s: string) => Object.fromEntries(s.trim().split(/\s+/).map(p => { const c = [...p]; return [c[0], c.slice(1).join('')]; })) as Record<string, string>;
 
 // Standard InScript for Hindi, and CRULP Phonetic v1.1 for Urdu, on a US keyboard.
-const INSCRIPT = pairs(`अD आE इF ईR उG ऊT एS ऐW ओA औQ कk खK गi घI च; छ: जp झP ञ} ट' ठ" ड[ ढ{ णC तl थL दo धO नv पh फH बy भY मc य/ रj लn वb शM ष< सm हu ाe िf ीr ुg ूt ेs ैw ोa ौq ्d ंx ़]`);
-const PHONETIC = pairs('اa آA بb پp تt ٹT ثC جj چc حh خK دd ڈD ذZ رr ڑR زz ژX سs شx صS ضJ طv ظV عe غG فf قq کk گg لl مm نn ںN وw ہo ھH ءu ئU یi ےy');
+export const INSCRIPT = pairs(`अD आE इF ईR उG ऊT एS ऐW ओA औQ कk खK गi घI च; छ: जp झP ञ} ट' ठ" ड[ ढ{ णC तl थL दo धO नv पh फH बy भY मc य/ रj लn वb शM ष< सm हu ाe िf ीr ुg ूt ेs ैw ोa ौq ्d ंx ़]`);
+export const PHONETIC = pairs('اa آA بb پp تt ٹT ثC جj چc حh خK دd ڈD ذZ رr ڑR زz ژX سs شx صS ضJ طv ظV عe غG فf قq کk گg لl مm نn ںN وw ہo ھH ءu ئU یi ےy');
 
 // Kruti Dev 010: full letters, half letters and vowel signs as they are typed.
-const FULL = pairs(`कd गx चp छN जt झ> टV ठB डM ढ< तr दn नu पi फQ बc मe य; रj लy वo सl हg`);
+export const FULL = pairs(`कd गx चp छN जt झ> टV ठB डM ढ< तr दn नu पi फQ बc मe य; रj लy वo सl हg`);
 /** Letters that are a half letter followed by the long stroke (k). */
-const HALF = pairs(`कD ख[ गX घ? चP जT ण. तR थF ध/ नU पI बC भH मE लY वO श' ष" सL`);
-const SIGN = pairs('ाk िf ीh ुq ूw ेs ैS ोks ौkS ंa');
-const VOWEL = pairs('अv आvk इb ईbZ उm ए, ऐ,s ओvks औvkS');
-const WHOLE: [string, string, string][] = [['क्ष', '{k', 'क्ष्'], ['त्र', '=', 'त्र'], ['ज्ञ', 'K', 'ज्ञ'], ['श्र', 'J', 'श्र']];
+export const HALF = pairs(`कD ख[ गX घ? चP जT ण. तR थF ध/ नU पI बC भH मE लY वO श' ष" सL`);
+export const SIGN = pairs('ाk िf ीh ुq ूw ेs ैS ोks ौkS ंa');
+export const VOWEL = pairs('अv आvk इb ईbZ उm ए, ऐ,s ओvks औvkS');
+export const WHOLE: [string, string, string][] = [['क्ष', '{k', 'क्ष्'], ['त्र', '=', 'त्र'], ['ज्ञ', 'K', 'ज्ञ'], ['श्र', 'J', 'श्र']];
 const SYLLABLE = /(?:[क-ह]्)*[क-ह][ा-ौ]?ं?|[अ-औ]ं?/g;
 
 function krutiSyllable(s: string, part: number): Stroke[] | null {

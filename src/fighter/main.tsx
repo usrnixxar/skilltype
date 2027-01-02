@@ -24,7 +24,8 @@ const toLogin = () => {
   setNextGame(/^\d{5}$/.test(room) ? `${FIGHTER_PATH}?room=${room}` : null);
   location.replace('/?login=fighter');
 };
-if (!account) toLogin();
+if (!account && new URLSearchParams(location.search).has('room')) toLogin();
+else if (!account) { fullscreenWhenSideways(); createRoot(document.getElementById('root')!).render(<App account={{ id: 'demo', name: 'Guest', createdAt: 0 }} demo />); }
 else {
   const check = async () => {
     try { if (!(await validatePlayerSession(account))) { leaveSessionEnd(sessionEndReason(account)); clearActivePlayer(); toLogin(); } } catch { /* a network problem must not log the player out */ }

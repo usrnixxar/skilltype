@@ -14,7 +14,7 @@ import { leaveSessionEnd, sessionEndReason } from '../utils/sessionEnd';
 // The same login as the rest of SkillType. Without one, the home page asks for it.
 const account = loadActivePlayer();
 const toLogin = () => location.replace('/?login=express');
-if (!account) toLogin();
+if (!account) { fullscreenWhenSideways(); createRoot(document.getElementById('root')!).render(<App account={{ id: 'demo', name: 'Guest', createdAt: 0 }} demo />); }
 else {
   const check = async () => {
     try { if (!(await validatePlayerSession(account))) { leaveSessionEnd(sessionEndReason(account)); clearActivePlayer(); toLogin(); } } catch { /* a network problem must not log the player out */ }

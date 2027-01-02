@@ -38,7 +38,7 @@ import { WaveTarget } from './components/WaveTarget';
 import { GameStatsBar } from './components/GameStatsBar';
 import { EventsPopup } from './components/EventsPopup';
 import { ShowcaseColumn } from './components/ShowcaseColumn';
-import { isGameEntry, openGameEntry, resetToHomeEntry } from './utils/homePage';
+import { homeIsBehind, isGameEntry, openGameEntry, resetToHomeEntry, startsInGame } from './utils/homePage';
 import { eventsSeenThisVisit, markEventsSeen } from './utils/eventsSeen';
 import { takeNextGame } from './utils/nextGame';
 import { PlayerLinks } from './components/PlayerLinks';
@@ -46,6 +46,7 @@ import { PlayerPanel } from './components/PlayerPanel';
 import { MobileInputHelper } from './components/MobileInputHelper';
 import { WeeklyLeaderboard } from './components/WeeklyLeaderboard';
 import { LoadingScreen, leaveFor, PAGE_CHANGE_MS, usePageChange } from './components/Loading';
+import { DemoOver } from './components/DemoOver';
 import { SessionEndedPopup } from './components/SessionEndedPopup';
 import { clearSessionEnd, readSessionEnd, sessionEndReason, SessionEnd } from './utils/sessionEnd';
 import { logoutPlayer, validatePlayerSession } from './utils/playerSession';
@@ -55,6 +56,9 @@ import { getSupabaseClient } from './utils/supabaseClient';
 /** Desktop: words stay clear of the showcase and the wave meter that float over the edges. */
 const SHOWCASE_WIDTH = 124;
 const WAVE_METER_WIDTH = 60;
+
+/** How many waves can be played without a login. */
+const DEMO_WAVES = 3;
 
 export const App: React.FC = () => {
   useEffect(() => {
@@ -79,8 +83,11 @@ export const App: React.FC = () => {
   const [activePlayer, setActivePlayer] = useState<PlayerProfile | null>(loadActivePlayer);
   const [welcomeModalOpen, setWelcomeModalOpen] = useState(false);
   // Players choose a game on the home page, also after logging in.
-  const [atHome, setAtHome] = useState(() => !isGameEntry());
-  const showHome = atHome || !activePlayer;
+  const [atHome, setAtHome] = useState(() => !startsInGame());
+  const showHome = atHome;
+  // Without a login anyone can play the first waves of Cosmic Keys. Nothing from a demo is saved.
+  const [demoOver, setDemoOver] = useState(false);
+  const [askLogin, setAskLogin] = useState('');
 
   const [sessionEnded, setSessionEnded] = useState<SessionEnd | null>(readSessionEnd);
   const [logoutError, setLogoutError] = useState('');
@@ -158,6 +165,7 @@ export const App: React.FC = () => {
       activeSessionIdRef.current = generateUuid();
       setActivePlayer(loadActivePlayer()); setAppState('menu'); setModalOpen('none');
       setSaveError(null); setIsSavingRun(false); setWelcomeModalOpen(false);
+      if (!loadActivePlayer()) { resetToHomeEntry(); setAtHome(true); }
     };
     // The browser's Back button can bring this page back as it was before login or logout.
     const refresh = (event: PageTransitionEvent) => { if (event.persisted) window.location.reload(); };
@@ -313,7 +321,10 @@ export const App: React.FC = () => {
       onStateChange: (state) => {
         setEngineState(state);
       },
-      onWaveComplete: (wave) => setClearedWaves(wave),
+      onWaveComplete: (wave) => {
+        setClearedWaves(wave);
+        if (!activePlayer && wave >= DEMO_WAVES) { engineRef.current?.pause(); setDemoOver(true); }
+      },
       onGameOver: async (finalStats) => {
         const activeMinutes = finalStats.activePlayTimeMs / 60000;
         const finalWpm =
@@ -326,6 +337,9 @@ export const App: React.FC = () => {
           totalKeys > 0
             ? Math.round((finalStats.correctKeystrokes / totalKeys) * 100)
             : 0;
+
+        // A demo shows its result and keeps nothing.
+        if (!activePlayer) { setIsNewPersonalBest(false); setModalOpen('results'); return; }
 
         // Save local session record
         const { isNewPersonalBest: isPb, updatedRecords } = recordCompletedSession({
@@ -342,9 +356,6 @@ export const App: React.FC = () => {
         setIsNewPersonalBest(isPb);
         setRecords(updatedRecords);
         setModalOpen('results');
-
-        // Quick play is local-only: never request authentication or send leaderboard data.
-        if (!activePlayer) return;
 
         // Step 2 & 3: Standardize on single name getter and identity source
         const playerName = activePlayer?.name || "";
@@ -514,11 +525,6 @@ export const App: React.FC = () => {
   // --- Actions ---
 
   const startArcadeGame = () => withKeyboard(() => {
-    if (!activePlayer) {
-      setWelcomeModalOpen(true);
-      return;
-    }
-
     activeSessionIdRef.current = generateUuid();
     setSaveError(null);
     setIsSavingRun(false);
@@ -550,8 +556,19 @@ export const App: React.FC = () => {
     setAtHome(false);
     if (section && isMobileLayout) window.setTimeout(() => leaderboardRef.current?.scrollIntoView({ behavior: 'smooth' }), PAGE_CHANGE_MS);
   });
+  /** From the demo back to the home page, with the login popup open. */
+  const loginFromDemo = (title: string) => {
+    setDemoOver(false);
+    cover('Opening login…', () => {
+      engineRef.current?.reset(); cancelKeyboardCheck(); setAppState('menu'); setModalOpen('none');
+      resetToHomeEntry(); setAtHome(true); setAskLogin(title);
+    });
+  };
   const openGame = (path: string, name: string) => { setOpeningGame(name); leaveFor(path); };
-  const goHome = () => cover('Opening home page…', () => { if (isGameEntry()) window.history.back(); else setAtHome(true); });
+  const goHome = () => cover('Opening home page…', () => { if (homeIsBehind()) { window.history.back(); return; }
+    engineRef.current?.reset(); cancelKeyboardCheck(); setAppState('menu'); setModalOpen('none');
+    resetToHomeEntry(); setAtHome(true);
+  });
   useEffect(() => {
     const onHistory = () => {
       const home = !isGameEntry();
@@ -659,7 +676,7 @@ export const App: React.FC = () => {
         {/* Phones: player strip above the game. Desktop shows it inside the game header. */}
         {isMobileLayout && (
           <aside className="skilltype-side-column skilltype-left-column">
-            <PlayerPanel activePlayer={activePlayer} onChangePlayer={handleLogout} onHome={goHome} onOpenEvents={() => setEventsOpen(true)} />
+            <PlayerPanel activePlayer={activePlayer} onLogin={() => loginFromDemo('Log in to SkillType')} onChangePlayer={handleLogout} onHome={goHome} onOpenEvents={() => setEventsOpen(true)} />
           </aside>
         )}
 
@@ -700,7 +717,7 @@ export const App: React.FC = () => {
                 handleUpdateSettings({ isMuted: next });
               }}
             >
-              {!isMobileLayout && <PlayerLinks player={activePlayer} onLogout={handleLogout} onHome={goHome} onOpenEvents={() => setEventsOpen(true)} />}
+              {!isMobileLayout && <PlayerLinks player={activePlayer} onLogin={() => loginFromDemo('Log in to SkillType')} onLogout={handleLogout} onHome={goHome} onOpenEvents={() => setEventsOpen(true)} />}
             </Header>
             {!isMobileLayout && <ShowcaseColumn />}
 
@@ -739,10 +756,7 @@ export const App: React.FC = () => {
               <MainMenu
                 onStartArcade={startArcadeGame}
                 onOpenPractice={() => {
-                  if (!activePlayer) {
-                    setWelcomeModalOpen(true);
-                    return;
-                  }
+                  if (!activePlayer) { loginFromDemo('Log in to use Practice Mode'); return; }
                   setModalOpen('practice_setup');
                 }}
                 onOpenHowToPlay={() => setModalOpen('how_to_play')}
@@ -838,6 +852,7 @@ export const App: React.FC = () => {
 
       {keyboardGate}
       {pageChange}
+      {demoOver && !activePlayer && <DemoOver onLogin={() => loginFromDemo('Log in to keep playing')} onClose={() => { setDemoOver(false); handleReturnToMenu(); }} />}
       {openingGame && <LoadingScreen label={`Opening ${openingGame}…`} show="page" />}
       {logoutError && <div className="session-error" role="alert">{logoutError}</div>}
       {sessionEnded && <SessionEndedPopup reason={sessionEnded} onClose={() => { clearSessionEnd(); setSessionEnded(null); }} />}
@@ -853,6 +868,8 @@ export const App: React.FC = () => {
         }}
         isOpen={welcomeModalOpen || showHome}
         activePlayer={activePlayer}
+        askLogin={askLogin}
+        onLoginAsked={() => setAskLogin('')}
         onOpenCosmicKeys={openCosmicKeys}
         onOpenGame={openGame}
         onOpenEvents={() => setEventsOpen(true)}

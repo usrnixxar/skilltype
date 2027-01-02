@@ -9,13 +9,14 @@ import { PlayerProfile } from '../utils/playerProfile';
 
 interface PlayerPanelProps {
   activePlayer: PlayerProfile | null;
+  onLogin: () => void;
   onChangePlayer: () => void;
   onHome: () => void;
   onOpenEvents: () => void;
 }
 
 /** Phones: player name, and a full-height drawer from the right with prizes, referral, events, logout and the admin profile. */
-export const PlayerPanel: React.FC<PlayerPanelProps> = ({ activePlayer, onChangePlayer, onHome, onOpenEvents }) => {
+export const PlayerPanel: React.FC<PlayerPanelProps> = ({ activePlayer, onLogin, onChangePlayer, onHome, onOpenEvents }) => {
   const [open, setOpen] = useState(false);
   const openRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -39,8 +40,8 @@ export const PlayerPanel: React.FC<PlayerPanelProps> = ({ activePlayer, onChange
           <User size={18} />
         </div>
         <div className="player-meta-block">
-          <div className="player-meta-name" title={activePlayer?.name || 'Enter Name'}>
-            {activePlayer?.name || 'Enter Name'}
+          <div className="player-meta-name" title={activePlayer?.name || 'Free demo'}>
+            {activePlayer?.name || 'Free demo'}
           </div>
         </div>
         <button type="button" ref={openRef} className="player-menu-button" onClick={() => setOpen(true)} aria-label="Open menu" aria-haspopup="dialog" aria-expanded={open}>
@@ -60,6 +61,7 @@ export const PlayerPanel: React.FC<PlayerPanelProps> = ({ activePlayer, onChange
             <PlayerLinks
               player={activePlayer}
               asMenu
+              onLogin={() => { setOpen(false); onLogin(); }}
               onLogout={() => { setOpen(false); onChangePlayer(); }}
               onHome={() => { setOpen(false); onHome(); }}
               onOpenEvents={() => { setOpen(false); onOpenEvents(); }}
