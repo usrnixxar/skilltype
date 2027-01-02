@@ -71,7 +71,7 @@ function Play({ save, set, first, onEnd, onMenu }: { save: Save; set: Set; first
   // A new language, keyboard, level or station starts the station again.
   const game = useMemo(() => {
     const g: Journey = new Journey(l, station, layout, save.speed, e => {
-      play[e](); if (e === 'wrong') setShake(x => x + 1);
+      play[e === 'blast' ? 'letter' : e](); if (e === 'wrong') setShake(x => x + 1);
       if (e === 'arrived' || e === 'stopped') { record.current = g.score > best.current; best.current = Math.max(best.current, g.score); end.current(l, station, e === 'arrived', g.score); }
       draw(x => x + 1);
     });
@@ -102,7 +102,7 @@ function Play({ save, set, first, onEnd, onMenu }: { save: Save; set: Set; first
         <div className="box stat"><b dir="ltr">{game.wpm} WPM</b><small>{t.speed}</small></div><div className="box stat acc"><b dir="ltr">{game.accuracy}%</b><small>{t.accuracy}</small></div>
         <button type="button" className="square" onClick={() => setPause(true)} aria-label="Pause and settings"><Icon d={PAUSE} width={4.6} /></button>
       </header>
-      {!game.over && <div className={`sign${save.large ? ' large' : ''}${game.state === 'brake' ? ' late' : ''}`}><div key={shake} className={shake ? 'board miss' : 'board'} dir={dir(l)}><span>{game.word.parts.map((p, i) => <span key={i} className={i < part ? 'hit' : i === part ? (started ? 'now begun' : 'now') : ''}>{p}</span>)}</span></div>
+      {!game.over && <div className={`sign${save.large ? ' large' : ''}${game.state === 'crash' ? ' late' : ''}`}><div key={shake} className={shake ? 'board miss' : 'board'} dir={dir(l)}><span>{game.word.parts.map((p, i) => <span key={i} className={i < part ? 'hit' : i === part ? (started ? 'now begun' : 'now') : ''}>{p}</span>)}</span></div>
         {game.index === 0 && game.done === 0 && <p className="hint" dir={dir(l)}>{t.hint}</p>}</div>}
       {save.help && !pad && !game.over && <div className="caps" dir={dir(l)} aria-hidden="true">{game.word.strokes.map((s, i) => <span key={i} className={i < game.done ? 'cap done' : i === game.done ? 'cap next' : 'cap'}>{l === 'en' ? <b className="latin">{s.key.toUpperCase()}</b> : <><b><span>{s.glyph}</span></b><small lang="en">{s.key}</small></>}</span>)}</div>}
     </div>
@@ -136,7 +136,7 @@ function Panel({ label, children, dir: d, wide, onEscape }: { label: string; chi
 
 function Settings({ save, set, onClose, onMenu }: { save: Save; set: Set; onClose(): void; onMenu?(): void }) {
   const l = save.lang, row = (name: string, note: string, control: ReactNode) => <div className="setting"><div><strong>{name}</strong>{note && <small>{note}</small>}</div>{control}</div>;
-  const slide = (name: string, k: 'sfx' | 'music') => <input type="range" aria-label={name} min={0} max={100} step={5} value={save[k]} onChange={e => set({ [k]: +e.target.value })} onPointerUp={() => { if (k === 'sfx') play.gate(); }} />;
+  const slide = (name: string, k: 'sfx' | 'music') => <input type="range" aria-label={name} min={0} max={100} step={5} value={save[k]} onChange={e => set({ [k]: +e.target.value })} onPointerUp={() => { if (k === 'sfx') play.bell(); }} />;
   return <Panel label="Settings" wide onEscape={onClose}><h2>Settings</h2>
     {row('Language', onMenu ? 'A change starts the station again' : 'Words and game text', <Choices label="Language" items={LANGS.map((x): [Lang, string, Lang] => [x.id, x.name, x.id])} value={l} onPick={lang => set({ lang })} />)}
     {touch() && row('On-screen keys', 'Turn off when a real keyboard is connected', <Choices label="On-screen keys" items={[[true, 'On'], [false, 'Off']]} value={save.pad} onPick={pad => set({ pad })} />)}

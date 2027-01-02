@@ -51,10 +51,21 @@ export function train(mirrored: boolean) {
   return coach(0, '#2f6fe0', '#1d4fb0', 'A', mirrored) + coach(1, '#f0842a', '#c25f12', 'अ', mirrored) + coach(2, '#1f9d61', '#13744a', 'ب', mirrored) + `<path d="M694-34H726" stroke="${INK}" stroke-width="9"/><g transform="translate(720 0)">
   <path d="M0-40H296L330-8H300L280-26H0Z" fill="#e8503a" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><g class="coach" style="animation-delay:.4s"><rect x="92" y="-146" width="176" height="104" rx="18" fill="#263a4c" stroke="${INK}" stroke-width="7"/><path d="M96-122H264" stroke="#48647c" stroke-width="12" stroke-linecap="round"/><path d="M142-146V-42M210-146V-42" stroke="#ffc83d" stroke-width="8"/>
   <path d="M206-146V-192L194-218H250L238-192V-146Z" fill="#263a4c" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><rect x="190" y="-226" width="64" height="16" rx="6" fill="#ffc83d" stroke="${INK}" stroke-width="6"/><path d="M132-146a22 22 0 0 1 44 0Z" fill="#ffc83d" stroke="${INK}" stroke-width="6"/>
-  <rect x="4" y="-206" width="98" height="166" rx="10" fill="#e8503a" stroke="${INK}" stroke-width="7"/><path d="M-12-206H116L104-228H0Z" fill="#b8341f" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><rect x="24" y="-182" width="56" height="54" rx="8" fill="#bfeaf7" stroke="${INK}" stroke-width="6"/><path d="M32-136 60-176" stroke="#fff" stroke-width="7" stroke-linecap="round"/><circle cx="276" cy="-104" r="20" fill="#fff3b8" stroke="${INK}" stroke-width="6"/></g>${wheel(54, -30, 34, '#ffc83d')}${wheel(140, -22, 24)}${wheel(210, -22, 24)}</g>`;
+  <rect x="4" y="-206" width="98" height="166" rx="10" fill="#e8503a" stroke="${INK}" stroke-width="7"/><path d="M-12-206H116L104-228H0Z" fill="#b8341f" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><rect x="24" y="-182" width="56" height="54" rx="8" fill="#bfeaf7" stroke="${INK}" stroke-width="6"/><path d="M32-136 60-176" stroke="#fff" stroke-width="7" stroke-linecap="round"/><g class="cannon"><rect x="262" y="-80" width="74" height="24" rx="7" fill="#48647c" stroke="${INK}" stroke-width="6"/><rect x="326" y="-85" width="16" height="34" rx="5" fill="#ffc83d" stroke="${INK}" stroke-width="6"/></g><circle cx="276" cy="-104" r="20" fill="#fff3b8" stroke="${INK}" stroke-width="6"/></g>${wheel(54, -30, 34, '#ffc83d')}${wheel(140, -22, 24)}${wheel(210, -22, 24)}</g>`;
 }
+/** The mouth of the cannon, in train units. */
+export const CANNON = { x: 1066, y: -68 };
 export const CHIMNEY = { x: 942, y: -240 };
-export function gate() {
-  const stripes = [0, 1, 2, 3].map(i => `<rect x="${-i * 40 - 36}" y="-9" width="20" height="18" fill="#e8503a"/>`).join('');
-  return `<rect x="-12" y="-170" width="24" height="176" rx="5" fill="#f6f1e2" stroke="${INK}" stroke-width="6"/><circle class="signal" cy="-188" r="22" stroke="${INK}" stroke-width="6"/><g transform="translate(0 -96)"><g class="arm"><rect x="-176" y="-9" width="176" height="18" rx="6" fill="#fff8e6" stroke="${INK}" stroke-width="6"/>${stripes}</g></g>`;
+/** A boulder made of ten pieces that fit together. It stands on y = 0, and the train comes from the left. */
+const PIECES = ['-88,0 -94,-40 -40,-40 -46,0', '-94,-40 -70,-88 -40,-40', '-70,-88 -30,-128 -8,-84 -40,-40', '-30,-128 24,-134 -8,-84', '24,-134 66,-104 34,-60 -8,-84', '66,-104 90,-56 34,-60', '90,-56 84,0 40,0 34,-60', '-40,-40 -8,-84 34,-60 0,-22', '-40,-40 0,-22 0,0 -46,0', '0,-22 34,-60 40,0 0,0'];
+const STONE = ['#7f8894', '#a9b2bd', '#b7c0ca', '#c6ced6', '#a3acb7', '#8a939f', '#6f7884', '#98a1ad', '#8b94a0', '#78818d'];
+/** The pieces break off in this order, the side that faces the train first. */
+export const BREAKS = [1, 2, 3, 0, 4, 8, 7, 5, 9, 6];
+export const SPLINTERS = 12, DUST = 6;
+export function rock() {
+  const middle = (t: string) => { const p = t.split(' ').map(q => q.split(',').map(Number)); return [0, 1].map(k => p.reduce((a, b) => a + b[k], 0) / p.length); };
+  return `<ellipse class="shade" cx="0" cy="3" rx="104" ry="9" fill="${INK}" opacity=".28"/><path class="whole" d="M-88 0L-94-40L-70-88L-30-128L24-134L66-104L90-56L84 0Z" fill="${INK}" stroke="${INK}" stroke-width="12" stroke-linejoin="round"/>`
+    + PIECES.map((t, i) => { const [x, y] = middle(t); return `<g class="piece"><polygon points="${t}" fill="${STONE[i]}" stroke="${STONE[i]}" stroke-width="2" stroke-linejoin="round" style="transform-origin:${x}px ${y}px"/></g>`; }).join('')
+    + Array.from({ length: SPLINTERS }, (_, i) => `<g class="splinter"><path d="M-${8 + (i % 4) * 2} 4L-3-${8 + (i % 3) * 3}L${9 + (i % 3) * 2}-3L5 ${7 + (i % 2) * 3}Z" fill="${STONE[i % 10]}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/></g>`).join('')
+    + Array.from({ length: DUST }, () => '<circle class="dust" fill="#efe3c8"/>').join('');
 }

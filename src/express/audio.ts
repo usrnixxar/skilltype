@@ -27,8 +27,8 @@ function hiss(length: number, volume: number, pitch: number) {
 }
 const whistle = (length: number, wait = 0) => { for (const f of [587, 740, 880]) tone('triangle', f * 0.97, f, length, 0.13, wait); hiss(length, 0.05, 2400); };
 export const play = {
-  letter: () => tone('sine', 620, 760, 0.07, 0.16), wrong: () => tone('triangle', 190, 120, 0.13, 0.35), chug: () => hiss(0.09, 0.2, 420),
-  gate: () => { tone('sine', 784, 784, 0.14, 0.25); tone('sine', 1175, 1175, 0.3, 0.25, 0.1); }, brake: () => { hiss(0.9, 0.35, 3200); tone('sawtooth', 340, 90, 0.7, 0.12); },
+  letter: () => { tone('square', 900, 240, 0.08, 0.1); hiss(0.05, 0.22, 2600); }, hit: () => { hiss(0.08, 0.35, 900); tone('triangle', 210, 90, 0.08, 0.2); }, blast: () => { hiss(0.55, 0.75, 480); hiss(0.25, 0.4, 1900); tone('sine', 150, 38, 0.45, 0.6); }, wrong: () => tone('triangle', 190, 120, 0.13, 0.35), chug: () => hiss(0.09, 0.2, 420),
+  bell: () => { tone('sine', 784, 784, 0.14, 0.25); tone('sine', 1175, 1175, 0.3, 0.25, 0.1); }, crash: () => { hiss(0.9, 0.35, 3200); tone('sawtooth', 340, 90, 0.7, 0.12); tone('sine', 120, 40, 0.3, 0.6); },
   arrived: () => { whistle(0.28); whistle(0.7, 0.36); }, stopped: () => [392, 349, 311, 262].forEach((f, i) => tone('triangle', f, f, 0.34, 0.25, i * 0.2)), click: () => tone('sine', 520, 700, 0.06, 0.15), start: () => whistle(0.5),
 };
 // A light tune in a major key that keeps the beat of the wheels.

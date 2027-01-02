@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LAYOUTS, PAD, typing, type Layout } from '../express/keys';
-import { GAP, Journey, seconds, WORDS_PER_STATION, type GameEvent } from '../express/game';
+import { Journey, seconds, WORDS_PER_STATION, type GameEvent } from '../express/game';
 import { LAST_STATION, STATIONS, WORDS, type Lang } from '../express/words';
 
 const LANGS: Lang[] = ['en', 'hi', 'ur'];
@@ -30,12 +30,17 @@ describe('Word Express journey', () => {
   it('reaches the station when every word is typed', () => {
     const { g, seen } = play('kruti', 'hi');
     while (!g.over) { g.key(g.stroke.key); g.update(0.05); }
-    expect(g.state).toBe('arrived'); expect(g.lives).toBe(3); expect(g.accuracy).toBe(100); expect(seen.filter(e => e === 'gate')).toHaveLength(WORDS_PER_STATION); expect(g.score).toBeGreaterThan(0);
+    expect(g.state).toBe('arrived'); expect(g.lives).toBe(3); expect(g.accuracy).toBe(100); expect(seen.filter(e => e === 'blast')).toHaveLength(WORDS_PER_STATION); expect(g.score).toBeGreaterThan(0);
   });
-  it('stops after three missed gates, and is exactly at the gate when time is over', () => {
+  it('stops after three missed rocks, and is exactly at the rock when time is over', () => {
     const { g, seen } = play(); let most = 0;
-    for (let i = 0; i < 20000 && !g.over; i++) { g.update(0.02); most = Math.max(most, g.travelled - g.gates[g.index].at); }
-    expect(g.state).toBe('stopped'); expect(seen.filter(e => e === 'brake')).toHaveLength(3); expect(most).toBeLessThan(0.01); expect(g.travelled).toBeGreaterThan(GAP);
+    for (let i = 0; i < 20000 && !g.over; i++) { g.update(0.02); most = Math.max(most, g.travelled - g.rocks[g.index].at); }
+    expect(g.state).toBe('stopped'); expect(seen.filter(e => e === 'crash')).toHaveLength(3); expect(most).toBeLessThan(0.01); expect(g.travelled).toBeGreaterThan(860);
+  });
+  it('fires one shot for every right letter, and the last one breaks the whole rock', () => {
+    const { g } = play(), n = g.word.strokes.length;
+    for (let i = 0; i < n; i++) { g.key('#'); g.key(g.stroke.key); }
+    expect(g.shots).toHaveLength(n); expect(g.shots[0].share).toBeCloseTo(1 / n); expect(g.shots[n - 1]).toEqual({ rock: 0, share: 1 }); expect(g.rocks[0].gone).toBe(true); expect(g.rocks[1].gone).toBe(false);
   });
   it('counts wrong keys and keeps the word', () => { const { g } = play(); const w = g.index; g.key('#'); expect(g.wrong).toBe(1); expect(g.done).toBe(0); expect(g.index).toBe(w); });
   it('gives less time at later stations', () => { expect(seconds(6, 12, 'normal', 'en', 'qwerty')).toBeLessThan(seconds(6, 1, 'normal', 'en', 'qwerty')); });
