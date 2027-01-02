@@ -736,7 +736,13 @@ export const App: React.FC = () => {
                 appState === 'gameplay' && modalOpen === 'none' &&
                 (engineState === 'countdown' || engineState === 'playing' || engineState === 'wave_transition')
               }
-              onCharacterTyped={(char) => engineRef.current?.processTypingCharacter(char)}
+              onCharacterTyped={(char) => {
+                const engine = engineRef.current;
+                if (!engine) return false;
+                const before = engine.getStats().wordsCompleted;
+                engine.processTypingCharacter(char);
+                return engine.getStats().wordsCompleted > before;
+              }}
             />
 
             {/* Ambient Top Header */}

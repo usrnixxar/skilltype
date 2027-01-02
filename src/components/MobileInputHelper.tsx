@@ -5,7 +5,8 @@ interface MobileInputHelperProps {
   isPlaying: boolean;
   /** Keep the keyboard open through countdowns and wave breaks. */
   keepKeyboardOpen: boolean;
-  onCharacterTyped: (char: string) => void;
+  /** Returns true when the letter finished a word. */
+  onCharacterTyped: (char: string) => boolean;
 }
 
 export const MobileInputHelper: React.FC<MobileInputHelperProps> = ({
@@ -14,6 +15,9 @@ export const MobileInputHelper: React.FC<MobileInputHelperProps> = ({
   onCharacterTyped,
 }) => {
   const inputRef = useRef<HTMLInputElement>(null);
+  // Emptying the box does not tell Android keyboards that the word is over: they join every word
+  // into one long suggestion. Moving to a second box does, and the keyboard stays open.
+  const spareRef = useRef<HTMLInputElement>(null);
   const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
   const [isTouchDevice, setIsTouchDevice] = useState(false);
 
@@ -26,7 +30,10 @@ export const MobileInputHelper: React.FC<MobileInputHelperProps> = ({
   useEffect(() => {
     if (!isTouchDevice) return;
     if (keepKeyboardOpen) inputRef.current?.focus({ preventScroll: true });
-    else inputRef.current?.blur();
+    else {
+      inputRef.current?.blur();
+      spareRef.current?.blur();
+    }
   }, [isTouchDevice, keepKeyboardOpen]);
 
   const handleTapToType = () => {
@@ -40,11 +47,20 @@ export const MobileInputHelper: React.FC<MobileInputHelperProps> = ({
     const inputElement = e.currentTarget;
     const value = inputElement.value;
 
+    // The box just left can still report its old word: that is not a new letter.
+    if (isTouchDevice && document.activeElement !== inputElement) {
+      inputElement.value = '';
+      return;
+    }
+
     if (value && value.length > 0) {
       const lastChar = value.slice(-1);
-      onCharacterTyped(lastChar);
       // Immediately reset so next character triggers another input event
       inputElement.value = '';
+      if (onCharacterTyped(lastChar) && isTouchDevice) {
+        const next = inputElement === inputRef.current ? spareRef.current : inputRef.current;
+        next?.focus({ preventScroll: true });
+      }
     }
   };
 
@@ -69,22 +85,29 @@ export const MobileInputHelper: React.FC<MobileInputHelperProps> = ({
 
   return (
     <div className="mobile-typing-wrapper">
-      {/* Real focusable input */}
-      <input
-        ref={inputRef}
-        type="text"
-        className="mobile-virtual-input"
-        inputMode="text"
-        autoComplete="off"
-        autoCorrect="off"
-        autoCapitalize="none"
-        spellCheck={false}
-        onInput={handleInput}
-        onFocus={() => setIsKeyboardOpen(true)}
-        onBlur={() => setIsKeyboardOpen(false)}
-        aria-label="Type game words"
-        enterKeyHint="done"
-      />
+      {/* Real focusable inputs, used in turn: one word each */}
+      {[inputRef, spareRef].map((ref, index) => (
+        <input
+          key={index}
+          ref={ref}
+          type="text"
+          className="mobile-virtual-input"
+          inputMode="text"
+          autoComplete="off"
+          autoCorrect="off"
+          autoCapitalize="none"
+          spellCheck={false}
+          tabIndex={index ? -1 : undefined}
+          onInput={handleInput}
+          onFocus={() => setIsKeyboardOpen(true)}
+          onBlur={(e) => {
+            const to = e.relatedTarget;
+            if (!to || (to !== inputRef.current && to !== spareRef.current)) setIsKeyboardOpen(false);
+          }}
+          aria-label="Type game words"
+          enterKeyHint="done"
+        />
+      ))}
 
       {/* Floating Prompt Button if keyboard closed during play */}
       {isPlaying && !isKeyboardOpen && (
