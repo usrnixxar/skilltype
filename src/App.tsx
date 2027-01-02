@@ -40,6 +40,7 @@ import { EventsPopup } from './components/EventsPopup';
 import { ShowcaseColumn } from './components/ShowcaseColumn';
 import { homeIsBehind, isGameEntry, openGameEntry, resetToHomeEntry, startsInGame } from './utils/homePage';
 import { eventsSeenThisVisit, markEventsSeen } from './utils/eventsSeen';
+import { takeMenuAction } from './utils/menuAction';
 import { takeNextGame } from './utils/nextGame';
 import { PlayerLinks } from './components/PlayerLinks';
 import { PlayerPanel } from './components/PlayerPanel';
@@ -53,6 +54,8 @@ import { clearSessionEnd, readSessionEnd, sessionEndReason, SessionEnd } from '.
 import { logoutPlayer, validatePlayerSession } from './utils/playerSession';
 import { WelcomeModal } from './components/WelcomeModal';
 import { getSupabaseClient } from './utils/supabaseClient';
+
+const MENU_ACTION = takeMenuAction();
 
 /** Desktop: words stay clear of the showcase and the wave meter that float over the edges. */
 const SHOWCASE_WIDTH = 124;
@@ -96,6 +99,8 @@ export const App: React.FC = () => {
   const [openingGame, setOpeningGame] = useState('');
   const { cover, screen: pageChange } = usePageChange();
   const handleLogout = () => { if (activePlayer && !loggingOut) cover('Logging out…', logOut); };
+  // Logout was pressed in the menu of another page.
+  useEffect(() => { if (MENU_ACTION === 'logout') handleLogout(); }, []);
   const logOut = async () => {
     if (!activePlayer || loggingOut) return;
     engineRef.current?.pause();
@@ -228,7 +233,7 @@ export const App: React.FC = () => {
   const [records, setRecords] = useState(loadRecords);
 
   // App Navigation & Modal States
-  const [eventsOpen, setEventsOpen] = useState(() => !!activePlayer && !eventsSeenThisVisit());
+  const [eventsOpen, setEventsOpen] = useState(() => !!activePlayer && MENU_ACTION !== 'logout' && (MENU_ACTION === 'events' || !eventsSeenThisVisit()));
   const [clearedWaves, setClearedWaves] = useState(0);
   const [appState, setAppState] = useState<'menu' | 'gameplay'>('menu');
   const [engineState, setEngineState] = useState<GameEngineState>('idle');

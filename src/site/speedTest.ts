@@ -28,7 +28,7 @@ const more = (): Item[] => wordsFor(lang, layout).map(word => typing(word, lang,
 
 const typer = createTyper({
   root: box, text: $('t-text'), next: $('t-next'), input: $<HTMLInputElement>('t-in'), hint: handheld ? 'Tap the text and start typing.' : 'Start typing. The clock begins with your first key.',
-  onStart() { started = performance.now(); timer = window.setInterval(() => { numbers(); if (seconds() >= minutes * 60) finish(); }, 200); },
+  onStart() { started = performance.now(); if (!handheld) box.scrollIntoView({ block: 'nearest' }); timer = window.setInterval(() => { numbers(); if (seconds() >= minutes * 60) finish(); }, 200); },
   onKey() { /* the clock redraws the numbers */ }, onLow() { typer.add(more()); }, onEnd() { /* the text never ends */ },
 });
 const seconds = () => started ? Math.min(minutes * 60, (performance.now() - started) / 1000) : 0;

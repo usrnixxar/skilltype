@@ -1,3 +1,4 @@
+import { askHome, type MenuAction } from '../utils/menuAction';
 import { accuracyOf, clock, dayId, levelOf, loadProgress, progressOwner, storeProgress, wpmOf } from '../utils/progress';
 
 /** Fills the header of the learning pages: level, speed, accuracy, time, the goal of the day and the login. */
@@ -23,7 +24,13 @@ if (!root.dataset.head) {
   document.addEventListener('change', e => { if ((e.target as HTMLElement).id !== 'h-goal') return; storeProgress({ ...loadProgress(), goal: +(e.target as HTMLSelectElement).value }); showProgress(); });
   try {
     const player = JSON.parse(localStorage.getItem('skilltype_active_player') || 'null'), box = document.getElementById('h-login');
-    if (box && player?.sessionToken && player.name) { const a = document.createElement('a'); a.href = '/'; a.className = 'sk-me'; a.textContent = player.name; a.title = 'Your account'; box.replaceChildren(a); }
+    if (box && player?.sessionToken && player.name) {
+      const name = document.createElement('span'), who = document.getElementById('h-who'); name.className = 'sk-me'; name.textContent = name.title = player.name;
+      if (who) { who.textContent = `Logged in as ${player.name}`; who.hidden = false; }
+      // The home page has the events and ends the session, so both buttons go there and it does the rest.
+      const button = (text: string, action: MenuAction) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.addEventListener('click', () => { askHome(action); location.href = '/'; }); return b; };
+      box.replaceChildren(name, button('Events', 'events'), button('Logout', 'logout'));
+    }
   } catch { /* no saved login */ }
   showProgress();
   window.addEventListener('storage', showProgress);

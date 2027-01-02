@@ -3,11 +3,6 @@
 
 /* The header itself is in site/header.css. Here are only the buttons of this page. */
 .skilltype-landing .landing-top, .skilltype-landing .landing-top + div { flex: none; }
-.skilltype-landing .landing-top .sk-in { padding: 13px 0 45px; }
-.skilltype-landing .sk-login button { display: inline-flex; align-items: center; min-height: 44px; padding: 0 13px; border: 0; border-radius: 8px; background: none; color: #e9f2fd; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; }
-.skilltype-landing .sk-login button:hover { background: #ffffff1c; color: #fff; }
-.skilltype-landing .sk-login button.sk-join { min-height: 42px; padding: 0 20px; background: #ff9f43; color: #1a1206; } .skilltype-landing .sk-login button.sk-join:hover { background: #ffb46b; }
-.skilltype-landing .sk-login .sk-me { color: #fff; font-weight: 700; }
 .skilltype-landing .landing-sound-toggle { flex: none; width: 46px; height: 46px; display: grid; place-items: center; position: absolute; right: max(0px, calc(50% - 1.5 * var(--card) - var(--gap))); top: 50%; transform: translateY(-50%); padding: 0; border: 1px solid #ffffff3d; border-radius: 10px; background: #08224bcc; color: #e9f2fd; cursor: pointer; }
 .skilltype-landing .landing-sound-toggle:hover { border-color: #ffb46b; color: #fff; }
 
@@ -53,9 +48,7 @@
 
 /* Phones: login buttons under the logo, the ready game first and full width, the next two side by side. */
 @media (max-width: 760px) {
-  .skilltype-landing .landing-top .sk-in { padding: 8px 0; }
   .skilltype-landing .landing-sound-toggle { right: 0; width: 42px; height: 42px; } .skilltype-landing .landing-title { padding-right: 52px; }
-  .skilltype-landing .sk-login button { padding: 0 7px; font-size: 15px; } .skilltype-landing .sk-login button.sk-join { padding: 0 12px; } .skilltype-landing .sk-login .sk-me { padding: 0; font-size: 15px; }
   .skilltype-landing .landing-games { justify-content: flex-start; gap: 12px; padding: 8px 14px 16px; }
   .skilltype-landing .landing-games h2 { font-size: 20px; text-align: left; } .skilltype-landing .landing-title { text-align: left; } .skilltype-landing .landing-title h1 { margin-top: 2px; font-size: 14px; }
   .skilltype-landing .landing-footer .landing-pages { justify-self: center; justify-content: center; } .skilltype-landing .landing-pages a { min-height: 40px; }
@@ -82,13 +75,11 @@
   .skilltype-landing .landing-game-play { position: static; align-self: flex-start; margin: 0 14px 12px; }
 }
 @media (hover: none) { .skilltype-landing .landing-game:not(:disabled):hover { transform: none; } }
-@media (min-width: 761px) and (max-width: 920px) { .skilltype-landing .sk-logo { font-size: 21px; } .skilltype-landing .sk-top .sk-in { gap: 12px; } .skilltype-landing .sk-login .sk-me { max-width: 90px; padding: 0 4px; } .skilltype-landing .sk-login button { padding: 0 7px; font-size: 15px; } .skilltype-landing .sk-bar nav a { padding: 0 7px; } }
-@media (max-width: 374px) { .skilltype-landing .sk-login button, .skilltype-landing .sk-login button.sk-join { padding: 0 7px; font-size: 14px; } .skilltype-landing .sk-logo { gap: 7px; font-size: 17px; } .skilltype-landing .sk-logo img { width: 36px; height: 36px; } }
 .welcome-screen.skilltype-landing:focus { outline: none; }
 /* Small phones: the name moves from the header to the title. */
 .skilltype-landing .landing-who { display: none; }
-@media (max-width: 480px) { .skilltype-landing .sk-login .sk-me { display: none; } .skilltype-landing .landing-who { display: block; margin: 0 0 2px; overflow: hidden; color: #ffc07f; font-size: 14px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; } }
+@media (max-width: 480px) { .skilltype-landing .landing-who { display: block; margin: 0 0 2px; overflow: hidden; color: #ffc07f; font-size: 14px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; } }
 /* Without a login the invitation takes some height, so the cards are smaller on low screens. */
 @media (min-width: 761px) { .skilltype-landing .is-guest .landing-games { --card: clamp(190px, (100dvh - 404px) * 1.42, min(400px, 29vw)); padding-top: clamp(12px, 2.5vh, 30px); gap: clamp(10px, 2vh, 26px); } }
 @media (min-width: 1000px) and (max-height: 700px) { .skilltype-landing .is-guest .landing-games { --card: min(346px, 29vw); } .skilltype-landing .is-guest .landing-game img { aspect-ratio: 2.15; } }
-@media (min-width: 761px) and (max-width: 920px) { .skilltype-landing .sk-login .sk-me { display: none; } .skilltype-landing .landing-who { display: block; margin: 0 0 2px; color: #ffc07f; font-size: 14px; font-weight: 600; } }
+@media (min-width: 761px) and (max-width: 920px) { .skilltype-landing .landing-who { display: block; margin: 0 0 2px; color: #ffc07f; font-size: 14px; font-weight: 600; } }

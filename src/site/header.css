@@ -10,8 +10,6 @@
 .sk-logo{display:flex;align-items:center;gap:11px;color:#fff;font-size:26px;font-weight:800;line-height:1.1;letter-spacing:-.01em;text-decoration:none}
 .sk-logo img{display:block;flex:none;border-radius:50%;box-shadow:0 0 0 2px #ffffff40}
 .sk-logo b{color:#ffac5c}
-.sk-home{display:none}
-.sk-tall .sk-home{display:inline-flex;align-items:center;min-height:30px;margin-top:3px;color:#e3eefb;font-size:14px}
 .sk-bar{display:flex;align-items:center;min-height:58px;padding:0 10px 0 16px;border-radius:12px;background:#08224bcc}
 .sk-bar nav{display:flex;gap:4px}
 .sk-bar a{white-space:nowrap;display:inline-flex;align-items:center;min-height:44px;padding:0 13px;border-radius:8px;color:#e9f2fd;font-size:17px;font-weight:600;text-decoration:none}
@@ -48,8 +46,7 @@
 .sk-in{width:calc(100% - 32px)}
 .sk-save{flex-wrap:wrap;width:calc(100% - 32px);margin-top:14px;padding:12px 14px}.sk-save p{flex:1 0 100%;font-size:16px}.sk-save .sk-create{order:-1}.sk-save p{order:-2}
 .sk-sky>circle,.sk-sky>ellipse{display:none}
-.sk-top .sk-in,.sk-top.sk-tall .sk-in{flex-wrap:wrap;padding:8px 0;gap:4px 12px}.sk-logo{gap:9px;font-size:20px}.sk-logo img{width:44px;height:44px}.sk-tall .sk-home{display:none}
-.sk-bar{display:contents}.sk-bar nav{order:3;width:calc(100% + 16px);margin:2px -8px 0;justify-content:space-between;border-radius:10px;background:#08224bcc}.sk-bar a{padding:0 11px;font-size:15px}.sk-login{margin:0;padding:0;border:0}.sk-login .sk-join{padding:0 12px;white-space:nowrap}.sk-login a{white-space:nowrap}.sk-login .sk-me{max-width:130px}
+.sk-top .sk-in,.sk-top.sk-tall .sk-in{flex-wrap:wrap;padding:8px 0;gap:4px 12px}.sk-logo{gap:9px;font-size:20px}.sk-logo img{width:44px;height:44px}.sk-tall .sk-bar{display:contents}.sk-bar nav{order:3;width:calc(100% + 16px);margin:2px -8px 0;justify-content:space-between;border-radius:10px;background:#08224bcc}.sk-bar a{padding:0 11px;font-size:15px}.sk-login{margin:0;padding:0;border:0}.sk-login .sk-join{padding:0 12px;white-space:nowrap}.sk-login a{white-space:nowrap}.sk-login .sk-me{max-width:130px}
 .sk-strip .sk-in{grid-template-columns:72px minmax(0,1fr) 96px;grid-template-rows:auto;gap:10px 12px;height:auto;padding:12px 0}
 .sk-avatar{align-self:center;width:72px;height:72px;margin:0;box-shadow:none}.sk-level{display:grid;align-content:center;justify-content:start;gap:0;height:54px;padding:0 10px;line-height:1.35}.sk-level span{font-size:13px}
 .sk-strip dl{grid-column:1/-1;grid-row:2;justify-content:space-between;gap:8px}.sk-strip dl div{grid-template-columns:30px auto;column-gap:7px}.sk-strip dl svg{width:30px;height:30px}.sk-strip dt{font-size:12px}.sk-strip dd{font-size:17px}
@@ -60,3 +57,21 @@
 @media(max-width:760px){.sk-bar nav a{padding:0 7px}.sk-login a{padding:0 7px}.sk-login .sk-join{padding:0 12px}}
 @media(max-width:374px){.sk-login a,.sk-login .sk-join{padding:0 7px;font-size:14px}.sk-logo{gap:7px;font-size:17px}.sk-logo img{width:36px;height:36px}.sk-strip dl svg{display:none}.sk-strip dl div{display:block}}
 @media(max-width:374px){.sk-bar nav a{padding:0 5px;font-size:14px}}
+/* The player: name, Events and Logout. */
+.sk-top.sk-tall .sk-in { padding: 13px 0 45px; }
+.sk-login button { display: inline-flex; align-items: center; min-height: 44px; padding: 0 13px; border: 0; border-radius: 8px; background: none; color: #e9f2fd; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.sk-login button:hover { background: #ffffff1c; color: #fff; }
+.sk-login button.sk-join { min-height: 42px; padding: 0 20px; background: #ff9f43; color: #1a1206; }
+.sk-login button.sk-join:hover { background: #ffb46b; }
+.sk-login .sk-me { color: #fff; font-weight: 700; }
+@media (max-width: 760px) {.sk-top.sk-tall .sk-in { padding: 8px 0; }}
+@media (max-width: 760px) {.sk-login button { padding: 0 7px; font-size: 15px; }.sk-login button.sk-join { padding: 0 12px; }.sk-login .sk-me { padding: 0; font-size: 15px; }}
+@media (min-width: 761px) and (max-width: 920px) {.sk-logo { font-size: 21px; }.sk-top .sk-in { gap: 12px; }.sk-login .sk-me { max-width: 90px; padding: 0 4px; }.sk-login button { padding: 0 7px; font-size: 15px; }.sk-bar nav a { padding: 0 7px; }}
+@media (max-width: 374px) {.sk-login button, .sk-login button.sk-join { padding: 0 7px; font-size: 14px; }.sk-logo { gap: 7px; font-size: 17px; }.sk-logo img { width: 36px; height: 36px; }}
+@media (max-width: 480px) {.sk-login .sk-me { display: none; }}
+@media (min-width: 761px) and (max-width: 920px) {.sk-login .sk-me { display: none; }}
+/* Where the name has no room in the menu, it stands under the header. */
+.sk-who{display:none}@media(max-width:480px),(min-width:761px) and (max-width:920px){.sk-who:not([hidden]){display:block;width:min(1080px,100% - 32px);margin:14px auto -12px;overflow:hidden;color:#ffc07f;font-size:14px;font-weight:600;text-overflow:ellipsis;white-space:nowrap}}@media(min-width:761px) and (max-width:920px){.sk-who:not([hidden]){margin:36px auto -34px}}
+/* A long name gets shorter before anything leaves the screen. */
+.sk-brand,.sk-bar nav,.sk-login button{flex:none}.sk-bar,.sk-login{min-width:0}.sk-login .sk-me{flex:0 1 auto;min-width:0}
+@media(min-width:481px) and (max-width:760px){.sk-login .sk-me{max-width:min(130px,100vw - 390px)}}

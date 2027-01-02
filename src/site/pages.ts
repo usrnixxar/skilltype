@@ -12,8 +12,8 @@ export interface Page {
   path: string; lang: 'en' | 'hi'; title: string; description: string; h1: string; lead: string;
   play?: { href: string; label: string; image: string; alt: string; note: string };
   body: string; faq?: [string, string][]; game?: { name: string; image: string; languages: string[] }; 
-  /** The script of this page, `strip` for the level and goal under the header, `hidden` for pages that search engines skip. */
-  script?: 'speedTest' | 'lessonPage' | 'progressPage'; strip?: boolean; hidden?: boolean;
+  /** The script of this page, `save` for the invitation to create an account, `hidden` for pages that search engines skip. */
+  script?: 'speedTest' | 'lessonPage' | 'progressPage'; save?: boolean; hidden?: boolean;
   /** An article of the blog: its parts stay open, and `after` follows the questions. */
   article?: { date?: string }; after?: string;
 }
@@ -32,7 +32,7 @@ const CARDS = {
 
 const MAIN: Page[] = [
   {
-    path: '/typing-games/', lang: 'en', strip: true, title: 'Free Typing Games Online: English, Hindi, Urdu | SkillType',
+    path: '/typing-games/', lang: 'en', save: true, title: 'Free Typing Games Online: English, Hindi, Urdu | SkillType',
     description: 'Play free typing games online to improve speed and accuracy. Shoot ships, fight ghosts or drive a train in English, Hindi (Kruti Dev) and Urdu. Try without login.',
     h1: 'Free typing games online', lead: 'Three games that turn typing practice into play. Start any of them right now without a login, and come back with a free account to play every level.',
     body: `<ul class="games">${CARDS.cosmic}${CARDS.fighter}${CARDS.express}</ul>
@@ -49,7 +49,7 @@ const MAIN: Page[] = [
     faq: [['Are the games free?', 'Yes. The games and the account are free.'], ['Do I need to log in?', 'Not to try them. The first waves of Cosmic Keys, the first level and the first bot of Typing Fighter, and the first station of Word Express open without a login. A free login opens the rest.'], ['Can I play on a phone?', 'Yes. All three games work in a phone browser with the on-screen keyboard. For learning to touch type, use a real keyboard.']],
   },
   {
-    path: '/typing-lessons/', lang: 'en', title: 'Free Typing Lessons: English, Kruti Dev, Urdu | SkillType', strip: true, script: 'lessonPage',
+    path: '/typing-lessons/', lang: 'en', title: 'Free Typing Lessons: English, Kruti Dev, Urdu | SkillType', save: true, script: 'lessonPage',
     description: 'Learn touch typing free, a few keys at a time. Step by step typing lessons for English, Hindi Kruti Dev, Hindi InScript and Urdu. No login needed.',
     h1: 'Typing lessons', lead: 'Learn the keyboard a few keys at a time, in the language you need.',
     body: `<div id="lesson" class="test" hidden></div><div id="lessons"><nav class="course-tabs" aria-label="Courses">${COURSES.map(c => `<a href="#${c.id}"><strong>${c.name}</strong><small id="n-${c.id}">${c.units.reduce((n, u) => n + u.lessons.length, 0)} lessons</small><i><b id="b-${c.id}"></b></i></a>`).join('')}</nav>
@@ -59,7 +59,7 @@ const MAIN: Page[] = [
     faq: [['Are the typing lessons free?', 'Yes, all of them, and they open without a login.'], ['How long does it take to learn touch typing?', 'Most people know where the keys are after one or two weeks with 15 minutes a day. Speed then grows with practice.'], ['Should I learn Kruti Dev or InScript?', 'Learn the one that your office or exam asks for. If nobody asks for Kruti Dev, InScript is the better choice, because it writes Unicode Hindi everywhere.'], ['Is my progress saved?', 'Yes, in this browser. If you use another computer, the stars do not move with you.']],
   },
   {
-    path: '/progress/', lang: 'en', title: 'Your Typing Progress | SkillType', description: 'Your typing level, speed, accuracy, daily goal and badges on SkillType.', strip: true, script: 'progressPage', hidden: true,
+    path: '/progress/', lang: 'en', title: 'Your Typing Progress | SkillType', description: 'Your typing level, speed, accuracy, daily goal and badges on SkillType.', save: true, script: 'progressPage', hidden: true,
     h1: 'Your progress', lead: 'Everything you type in lessons, tests and games counts here.',
     body: `<p class="note" id="guest-note" hidden>You are not logged in, so this is the progress of this browser. <a href="/?login=home">Log in</a> to keep your own.</p><div id="progress" class="progress"><noscript>This page needs JavaScript.</noscript></div>
 <p class="note">Speed and accuracy in the header come from lessons and tests. Progress is kept in this browser.</p>`,
@@ -168,8 +168,9 @@ export const shareTags = (path: string, title: string, description: string) => `
 <meta property="og:image" content="${SITE}/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="SkillType: free typing games in English, Hindi and Urdu">
 <meta name="twitter:card" content="summary_large_image">`;
 
-const header = (path: string, strip = false) => `<header class="sk-top${strip ? ' sk-tall' : ''}">${SKY}<div class="sk-in"><div class="sk-brand"><a class="sk-logo" href="/"><img src="/skillence-academy-logo.png" alt="Skillence Academy" width="54" height="54"><span>skilltype<b>.in</b></span></a><a class="sk-home" href="/">« SkillType home</a></div>
-<div class="sk-bar"><nav aria-label="Main">${NAV.map(([h, n]) => `<a href="${h}"${h === path || (h === '/typing-games/' && path.startsWith('/games/')) || (h === '/blog/' && path.startsWith('/blog/')) ? ' aria-current="page"' : ''}>${n}</a>`).join('')}</nav><div class="sk-login" id="h-login"><a class="sk-join" href="/?login=guest">Sign up free</a><a href="/?login=home">Log in</a></div></div></div></header>${strip ? STRIP + SAVE_BAR : ''}`;
+/** The same header as on the home page. `save` adds the invitation for players without an account. */
+const header = (path: string, save = false) => `<header class="sk-top sk-tall">${SKY}<div class="sk-in"><div class="sk-brand"><a class="sk-logo" href="/"><img src="/skillence-academy-logo.png" alt="Skillence Academy" width="54" height="54"><span>skilltype<b>.in</b></span></a></div>
+<div class="sk-bar"><nav aria-label="Main">${NAV.map(([h, n]) => `<a href="${h}"${h === path || (h === '/typing-games/' && path.startsWith('/games/')) || (h === '/blog/' && path.startsWith('/blog/')) ? ' aria-current="page"' : ''}>${n}</a>`).join('')}</nav><div class="sk-login" id="h-login"><a class="sk-join" href="/?login=guest">Sign up free</a><a href="/?login=home">Log in</a></div></div></div></header>${STRIP}${save ? SAVE_BAR : ''}<p class="sk-who" id="h-who" hidden></p>`;
 const FOOTER = `<footer><div class="in"><nav aria-label="Footer"><a href="/">Home</a>${LINKS.map(([h, n]) => `<a href="${h}">${n}</a>`).join('')}</nav><span>SkillType by <a href="https://skillence.in">Skillence Academy</a></span></div></footer>`;
 const HEAD = `<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#071429">
 <link rel="icon" href="/favicon.ico?v=3" sizes="16x16 32x32 48x48"><link rel="icon" type="image/png" href="/favicon.png?v=3" sizes="512x512"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">`;
@@ -203,7 +204,7 @@ export function renderPage(p: Page, css: string, scripts: string[] = [], inline 
 ${p.hidden ? '<meta name="robots" content="noindex">' : ''}${shareTags(p.path, p.title, p.description)}
 ${json(crumbs)}${game ? json(game) : ''}${article ? json(article) : ''}
 <style>${css}</style>${scripts.slice(1).map(x => `<link rel="modulepreload" href="${x}">`).join('')}${scripts.slice(0, 1).map(x => `<script type="module" src="${x}" blocking="render"></script>`).join('')}</head>
-<body>${header(p.path, p.strip)}${inline && `<script>${inline}</script>`}<main><div class="in">
+<body>${header(p.path, p.save)}${inline && `<script>${inline}</script>`}<main><div class="in">
 ${p.play ? `<div class="hero"><div>${top}<a class="play" href="${p.play.href}">${p.play.label}</a><p class="note">${p.play.note}</p></div><div class="pic"><img src="${p.play.image}" alt="${esc(p.play.alt)}" width="1280" height="800"></div></div>` : top}
 ${p.path === '/typing-lessons/' ? p.body.replace(/<div class="under">([\s\S]*)<\/div>$/, (_, under: string) => `<div class="under">${folded(under, false)}</div>`) : p.article ? p.body : folded(p.body, !p.script)}
 ${p.faq ? `<section class="faq"><h2>${hi ? 'सवाल और जवाब' : 'Questions and answers'}</h2>${p.faq.map(([q, a]) => box(`<h3>${esc(q)}</h3>`, `<p>${esc(a)}</p>`)).join('')}</section>` : ''}
