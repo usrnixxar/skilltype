@@ -7,9 +7,9 @@
 .sk-top .sk-in{position:relative;display:flex;align-items:center;gap:12px 40px;padding:13px 0}
 .sk-top.sk-tall .sk-in{padding:14px 0 70px}
 .sk-brand{margin-right:auto;line-height:1.2}
-.sk-logo{display:flex;align-items:center;gap:11px;color:#fff;font:700 25px/1.1 Georgia,'Times New Roman',serif;text-decoration:none}
+.sk-logo{display:flex;align-items:center;gap:11px;color:#fff;font-size:26px;font-weight:800;line-height:1.1;letter-spacing:-.01em;text-decoration:none}
 .sk-logo img{display:block;flex:none;border-radius:50%;box-shadow:0 0 0 2px #ffffff40}
-.sk-logo b{display:block;color:#ffac5c;font:700 12px/1.3 system-ui,'Segoe UI',sans-serif;letter-spacing:.3em;text-transform:uppercase}
+.sk-logo b{color:#ffac5c}
 .sk-home{display:none}
 .sk-tall .sk-home{display:inline-flex;align-items:center;min-height:30px;margin-top:3px;color:#e3eefb;font-size:14px}
 .sk-bar{display:flex;align-items:center;min-height:58px;padding:0 10px 0 16px;border-radius:12px;background:#08224bcc}
@@ -44,7 +44,7 @@
 @media(max-width:760px){
 .sk-in{width:calc(100% - 32px)}
 .sk-sky>circle,.sk-sky>ellipse{display:none}
-.sk-top .sk-in,.sk-top.sk-tall .sk-in{flex-wrap:wrap;padding:8px 0;gap:4px 12px}.sk-logo{gap:9px;font-size:20px}.sk-logo img{width:44px;height:44px}.sk-logo b{font-size:10px}.sk-tall .sk-home{display:none}
+.sk-top .sk-in,.sk-top.sk-tall .sk-in{flex-wrap:wrap;padding:8px 0;gap:4px 12px}.sk-logo{gap:9px;font-size:20px}.sk-logo img{width:44px;height:44px}.sk-tall .sk-home{display:none}
 .sk-bar{display:contents}.sk-bar nav{order:3;width:calc(100% + 16px);margin:2px -8px 0;justify-content:space-between;border-radius:10px;background:#08224bcc}.sk-bar a{padding:0 11px;font-size:15px}.sk-login{margin:0;padding:0;border:0}.sk-login .sk-join{padding:0 12px;white-space:nowrap}.sk-login a{white-space:nowrap}.sk-login .sk-me{max-width:130px}
 .sk-strip .sk-in{grid-template-columns:72px minmax(0,1fr) 96px;grid-template-rows:auto;gap:10px 12px;height:auto;padding:12px 0}
 .sk-avatar{align-self:center;width:72px;height:72px;margin:0;box-shadow:none}.sk-level{display:grid;align-content:center;justify-content:start;gap:0;height:54px;padding:0 10px;line-height:1.35}.sk-level span{font-size:13px}

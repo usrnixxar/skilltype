@@ -55,7 +55,7 @@
 @media (max-width: 760px) {
   .skilltype-landing .landing-top .sk-in { padding: 8px 0; }
   .skilltype-landing .landing-sound-toggle { right: 0; width: 42px; height: 42px; } .skilltype-landing .landing-title { padding-right: 52px; }
-  .skilltype-landing .sk-login button { padding: 0 7px; font-size: 15px; } .skilltype-landing .sk-login button.sk-join { padding: 0 12px; } .skilltype-landing .sk-login .sk-me { max-width: clamp(0px, 100vw - 316px, 180px); padding: 0; font-size: 15px; }
+  .skilltype-landing .sk-login button { padding: 0 7px; font-size: 15px; } .skilltype-landing .sk-login button.sk-join { padding: 0 12px; } .skilltype-landing .sk-login .sk-me { padding: 0; font-size: 15px; }
   .skilltype-landing .landing-games { justify-content: flex-start; gap: 12px; padding: 8px 14px 16px; }
   .skilltype-landing .landing-games h2 { font-size: 20px; text-align: left; } .skilltype-landing .landing-title { text-align: left; } .skilltype-landing .landing-title h1 { margin-top: 2px; font-size: 14px; }
   .skilltype-landing .landing-footer .landing-pages { justify-self: center; justify-content: center; } .skilltype-landing .landing-pages a { min-height: 40px; }
@@ -82,6 +82,9 @@
   .skilltype-landing .landing-game-play { position: static; align-self: flex-start; margin: 0 14px 12px; }
 }
 @media (hover: none) { .skilltype-landing .landing-game:not(:disabled):hover { transform: none; } }
-@media (min-width: 761px) and (max-width: 920px) { .skilltype-landing .sk-login .sk-me { max-width: 96px; padding: 0 4px; } .skilltype-landing .sk-login button { padding: 0 7px; font-size: 15px; } .skilltype-landing .sk-bar nav a { padding: 0 7px; } }
-@media (max-width: 374px) { .skilltype-landing .sk-login button, .skilltype-landing .sk-login button.sk-join { padding: 0 7px; font-size: 14px; } .skilltype-landing .sk-logo { gap: 7px; font-size: 17px; } .skilltype-landing .sk-logo img { width: 36px; height: 36px; } .skilltype-landing .sk-logo b { letter-spacing: .16em; } }
+@media (min-width: 761px) and (max-width: 920px) { .skilltype-landing .sk-logo { font-size: 21px; } .skilltype-landing .sk-top .sk-in { gap: 12px; } .skilltype-landing .sk-login .sk-me { max-width: 90px; padding: 0 4px; } .skilltype-landing .sk-login button { padding: 0 7px; font-size: 15px; } .skilltype-landing .sk-bar nav a { padding: 0 7px; } }
+@media (max-width: 374px) { .skilltype-landing .sk-login button, .skilltype-landing .sk-login button.sk-join { padding: 0 7px; font-size: 14px; } .skilltype-landing .sk-logo { gap: 7px; font-size: 17px; } .skilltype-landing .sk-logo img { width: 36px; height: 36px; } }
 .welcome-screen.skilltype-landing:focus { outline: none; }
+/* Small phones: the name moves from the header to the title. */
+.skilltype-landing .landing-who { display: none; }
+@media (max-width: 480px) { .skilltype-landing .sk-login .sk-me { display: none; } .skilltype-landing .landing-who { display: block; margin: 0 0 2px; overflow: hidden; color: #ffc07f; font-size: 14px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; } }

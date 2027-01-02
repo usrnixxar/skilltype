@@ -216,7 +216,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
       <header className="sk-top sk-tall landing-top">
         <div aria-hidden="true" dangerouslySetInnerHTML={{ __html: SKY }} />
         <div className="sk-in">
-          <div className="sk-brand"><div className="sk-logo"><img src="/skillence-academy-logo.png" alt="" width="54" height="54" /><span>Skillence <b>Academy</b></span></div></div>
+          <div className="sk-brand"><div className="sk-logo"><img src="/skillence-academy-logo.png" alt="Skillence Academy" width="54" height="54" /><span>skilltype<b>.in</b></span></div></div>
           <div className="sk-bar">
             <nav aria-label="Main">{NAV.map(([path, name]) => <a key={path} href={path}>{name}</a>)}</nav>
             <div className="sk-login">{activePlayer ? <>
@@ -232,7 +232,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, activePlayer
       </header>
       <div dangerouslySetInnerHTML={{ __html: STRIP }} />
       <main className="landing-games">
-        <div className="landing-title"><h2>Choose your game</h2><h1>Free typing games in English, Hindi and Urdu</h1>
+        <div className="landing-title">{activePlayer && <p className="landing-who">Logged in as {activePlayer.name}</p>}<h2>Choose your game</h2><h1>Free typing games in English, Hindi and Urdu</h1>
           <button type="button" className="landing-sound-toggle" onClick={onToggleMute} aria-label={isMuted ? 'Unmute sound' : 'Mute sound'} title={isMuted ? 'Unmute sound' : 'Mute sound'}>{isMuted ? <VolumeX size={20}/> : <Volume2 size={20}/>}</button>
         </div>
         <div className="landing-game-grid">
