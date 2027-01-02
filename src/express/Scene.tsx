@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { BREAKS, CANNON, CHIMNEY, clouds, COLOURS, far, rock, ties, town, TRAIN, TRAIN_SCALE, train, WIDTH } from './art';
+import { CANNON, CHIMNEY, clouds, COLOURS, far, PIECES, ROCK, rock, ties, town, TRAIN, TRAIN_SCALE, train, WIDTH } from './art';
 import { play } from './audio';
 import type { Journey } from './game';
 import type { Lang } from './words';
@@ -7,52 +7,61 @@ import type { Lang } from './words';
 const wobble = (t: number) => t / 14;
 const PUFFS = 7, ROCKS = 3, BULLETS = 8, html = (s: string) => ({ dangerouslySetInnerHTML: { __html: s } });
 
-interface Bit { el: SVGElement; x: number; y: number; vx: number; vy: number; turn: number; spin: number; age: number; kind: 'piece' | 'splinter' | 'dust' }
-/** One boulder on the track. It loses pieces with every hit and flies apart with the last one. */
+interface Bit { el: SVGElement; x: number; y: number; vx: number; vy: number; turn: number; spin: number; age: number; size: number; kind: 'piece' | 'splinter' | 'dust' | 'boom' }
+const r = Math.random;
+/** One rock on the track. Every hit cracks it and knocks pieces off the top, and the last one blows it apart. */
 class Boulder {
-  n = -1; gone = false; private flying: Bit[] = []; private off = 0; private knock = 0; private pieces; private splinters; private dust; private whole; private shade;
+  n = -1; gone = false; private flying: Bit[] = []; private off = 0; private knock = 0; private age = 0; private pieces; private splinters; private dust; private whole; private shade; private boom;
   constructor(private el: SVGGElement) {
     const all = (s: string) => [...el.querySelectorAll<SVGElement>(s)];
-    this.pieces = all('.piece'); this.splinters = all('.splinter'); this.dust = all('.dust'); this.whole = all('.whole')[0]; this.shade = all('.shade')[0];
+    this.pieces = all('.piece'); this.splinters = all('.splinter'); this.dust = all('.dust'); this.whole = all('.whole')[0]; this.shade = all('.shade')[0]; this.boom = all('.boom')[0];
   }
   place(n: number) {
     this.n = n; this.gone = false; this.off = 0; this.flying = []; this.knock = 0;
-    for (const p of this.pieces) { p.style.visibility = ''; p.removeAttribute('transform'); p.classList.remove('loose'); }
-    for (const p of [...this.splinters, ...this.dust]) p.style.visibility = 'hidden';
+    for (const p of this.pieces) { p.style.visibility = ''; p.style.opacity = ''; p.removeAttribute('transform'); (p.firstElementChild as SVGElement).style.transform = ''; p.classList.remove('loose'); }
+    for (const p of [...this.splinters, ...this.dust, this.boom]) p.style.visibility = 'hidden';
     this.whole.style.visibility = this.shade.style.visibility = '';
   }
-  private throw(el: SVGElement, kind: Bit['kind'], power: number, x = 0, y = 0) {
-    el.style.visibility = 'visible'; const r = Math.random;
-    this.flying.push({ el, kind, x, y, age: 0, turn: 0, spin: (r() - 0.5) * 900, vx: (kind === 'dust' ? 120 : 330) * (r() - 0.32) * power, vy: -(kind === 'dust' ? 90 : 330 + r() * 420) * power });
-  }
+  private throw(el: SVGElement, kind: Bit['kind'], x: number, y: number, vx: number, vy: number, size = 1) { el.style.visibility = 'visible'; this.flying.push({ el, kind, x, y, vx, vy, age: 0, turn: 0, spin: (r() - 0.5) * 760, size }); }
+  private some(from: SVGElement[], count: number, each: (el: SVGElement) => void) { from.filter(s => s.style.visibility === 'hidden').slice(0, count).forEach(each); }
   hit(share: number) {
     if (this.gone) return;
     this.knock = 1;
     if (share >= 1) { this.blast(); return; }
-    // Cracks run ahead of the pieces that fall off, so the damage always shows how much of the word is typed.
-    BREAKS.slice(0, Math.ceil(share * 10)).forEach(i => this.pieces[i].classList.add('loose'));
-    const falls = Math.floor(share * 7);
-    if (falls) { this.whole.style.visibility = 'hidden'; this.pieces.forEach(p => p.classList.add('loose')); }
-    while (this.off < falls) this.throw(this.pieces[BREAKS[this.off++]], 'piece', 0.55);
-    for (const s of this.splinters.filter(s => s.style.visibility === 'hidden').slice(0, 2)) this.throw(s, 'splinter', 0.6, -70, -70);
+    // Cracks run ahead of the falling pieces. The rock gets lower with the part of the word that is typed.
+    const falls = Math.floor(share * (PIECES - 2)), cracks = Math.min(PIECES, falls + 2 + Math.ceil(share * 6));
+    this.pieces.slice(0, cracks).forEach(p => p.classList.add('loose'));
+    if (falls) this.whole.style.visibility = 'hidden';
+    for (; this.off < falls; this.off++) this.throw(this.pieces[this.off], 'piece', 0, 0, 90 + r() * 230, -150 - r() * 200);
+    this.some(this.splinters, 3, s => this.throw(s, 'splinter', -78, -62 - r() * 30, -60 - r() * 200, -160 - r() * 260));
+    this.some(this.dust, 2, d => this.throw(d, 'dust', -76 + r() * 16, -56 - r() * 30, -40 - r() * 60, -50 - r() * 50, 0.5));
   }
   blast() {
     if (this.gone) return;
     this.gone = true; this.whole.style.visibility = this.shade.style.visibility = 'hidden';
-    for (; this.off < BREAKS.length; this.off++) { const p = this.pieces[BREAKS[this.off]]; p.classList.add('loose'); this.throw(p, 'piece', 1.25); }
-    this.flying = this.flying.filter(f => f.kind === 'piece');
-    for (const s of this.splinters) this.throw(s, 'splinter', 1.4, (Math.random() - 0.5) * 90, -30 - Math.random() * 70);
-    for (const d of this.dust) this.throw(d, 'dust', 1, (Math.random() - 0.5) * 120, -20 - Math.random() * 60);
+    for (; this.off < PIECES; this.off++) {
+      const p = this.pieces[this.off], side = (this.off * 0.618) % 1; p.classList.add('loose');
+      this.throw(p, 'piece', 0, 0, -190 + side * 760 + r() * 80, -520 - r() * 460);
+    }
+    for (const s of this.splinters) { s.style.visibility = 'hidden'; } this.flying = this.flying.filter(f => f.kind === 'piece');
+    for (const s of this.splinters) this.throw(s, 'splinter', (r() - 0.5) * 120, -20 - r() * 110, (r() - 0.45) * 1100, -330 - r() * 640);
+    for (const d of this.dust) this.throw(d, 'dust', (r() - 0.5) * 150, -14 - r() * 90, (r() - 0.5) * 210, -40 - r() * 110);
+    this.throw(this.boom, 'boom', 0, -76, 0, 0);
   }
-  move(x: number, dt: number) {
-    this.knock = Math.max(0, this.knock - dt * 9); this.el.setAttribute('transform', `translate(${x + this.knock * 7} 0)`);
+  move(x: number, size: number, dt: number) {
+    this.age += dt; this.knock = Math.max(0, this.knock - dt * 6);
+    // A hit pushes the rock back and makes it tremble.
+    this.el.setAttribute('transform', `translate(${x + this.knock * 9} 0) rotate(${this.gone ? 0 : Math.sin(this.age * 62) * this.knock * 1.7}) scale(${size})`);
     this.flying = this.flying.filter(f => {
       f.age += dt;
-      if (f.kind === 'dust') {
-        const u = f.age / 0.8; f.x += f.vx * dt; f.y += f.vy * dt; if (u >= 1) { f.el.style.visibility = 'hidden'; return false; }
-        f.el.setAttribute('cx', String(f.x)); f.el.setAttribute('cy', String(f.y)); f.el.setAttribute('r', String(22 + u * 46)); f.el.setAttribute('opacity', String(0.75 * (1 - u))); return true;
+      if (f.kind === 'dust' || f.kind === 'boom') {
+        const u = f.age / (f.kind === 'dust' ? 0.95 : 0.24); f.x += f.vx * dt; f.y += f.vy * dt; if (u >= 1) { f.el.style.visibility = 'hidden'; return false; }
+        f.el.setAttribute('cx', String(f.x)); f.el.setAttribute('cy', String(f.y)); f.el.setAttribute('r', String(f.kind === 'dust' ? (20 + u * 56) * f.size : 40 + u * 120)); f.el.setAttribute('opacity', String((f.kind === 'dust' ? 0.7 : 0.9) * (1 - u))); return true;
       }
-      f.vy += 1500 * dt; f.x += f.vx * dt; f.y += f.vy * dt; f.turn += f.spin * dt; if (f.y > 190) { f.el.style.visibility = 'hidden'; return false; }
+      f.vy += 1450 * dt; f.x += f.vx * dt; f.y += f.vy * dt; f.turn += f.spin * dt;
+      // Pieces fade as they fall in front of the ground.
+      if (f.vy > 0 && f.y > 40) f.el.style.opacity = String(Math.max(0, 1 - (f.y - 40) / 170)); else f.el.style.opacity = '';
+      if (f.y > 210) { f.el.style.visibility = 'hidden'; f.el.style.opacity = ''; return false; }
       f.el.setAttribute('transform', `translate(${f.x} ${f.y})`); (f.el.firstElementChild as SVGElement).style.transform = `rotate(${f.turn}deg)`; return true;
     });
   }
@@ -70,7 +79,7 @@ export function Scene({ lang, journey, moving = true }: { lang: Lang; journey?: 
     };
     fit(); const r = new ResizeObserver(fit); r.observe(el); return () => r.disconnect();
   }, []);
-  const { w, h } = size, rail = h - Math.min(160, h * 0.21), nose = Math.min(40 + TRAIN * TRAIN_SCALE, w * (w < 900 ? 0.47 : 0.56)), stop = nose + 108;
+  const { w, h } = size, rail = h - Math.min(160, h * 0.21), nose = Math.min(40 + TRAIN * TRAIN_SCALE, w * (w < 900 ? 0.47 : 0.56)), big = Math.min(1, (rail * 0.44) / ROCK.h), stop = nose + 20 + 90 * big;
   const muzzle = nose + (CANNON.x - TRAIN) * TRAIN_SCALE, room = Math.max(240, w - stop + 80);
   useEffect(() => { journey?.see(room); }, [journey, room]);
   useEffect(() => {
@@ -100,7 +109,7 @@ export function Scene({ lang, journey, moving = true }: { lang: Lang; journey?: 
           if (b.n !== n) { all('.rock')[slot].style.visibility = ''; b.place(n); }
           // After a crash the rock is cleared without a shot.
           if (j.rocks[n].gone && !b.gone && !shots.some(x => x.rock === n) && !j.shots.slice(fired).some(x => x.rock === n)) { b.blast(); play.blast(); jolt = 1; }
-          b.move(where(n), step);
+          b.move(where(n), big, step);
         });
         for (; fired < j.shots.length; fired++) {
           const { rock: n, share } = j.shots[fired], b = shots.find(x => x.rock < 0) ?? shots[0];
@@ -108,7 +117,7 @@ export function Scene({ lang, journey, moving = true }: { lang: Lang; journey?: 
         }
         for (const b of shots) {
           if (b.rock < 0) continue;
-          b.t += step; const u = Math.min(1, b.t / b.length), target = where(b.rock) - 74, x = muzzle + (target - muzzle) * u;
+          b.t += step; const u = Math.min(1, b.t / b.length), target = where(b.rock) - 74 * big, x = muzzle + (target - muzzle) * u;
           b.el.style.visibility = 'visible'; b.el.setAttribute('transform', `translate(${x} ${CANNON.y * TRAIN_SCALE - 8 * Math.sin(u * 3)})`);
           if (u < 1) continue;
           const at = boulders.find(r => r.n === b.rock); at?.hit(b.share); if (b.share >= 1) { play.blast(); jolt = 1; } else play.hit();
@@ -122,7 +131,7 @@ export function Scene({ lang, journey, moving = true }: { lang: Lang; journey?: 
       frame = requestAnimationFrame(loop);
     };
     frame = requestAnimationFrame(loop); return () => cancelAnimationFrame(frame);
-  }, [art, stop]);
+  }, [art, stop, big, muzzle]);
   const sun = { x: w * 0.64, y: h * 0.32 };
   return <svg ref={svg} className="scene" viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" aria-hidden="true">
     <defs><linearGradient id={`sky-${lang}`} x2="0" y2="1"><stop stopColor={c.sky[0]} /><stop offset=".62" stopColor={c.sky[1]} /><stop offset=".86" stopColor={c.sky[2]} /></linearGradient></defs>

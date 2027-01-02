@@ -56,16 +56,17 @@ export function train(mirrored: boolean) {
 /** The mouth of the cannon, in train units. */
 export const CANNON = { x: 1066, y: -68 };
 export const CHIMNEY = { x: 942, y: -240 };
-/** A boulder made of ten pieces that fit together. It stands on y = 0, and the train comes from the left. */
-const PIECES = ['-88,0 -94,-40 -40,-40 -46,0', '-94,-40 -70,-88 -40,-40', '-70,-88 -30,-128 -8,-84 -40,-40', '-30,-128 24,-134 -8,-84', '24,-134 66,-104 34,-60 -8,-84', '66,-104 90,-56 34,-60', '90,-56 84,0 40,0 34,-60', '-40,-40 -8,-84 34,-60 0,-22', '-40,-40 0,-22 0,0 -46,0', '0,-22 34,-60 40,0 0,0'];
-const STONE = ['#7f8894', '#a9b2bd', '#b7c0ca', '#c6ced6', '#a3acb7', '#8a939f', '#6f7884', '#98a1ad', '#8b94a0', '#78818d'];
-/** The pieces break off in this order, the side that faces the train first. */
-export const BREAKS = [1, 2, 3, 0, 4, 8, 7, 5, 9, 6];
-export const SPLINTERS = 12, DUST = 6;
+// The rock is a photo, cut into pieces that fit together. Piece 0 is the top, and they are numbered downwards.
+const files = import.meta.glob('./rock/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const PHOTO = { w: 403, h: 412 };
+const BOXES = [[119, 0, 114, 88], [85, 38, 93, 124], [167, 49, 115, 113], [48, 102, 90, 129], [113, 134, 123, 128], [205, 141, 109, 119], [35, 213, 127, 103], [156, 221, 119, 103], [245, 197, 127, 134], [0, 290, 125, 104], [96, 307, 87, 100], [173, 304, 108, 108], [298, 272, 105, 132], [240, 321, 108, 90]];
+export const PIECES = BOXES.length, ROCK = { w: 196, h: 200 };
+/** One rock. It stands on y = 0, and the train comes from the left. */
 export function rock() {
-  const middle = (t: string) => { const p = t.split(' ').map(q => q.split(',').map(Number)); return [0, 1].map(k => p.reduce((a, b) => a + b[k], 0) / p.length); };
-  return `<ellipse class="shade" cx="0" cy="3" rx="104" ry="9" fill="${INK}" opacity=".28"/><path class="whole" d="M-88 0L-94-40L-70-88L-30-128L24-134L66-104L90-56L84 0Z" fill="${INK}" stroke="${INK}" stroke-width="12" stroke-linejoin="round"/>`
-    + PIECES.map((t, i) => { const [x, y] = middle(t); return `<g class="piece"><polygon points="${t}" fill="${STONE[i]}" stroke="${STONE[i]}" stroke-width="2" stroke-linejoin="round" style="transform-origin:${x}px ${y}px"/></g>`; }).join('')
-    + Array.from({ length: SPLINTERS }, (_, i) => `<g class="splinter"><path d="M-${8 + (i % 4) * 2} 4L-3-${8 + (i % 3) * 3}L${9 + (i % 3) * 2}-3L5 ${7 + (i % 2) * 3}Z" fill="${STONE[i % 10]}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/></g>`).join('')
-    + Array.from({ length: DUST }, () => '<circle class="dust" fill="#efe3c8"/>').join('');
+  const k = ROCK.h / PHOTO.h, left = -ROCK.w / 2, top = -ROCK.h + 9, two = (n: number) => String(n).padStart(2, '0');
+  const image = (name: string, x: number, y: number, w: number, h: number, c = '') => `<image${c} href="${files[`./rock/${name}.webp`]}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
+  return `<ellipse class="shade" cx="4" cy="5" rx="108" ry="10" fill="${INK}" opacity=".34"/>${image('whole', left, top, PHOTO.w * k, ROCK.h, ' class="whole"')}`
+    + BOXES.map(([x, y, w, h], i) => { const at = [left + x * k, top + y * k, w * k, h * k] as const; return `<g class="piece"><g style="transform-origin:${at[0] + at[2] / 2}px ${at[1] + at[3] / 2}px">${image(`piece-${two(i)}`, ...at)}${image(`crack-${two(i)}`, ...at, ' class="crack"')}</g></g>`; }).join('')
+    + Array.from({ length: 16 }, (_, i) => { const d = 15 + (i % 5) * 3; return `<g class="splinter"><g>${image(`stone-${i % 6}`, -d / 2, -d / 2, d, d)}</g></g>`; }).join('')
+    + '<circle class="boom" r="1" fill="#fff3c4"/>' + Array.from({ length: 10 }, () => '<circle class="dust" fill="#e6d6b8"/>').join('');
 }

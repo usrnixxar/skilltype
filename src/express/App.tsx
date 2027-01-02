@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { leaveFor, LoadingScreen } from '../components/Loading';
+import { isHandheld } from '../utils/device';
 import type { PlayerProfile } from '../utils/playerProfile';
 import { play, setMusic, setVolumes, wakeAudio } from './audio';
 import { Journey, LIVES, WORDS_PER_STATION } from './game';
@@ -11,7 +12,7 @@ import { LAST_STATION, STATIONS, TEXT, type Lang } from './words';
 const LANGS: { id: Lang; letter: string; name: string; note: string }[] = [
   { id: 'en', letter: 'A', name: 'English', note: '' }, { id: 'hi', letter: 'अ', name: 'हिन्दी', note: 'Hindi' }, { id: 'ur', letter: 'ب', name: 'اردو', note: 'Urdu' },
 ];
-const touch = () => matchMedia('(pointer: coarse)').matches;
+const touch = isHandheld;
 const dir = (l: Lang) => (l === 'ur' ? 'rtl' : undefined);
 type Set = (s: Partial<Save>) => void;
 

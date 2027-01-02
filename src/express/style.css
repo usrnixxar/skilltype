@@ -11,7 +11,7 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 .square { width: 48px; height: 48px; flex: none; display: grid; place-items: center; padding: 0; background: var(--sun); border: 4px solid var(--ink); border-radius: 14px; }
 .scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .spokes { transform: rotate(var(--turn)); } .train.moving .coach { animation: bob .42s ease-in-out infinite; } @keyframes bob { 50% { transform: translateY(-3px); } }
-.rock .loose polygon { stroke: var(--ink); stroke-width: 5; } .splinter, .dust { visibility: hidden; } .cannon { transform-origin: 262px -68px; }
+.crack { opacity: 0; } .loose .crack { opacity: 1; } .splinter, .dust, .boom { visibility: hidden; } .cannon { transform-origin: 262px -68px; }
 
 /* Choose a language: a popup of 30% x 40% of the screen, with the train running behind it */
 .pick { position: relative; height: 100%; overflow: hidden; } .pick-shade { position: absolute; inset: 0; background: rgba(20, 32, 43, .3); }

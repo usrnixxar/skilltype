@@ -1,3 +1,4 @@
+import { isHandheld } from '../utils/device';
 import { useEffect, useMemo, useRef, type ReactNode, type RefObject } from 'react';
 import { fighterSvg, portraitSvg, svgUrl, type Look } from './art/fighter';
 import { Stage, type Mood } from './art/stage';
@@ -43,7 +44,7 @@ export function useStage(canvas: RefObject<HTMLCanvasElement>, mood: Mood, setup
   return stage;
 }
 
-export const isTouch = () => matchMedia('(pointer: coarse)').matches;
+export const isTouch = isHandheld;
 /** Letters from a real keyboard, or from the phone keyboard through a hidden box. `soft` off keeps the phone keyboard closed. */
 export function useTyping(onLetter: (c: string) => void, active: boolean, soft: boolean, onEscape: () => void, onSpace?: () => void) {
   const box = useRef<HTMLInputElement>(null), cb = useRef(onLetter), esc = useRef(onEscape), space = useRef(onSpace), was = useRef('');
